@@ -1382,6 +1382,24 @@ body {
   border-color: hsla(352, 74%, 44%, 0.28);
 }
 
+.badge-album.albertkahn {
+  background: hsla(201, 96%, 32%, 0.13);
+  color: hsl(201, 96%, 24%);
+  border-color: hsla(201, 96%, 32%, 0.28);
+}
+
+.badge-album.portadelaide {
+  background: hsla(161, 93%, 24%, 0.13);
+  color: hsl(161, 93%, 18%);
+  border-color: hsla(161, 93%, 24%, 0.28);
+}
+
+.badge-album.archivalidaho {
+  background: hsla(32, 95%, 37%, 0.13);
+  color: hsl(32, 95%, 27%);
+  border-color: hsla(32, 95%, 37%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1491,6 +1509,18 @@ body {
 
 .photo-card-album-badge.saintmaur {
   background: hsla(352, 70%, 38%, 0.92);
+}
+
+.photo-card-album-badge.albertkahn {
+  background: hsla(201, 96%, 32%, 0.92);
+}
+
+.photo-card-album-badge.portadelaide {
+  background: hsla(161, 93%, 24%, 0.92);
+}
+
+.photo-card-album-badge.archivalidaho {
+  background: hsla(32, 95%, 37%, 0.92);
 }
 
 .inspector-scroll-content {

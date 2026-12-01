@@ -34,6 +34,9 @@
     'europeana',
     'ourtownstories',
     'saintmaur',
+    'albertkahn',
+    'portadelaide',
+    'archivalidaho',
     'imaginerio',
     'smvk',
     'slvcua',
@@ -63,6 +66,9 @@
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
+    albertkahn: { label: 'Archives de la Planète — Musée Albert-Kahn', badge: 'AKM', view: [36.0, 18.0, 3] },
+    portadelaide: { label: 'Port Adelaide Enfield (South Australia)', badge: 'ADL', view: [-34.8436, 138.5066, 13] },
+    archivalidaho: { label: 'Archival Idaho — University of Idaho Library', badge: 'ID', view: [45.4, -114.8, 6] },
     imaginerio: { label: 'imagineRio — Rio de Janeiro', badge: 'RIO', view: [-22.9122, -43.1800, 13] },
     smvk: { label: 'K-samsök — World Culture Museums (Sweden & Asia)', badge: 'SMVK', view: [39.92, 116.39, 4] },
     slvcua: { label: 'State Library Victoria — Melbourne & Victoria', badge: 'MEL', view: [-37.8136, 144.9631, 12] },
@@ -150,7 +156,10 @@
           this.album === 'europeana' ||
           this.album === 'slvcua' ||
           this.album === 'ecan' ||
-          this.album === 'saintmaur') &&
+          this.album === 'saintmaur' ||
+          this.album === 'albertkahn' ||
+          this.album === 'portadelaide' ||
+          this.album === 'archivalidaho') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -259,6 +268,12 @@
         return 'Our Town Stories Page ↗';
       case 'saintmaur':
         return 'Saint-Maur Open Data ↗';
+      case 'albertkahn':
+        return 'Albert-Kahn Open Data ↗';
+      case 'portadelaide':
+        return 'PAE Local History Flickr ↗';
+      case 'archivalidaho':
+        return 'U of Idaho Digital Page ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1000,7 +1015,7 @@
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
         attribution:
-          '&copy; Google Maps · 25 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum, Europeana &amp; more)',
+          '&copy; Google Maps · 28 Historical Archives (PastVu, OldPhilly, Albert-Kahn, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum, Europeana &amp; more)',
       }
     ).addTo(map);
 
@@ -2486,7 +2501,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261130c');
+      const resp = await fetch('data/archives/manifest.json?v=20261201c');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2499,7 +2514,7 @@
       let totalAdded = 0;
       const tasks = entries.map(async (entry) => {
         try {
-          const r = await fetch(`${entry.file}?v=20261130c`);
+          const r = await fetch(`${entry.file}?v=20261201c`);
           if (!r.ok) return;
           const arc = await r.json();
           const added = hydrateExternalArchive(arc);
