@@ -6,7 +6,7 @@
   <title>Historical Photo Time Machine — Global Archival Photo Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer combining 200,000+ geolocated historical photographs from OpenSFHistory, OldSF (SFPL), OldNYC (NYPL), OldTO (City of Toronto Archives), OldAMS (Stadsarchief Amsterdam), Yesterdays (Richmond, Charlottesville &amp; Inland Empire), Menlo Park, and Santa Cruz Public Libraries."
+    content="Interactive Google Maps explorer combining 460,000+ geolocated historical photographs across 5 continents from OpenSFHistory, OldSF (SFPL), OldPhilly, OldNYC (NYPL), OldTO (Toronto), Yesterdays (VA &amp; CA), sMapshot (Switzerland &amp; Europe), OldAMS (Amsterdam), imagineRio (Rio de Janeiro), Swedish World Culture Museums (K-samsök), OldPerth (Western Australia), Menlo Park, and Santa Cruz Public Libraries."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261130b" />
+  <link rel="stylesheet" href="index.css?v=20261130c" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,7 +29,7 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">Loading 10 Historical Archives…</span>
+          <span id="header-summary-text">Loading 15 Historical Archives…</span>
         </div>
       </div>
     </div>
@@ -52,12 +52,23 @@
             <option value="scpl-snapshots">SCPL — Santa Cruz Snapshots</option>
           </optgroup>
           <optgroup label="North America">
+            <option value="oldphilly">OldPhilly — Philadelphia City Archives</option>
             <option value="oldnyc">OldNYC — New York Public Library</option>
             <option value="oldto">OldTO — City of Toronto Archives</option>
             <option value="yesterdays">Yesterdays — VA &amp; Inland Empire</option>
           </optgroup>
           <optgroup label="Europe">
+            <option value="smapshot">sMapshot — Switzerland &amp; Central Europe</option>
             <option value="oldams">OldAMS — Stadsarchief Amsterdam</option>
+          </optgroup>
+          <optgroup label="South America">
+            <option value="imaginerio">imagineRio — Rio de Janeiro</option>
+          </optgroup>
+          <optgroup label="Asia &amp; World Expeditions">
+            <option value="smvk">K-samsök — World Culture Museums (Sweden &amp; Asia)</option>
+          </optgroup>
+          <optgroup label="Australia &amp; Oceania">
+            <option value="oldperth">OldPerth — State Library of Western Australia</option>
           </optgroup>
         </select>
         <svg class="archive-select-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -219,19 +230,25 @@
           <span>·</span>
           <button class="region-link" data-jump="36.9741,-122.0308,13" type="button" title="Zoom to Santa Cruz, CA">Santa Cruz</button>
           <span>·</span>
+          <button class="region-link" data-jump="39.9526,-75.1652,13" type="button" title="Zoom to Philadelphia, PA">Philly</button>
+          <span>·</span>
           <button class="region-link" data-jump="40.7306,-73.9866,13" type="button" title="Zoom to New York City, NY">NYC</button>
           <span>·</span>
           <button class="region-link" data-jump="43.6532,-79.3832,13" type="button" title="Zoom to Toronto, ON">Toronto</button>
           <span>·</span>
           <button class="region-link" data-jump="37.5407,-77.4360,13" type="button" title="Zoom to Richmond, VA">Richmond</button>
           <span>·</span>
-          <button class="region-link" data-jump="33.9806,-117.3755,12" type="button" title="Zoom to Inland Empire, CA">Inland Empire</button>
+          <button class="region-link" data-jump="-22.9122,-43.1800,13" type="button" title="Zoom to Rio de Janeiro, Brazil">Rio</button>
           <span>·</span>
           <button class="region-link" data-jump="52.3676,4.9041,13" type="button" title="Zoom to Amsterdam, Netherlands">Amsterdam</button>
           <span>·</span>
-          <button class="region-link" data-jump="53.3043,-9.0729,16" type="button" title="Zoom to Menlo Castle, Galway, Ireland">Ireland</button>
+          <button class="region-link" data-jump="46.8182,8.2275,8" type="button" title="Zoom to Switzerland &amp; Central Europe">Alps</button>
           <span>·</span>
-          <button class="region-link" data-jump="42.0,-58.0,3" type="button" title="Zoom out to show all archives">All Regions</button>
+          <button class="region-link" data-jump="39.92,116.39,11" type="button" title="Zoom to Beijing &amp; Asia (World Culture Museums)">Beijing</button>
+          <span>·</span>
+          <button class="region-link" data-jump="-31.9523,115.8613,13" type="button" title="Zoom to Perth, Western Australia">Perth</button>
+          <span>·</span>
+          <button class="region-link" data-jump="22.0,5.0,2" type="button" title="Zoom out to show all 5 continents">World</button>
         </div>
       </div>
 
@@ -409,6 +426,7 @@
           <img
             id="inspector-img"
             class="inspector-img"
+            fetchpriority="high"
             src=""
             alt=""
             title="Click to toggle zoom"
@@ -627,6 +645,6 @@
   <script src="data/photos.js?v=20261113c"></script>
   <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261130b"></script>
+  <script src="app.js?v=20261130c"></script>
 </body>
 </html>

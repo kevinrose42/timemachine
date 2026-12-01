@@ -1286,6 +1286,36 @@ body {
   border-color: hsla(142, 62%, 36%, 0.28);
 }
 
+.badge-album.oldphilly {
+  background: hsla(245, 70%, 52%, 0.13);
+  color: hsl(245, 68%, 38%);
+  border-color: hsla(245, 70%, 52%, 0.28);
+}
+
+.badge-album.smapshot {
+  background: hsla(176, 72%, 36%, 0.13);
+  color: hsl(176, 76%, 26%);
+  border-color: hsla(176, 72%, 36%, 0.28);
+}
+
+.badge-album.oldperth {
+  background: hsla(38, 88%, 44%, 0.14);
+  color: hsl(34, 86%, 30%);
+  border-color: hsla(38, 88%, 44%, 0.3);
+}
+
+.badge-album.imaginerio {
+  background: hsla(328, 76%, 46%, 0.13);
+  color: hsl(328, 74%, 34%);
+  border-color: hsla(328, 76%, 46%, 0.28);
+}
+
+.badge-album.smvk {
+  background: hsla(204, 82%, 42%, 0.13);
+  color: hsl(204, 80%, 30%);
+  border-color: hsla(204, 82%, 42%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1335,6 +1365,26 @@ body {
 
 .photo-card-album-badge.yesterdays {
   background: hsla(142, 62%, 30%, 0.9);
+}
+
+.photo-card-album-badge.oldphilly {
+  background: hsla(245, 66%, 44%, 0.9);
+}
+
+.photo-card-album-badge.smapshot {
+  background: hsla(176, 72%, 30%, 0.9);
+}
+
+.photo-card-album-badge.oldperth {
+  background: hsla(36, 84%, 36%, 0.92);
+}
+
+.photo-card-album-badge.imaginerio {
+  background: hsla(328, 74%, 40%, 0.9);
+}
+
+.photo-card-album-badge.smvk {
+  background: hsla(204, 78%, 36%, 0.9);
 }
 
 .inspector-scroll-content {
