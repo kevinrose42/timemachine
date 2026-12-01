@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Historical Photo Time Machine — Menlo Park &amp; Santa Cruz Google Maps Atlas</title>
+  <title>Historical Photo Time Machine — San Francisco, Menlo Park &amp; Santa Cruz Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer for the Menlo Park Historical Photo Archive and Santa Cruz Public Libraries Photograph Collection. Explore 2,655 geolocated historical photographs dropped as pins."
+    content="Interactive Google Maps explorer for OpenSFHistory (Western Neighborhoods Project), Menlo Park Historical Photo Archive, and Santa Cruz Public Libraries historical photographs."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261113c" />
+  <link rel="stylesheet" href="index.css?v=20261130a" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,7 +29,13 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">4,128 Geolocated Items · Menlo Park &amp; Santa Cruz</span>
+          <span id="header-summary-text">52,008 Geolocated Items · SF, Menlo Park &amp; Santa Cruz</span>
+          <span>·</span>
+          <a
+            href="https://www.opensfhistory.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >OpenSFHistory ↗</a>
           <span>·</span>
           <a
             href="https://photos.app.goo.gl/jRkKPneBYiDHSSpYA"
@@ -65,10 +71,19 @@
           class="seg-btn active"
           data-album="all"
           type="button"
-          title="Show items from all four Google Photos albums"
+          title="Show items from all archival collections"
         >
           <span>All Albums</span>
-          <span id="album-all-count" class="seg-count">4128</span>
+          <span id="album-all-count" class="seg-count">52,008</span>
+        </button>
+        <button
+          class="seg-btn"
+          data-album="opensfhistory"
+          type="button"
+          title="Filter to OpenSFHistory (Western Neighborhoods Project) San Francisco Archive"
+        >
+          <span>OpenSFHistory</span>
+          <span id="album-sf-count" class="seg-count">47,880</span>
         </button>
         <button
           class="seg-btn"
@@ -86,7 +101,7 @@
           title="Filter to Santa Cruz Public Libraries Photograph Collection"
         >
           <span>SCPL Photos</span>
-          <span id="album-sc-count" class="seg-count">2137</span>
+          <span id="album-sc-count" class="seg-count">2,137</span>
         </button>
         <button
           class="seg-btn"
@@ -95,7 +110,7 @@
           title="Filter to Santa Cruz Public Libraries Postcard Collection"
         >
           <span>SCPL Postcards</span>
-          <span id="album-pc-count" class="seg-count">1175</span>
+          <span id="album-pc-count" class="seg-count">1,175</span>
         </button>
         <button
           class="seg-btn"
@@ -114,10 +129,10 @@
           id="mode-all-pins-btn"
           class="seg-btn active"
           type="button"
-          title="Drop an individual pin for each geolocated photo or postcard"
+          title="Drop an individual pin for each geolocated photo or postcard (clusters automatically when zoomed out)"
         >
           <span>All Photo Pins</span>
-          <span id="all-pins-count" class="seg-count">4128</span>
+          <span id="all-pins-count" class="seg-count">52,008</span>
         </button>
         <button
           id="mode-clustered-btn"
@@ -126,7 +141,7 @@
           title="Group co-located items into unique landmark pins"
         >
           <span>By Landmark</span>
-          <span id="landmark-pins-count" class="seg-count">1166</span>
+          <span id="landmark-pins-count" class="seg-count">9,060</span>
         </button>
       </div>
 
@@ -254,8 +269,12 @@
       </div>
 
       <div class="sidebar-status-bar">
-        <span>Showing <strong id="visible-photo-count" class="status-count">4128</strong> items</span>
+        <span>Showing <strong id="visible-photo-count" class="status-count">52,008</strong> items</span>
         <div class="region-jump-group">
+          <button id="jump-san-francisco" class="region-link" type="button" title="Zoom to San Francisco, California">
+            San Francisco
+          </button>
+          <span>·</span>
           <button id="jump-menlo-park" class="region-link" type="button" title="Zoom to Menlo Park, California">
             Menlo Park
           </button>
@@ -542,10 +561,10 @@
             <!-- Interactive Tags & Subjects from JSON Info Blob -->
             <div id="inspector-taxonomy" class="inspector-taxonomy" style="display: none;"></div>
 
-            <!-- Rich JSON Info Blob Metadata Panel (Shown when photo has JSON info blob) -->
+            <!-- Rich JSON Info Blob Metadata Panel (Shown when photo has archival metadata) -->
             <div id="inspector-json-info-section" class="inspector-json-info-section" style="display: none;">
               <div class="json-section-header">
-                <span class="json-section-title">Archival Metadata (from Google Photos Info JSON)</span>
+                <span id="inspector-json-title" class="json-section-title">Archival Metadata &amp; Attribution</span>
               </div>
               <div id="inspector-json-fields" class="inspector-json-fields"></div>
               <details id="inspector-raw-json-details" class="raw-json-details">
@@ -589,7 +608,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Archive Catalog Record ↗</span>
+                <span id="inspector-item-page-label">Archive Catalog Record ↗</span>
               </a>
               <a
                 id="inspector-original-scan-link"
@@ -598,7 +617,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Original Archive Scan ↗</span>
+                <span id="inspector-original-scan-label">Original Archive Scan ↗</span>
               </a>
             </div>
 
@@ -630,7 +649,7 @@
                 <span>Open in Google Maps</span>
               </a>
             </div>
-            <div class="action-row">
+            <div id="inspector-gphotos-row" class="action-row">
               <a
                 id="inspector-gphotos-link"
                 class="btn-secondary"
@@ -638,7 +657,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>View in Google Photos ↗</span>
+                <span id="inspector-gphotos-label">View in Google Photos ↗</span>
               </a>
               <a
                 id="inspector-download-link"
@@ -664,7 +683,8 @@
 
   <script src="vendor/leaflet.js"></script>
   <script src="data/photos.js?v=20261113c"></script>
+  <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261113c"></script>
+  <script src="app.js?v=20261130a"></script>
 </body>
 </html>

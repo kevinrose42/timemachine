@@ -1189,6 +1189,12 @@ body {
   border-color: hsla(272, 65%, 48%, 0.28);
 }
 
+.badge-album.opensfhistory {
+  background: hsla(8, 78%, 48%, 0.13);
+  color: hsl(8, 76%, 36%);
+  border-color: hsla(8, 78%, 48%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1214,6 +1220,10 @@ body {
 
 .photo-card-album-badge.scpl-snapshots {
   background: hsla(272, 68%, 40%, 0.9);
+}
+
+.photo-card-album-badge.opensfhistory {
+  background: hsla(8, 76%, 42%, 0.9);
 }
 
 .inspector-scroll-content {
@@ -1434,19 +1444,28 @@ body {
 
   .header-controls {
     width: 100%;
-    gap: 7px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    gap: 6px;
+    flex-wrap: wrap;
     padding-bottom: 2px;
   }
 
   .header-controls .seg-btn {
-    padding: 5px 9px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
   }
 
   .header-controls .header-action-btn {
-    padding: 6px 10px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
 
   .header-controls::-webkit-scrollbar {
@@ -2190,4 +2209,92 @@ body {
     width: 84px;
   }
 }
+
+/* ==========================================================================
+   Viewport-Aware Spatial Cluster Markers (50,000+ Photos @ 60 FPS)
+   ========================================================================== */
+
+.map-cluster-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.map-cluster-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.34), 0 0 0 3px rgba(194, 65, 12, 0.22);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+}
+
+.map-cluster-bubble:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.42), 0 0 0 5px rgba(194, 65, 12, 0.28);
+}
+
+.map-cluster-bubble.size-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 0.72rem;
+  background: linear-gradient(135deg, hsl(14, 78%, 48%), hsl(8, 76%, 40%));
+}
+
+.map-cluster-bubble.size-md {
+  width: 40px;
+  height: 40px;
+  font-size: 0.74rem;
+  background: linear-gradient(135deg, hsl(10, 78%, 45%), hsl(4, 76%, 36%));
+}
+
+.map-cluster-bubble.size-lg {
+  width: 46px;
+  height: 46px;
+  font-size: 0.76rem;
+  background: linear-gradient(135deg, hsl(4, 78%, 42%), hsl(356, 76%, 32%));
+}
+
+.map-cluster-bubble.size-xl {
+  width: 54px;
+  height: 54px;
+  font-size: 0.8rem;
+  background: linear-gradient(135deg, hsl(356, 76%, 38%), hsl(346, 74%, 26%));
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.42), 0 0 0 4px rgba(180, 40, 30, 0.28);
+}
+
+.map-cluster-bubble.has-alignment {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35), 0 0 0 3.5px hsl(38, 95%, 52%);
+}
+
+.cluster-tooltip-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 3px;
+}
+
+.cluster-tooltip-count {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.cluster-tooltip-sub {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.cluster-tooltip-hint {
+  font-size: 0.68rem;
+  color: var(--pin-active-dark);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
 

@@ -1,14 +1,27 @@
 /**
- * Historical Photo Time Machine — Menlo Park & Santa Cruz Google Maps Photo Atlas
- * Interactive Map, Multi-Album Filter & JSON Info Blob Viewer Application Logic
+ * Historical Photo Time Machine — San Francisco, Menlo Park & Santa Cruz Photo Atlas
+ * Interactive Map, Multi-Album Filter, Spatial Clustering & Archival Metadata Viewer
  */
 
 (function () {
   'use strict';
 
   const dataset = window.ALBUM_DATA || { photos: [], locations: [], albums: [] };
-  const allPhotos = dataset.photos || [];
+  const sfDataset = window.OPENSFHISTORY_DATA || null;
+  const allPhotos = (dataset.photos || []).slice();
   const albumBySlug = new Map((dataset.albums || []).map((a) => [a.slug, a]));
+
+  if (sfDataset && Array.isArray(sfDataset.locations)) {
+    albumBySlug.set('opensfhistory', {
+      slug: 'opensfhistory',
+      title: sfDataset.sourceTitle || 'OpenSFHistory — Western Neighborhoods Project',
+      shortTitle: sfDataset.sourceShortTitle || 'OpenSFHistory',
+      shortUrl: sfDataset.sourceUrl || 'https://www.opensfhistory.org/',
+      center: [37.768, -122.435],
+      zoom: 12,
+      geolocatedCount: sfDataset.geolocatedCount || 0,
+    });
+  }
 
   const rawAlignments = (window.STREETVIEW_ALIGNMENTS && window.STREETVIEW_ALIGNMENTS.byPhotoId) || {};
   const alignmentByPhotoId = new Map(Object.entries(rawAlignments));
@@ -19,7 +32,7 @@
       .map((a) => [String(a.catalogId), a])
   );
 
-  // Hydrate derived URLs and search index on startup
+  // Hydrate existing Google Photos album records
   allPhotos.forEach((p) => {
     const alb = albumBySlug.get(p.album) || {};
     if (!p.album) p.album = 'menlo-park';
@@ -41,14 +54,6 @@
     }
     if (!p.albumPhotoUrl && alb.albumId && alb.albumKey) {
       p.albumPhotoUrl = `https://photos.google.com/share/${alb.albumId}/photo/${p.id}?key=${alb.albumKey}`;
-    }
-    if (p.lat != null && p.lng != null) {
-      if (!p.googleMapsUrl) {
-        p.googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-      }
-      if (!p.streetViewUrl) {
-        p.streetViewUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat},${p.lng}`;
-      }
     }
 
     // Build searchable text including JSON info blob fields
@@ -78,19 +83,159 @@
       .toLowerCase();
   });
 
+  // Hydrate compact OpenSFHistory dataset (47,880+ geolocated SF photographs)
+  const SF_BASE_URL = 'https://www.opensfhistory.org';
+  const SF_RIGHTS =
+    (sfDataset && sfDataset.rights) ||
+    'Courtesy of a Private Collector / Western Neighborhoods Project. Watermarked web copies via OpenSFHistory.org. Responsibility for observance of copyright protections rests exclusively with the user.';
+
+  if (sfDataset && Array.isArray(sfDataset.locations)) {
+    const GOLDEN_ANGLE = 2.399963229728653;
+    const DEG_TO_RAD = Math.PI / 180;
+
+    for (let locIdx = 0; locIdx < sfDataset.locations.length; locIdx++) {
+      const loc = sfDataset.locations[locIdx];
+      const lat = loc[0];
+      const lng = loc[1];
+      const items = loc[2];
+      if (!Array.isArray(items) || items.length === 0) continue;
+
+      const n = items.length;
+      const cosLat = Math.max(Math.cos(lat * DEG_TO_RAD), 0.2);
+      const inSf = lat >= 37.65 && lat <= 37.85 && lng >= -122.55 && lng <= -122.35;
+      const locLabel = inSf ? 'San Francisco, CA' : 'California (OpenSFHistory)';
+
+      for (let i = 0; i < n; i++) {
+        const row = items[i];
+        const filename = row[0];
+        const title = row[1] || filename;
+        const yearLabel = row[2] || 'Undated';
+        const year = row[3] != null ? row[3] : null;
+        const notes = row[4] || '';
+        const thumbW = row[5] || 400;
+        const thumbH = row[6] || 300;
+
+        const id = `osfh:${filename}`;
+        const slashPos = filename.lastIndexOf('/');
+        const baseName = slashPos >= 0 ? filename.slice(slashPos + 1) : filename;
+        const catalogId = baseName.replace(/\.(jpg|jpeg|png|gif)$/i, '');
+
+        let displayLat = lat;
+        let displayLng = lng;
+        if (n > 1) {
+          const angle = i * GOLDEN_ANGLE;
+          const radiusDeg = 0.000095 * Math.sqrt(i + 1);
+          displayLat = Math.round((lat + radiusDeg * Math.sin(angle)) * 1e7) / 1e7;
+          displayLng = Math.round((lng + (radiusDeg * Math.cos(angle)) / cosLat) * 1e7) / 1e7;
+        }
+
+        const estFullH = Math.round((thumbH * 1000) / Math.max(thumbW, 1));
+        const alignment = alignmentByPhotoId.get(id) || alignmentByCatalogId.get(catalogId) || null;
+
+        const photo = {
+          id,
+          album: 'opensfhistory',
+          albumTitle: 'OpenSFHistory — Western Neighborhoods Project',
+          albumShortTitle: 'OpenSFHistory',
+          albumShortUrl: `${SF_BASE_URL}/`,
+          catalogId,
+          title,
+          notes,
+          filename,
+          year,
+          yearLabel,
+          decade: year ? Math.floor(year / 10) * 10 : null,
+          width: 1000,
+          height: estFullH,
+          lat,
+          lng,
+          displayLat,
+          displayLng,
+          locationCount: n,
+          locationIndex: i,
+          locationName: locLabel,
+          thumbUrl: `${SF_BASE_URL}/Image/400/${filename}`,
+          previewUrl: `${SF_BASE_URL}/Image/800/${filename}`,
+          fullUrl: `${SF_BASE_URL}/Download/${filename}`,
+          downloadUrl: `${SF_BASE_URL}/Download/${filename}`,
+          albumPhotoUrl: `${SF_BASE_URL}/Display/${filename}`,
+          _alignment: alignment,
+          _searchText: `${title} ${notes} ${catalogId} ${yearLabel} ${locLabel} opensfhistory san francisco${alignment ? ' then and now aligned street view past in present' : ''}`.toLowerCase(),
+        };
+
+        allPhotos.push(photo);
+      }
+    }
+
+    // Keep combined feed chronologically ordered from the 1850s onward
+    allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+  }
+
+  // O(1) lookup indices across all 52,000+ photos
+  const allPhotoById = new Map();
+  const allByCoord = new Map();
+  for (let i = 0; i < allPhotos.length; i++) {
+    const p = allPhotos[i];
+    allPhotoById.set(p.id, p);
+    const coordKey = `${p.lat},${p.lng}`;
+    let bucket = allByCoord.get(coordKey);
+    if (!bucket) {
+      bucket = [];
+      allByCoord.set(coordKey, bucket);
+    }
+    bucket.push(p);
+  }
+
+  function getPhotoInfo(photo) {
+    if (photo.info && typeof photo.info === 'object') {
+      return photo.info;
+    }
+    if (photo.album === 'opensfhistory') {
+      return {
+        identifier: photo.catalogId,
+        date: photo.yearLabel,
+        coverage: photo.locationName,
+        collection: 'OpenSFHistory — Western Neighborhoods Project',
+        source: 'Courtesy of a Private Collector',
+        publisher: 'Western Neighborhoods Project (501(c)(3) Nonprofit)',
+        citation: `OpenSFHistory / ${photo.catalogId}`,
+        rights: SF_RIGHTS,
+        item_page_url: photo.albumPhotoUrl,
+        original_image_url: photo.downloadUrl,
+      };
+    }
+    return null;
+  }
+
+  function getGoogleMapsUrl(photo) {
+    return (
+      photo.googleMapsUrl ||
+      `https://www.google.com/maps/search/?api=1&query=${photo.lat},${photo.lng}`
+    );
+  }
+
+  function getStreetViewUrl(photo) {
+    return (
+      photo.streetViewUrl ||
+      `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${photo.lat},${photo.lng}`
+    );
+  }
+
   const alignedPhotos = allPhotos.filter((p) => Boolean(p._alignment));
 
   const FEED_PAGE_SIZE = 80;
 
   // Application State
   const state = {
-    selectedAlbum: 'all', // 'all' | 'menlo-park' | 'santa-cruz'
-    pinMode: 'all', // 'all' (individual photo pins) | 'landmark' (grouped coordinate pins)
+    selectedAlbum: 'all', // 'all' | 'opensfhistory' | 'menlo-park' | 'santa-cruz' | 'scpl-postcards' | 'scpl-snapshots'
+    pinMode: 'all', // 'all' (individual photo pins when zoomed in) | 'landmark' (grouped coordinate pins)
     mapLayer: 'm', // 'm' (Road), 'y' (Hybrid), 's' (Satellite), 'p' (Terrain)
     selectedEra: 'all',
     alignedOnly: false,
     searchQuery: '',
     filteredPhotos: [...allPhotos],
+    filteredLocations: [],
+    filteredByCoord: new Map(),
     feedRenderLimit: FEED_PAGE_SIZE,
     selectedPhotoId: null,
     activeContextList: [],
@@ -107,6 +252,7 @@
     headerSummaryText: document.getElementById('header-summary-text'),
     albumFilterControl: document.getElementById('album-filter-control'),
     albumAllCount: document.getElementById('album-all-count'),
+    albumSfCount: document.getElementById('album-sf-count'),
     albumMpCount: document.getElementById('album-mp-count'),
     albumScCount: document.getElementById('album-sc-count'),
     albumPcCount: document.getElementById('album-pc-count'),
@@ -128,6 +274,7 @@
     clearSearchBtn: document.getElementById('clear-search-btn'),
     eraPills: document.getElementById('era-pills'),
     visiblePhotoCount: document.getElementById('visible-photo-count'),
+    jumpSanFrancisco: document.getElementById('jump-san-francisco'),
     jumpMenloPark: document.getElementById('jump-menlo-park'),
     jumpSantaCruz: document.getElementById('jump-santa-cruz'),
     jumpBoulderCreek: document.getElementById('jump-boulder-creek'),
@@ -175,6 +322,7 @@
     inspectorNotes: document.getElementById('inspector-notes'),
     inspectorTaxonomy: document.getElementById('inspector-taxonomy'),
     inspectorJsonInfoSection: document.getElementById('inspector-json-info-section'),
+    inspectorJsonTitle: document.getElementById('inspector-json-title'),
     inspectorJsonFields: document.getElementById('inspector-json-fields'),
     inspectorRawJsonDetails: document.getElementById('inspector-raw-json-details'),
     inspectorRawJsonPre: document.getElementById('inspector-raw-json-pre'),
@@ -185,10 +333,14 @@
     inspectorColocatedCount: document.getElementById('inspector-colocated-count'),
     inspectorArchiveLinksRow: document.getElementById('inspector-archive-links-row'),
     inspectorItemPageLink: document.getElementById('inspector-item-page-link'),
+    inspectorItemPageLabel: document.getElementById('inspector-item-page-label'),
     inspectorOriginalScanLink: document.getElementById('inspector-original-scan-link'),
+    inspectorOriginalScanLabel: document.getElementById('inspector-original-scan-label'),
     inspectorStreetViewLink: document.getElementById('inspector-streetview-link'),
     inspectorGmapsLink: document.getElementById('inspector-gmaps-link'),
+    inspectorGphotosRow: document.getElementById('inspector-gphotos-row'),
     inspectorGphotosLink: document.getElementById('inspector-gphotos-link'),
+    inspectorGphotosLabel: document.getElementById('inspector-gphotos-label'),
     inspectorDownloadLink: document.getElementById('inspector-download-link'),
     filmstripBar: document.getElementById('inspector-filmstrip-bar'),
     filmstripLabel: document.getElementById('filmstrip-label'),
@@ -201,6 +353,8 @@
   let markersLayerGroup = null;
   let leaderLineLayer = null;
   const markerByPhotoId = new Map();
+  let mapRenderRafId = null;
+  let searchDebounceTimer = null;
   let feedObserver = null;
   const hasHoverSupport =
     typeof window.matchMedia === 'function' &&
@@ -330,12 +484,69 @@
     `;
   }
 
+  function formatClusterCount(n) {
+    if (n >= 10000) return `${Math.round(n / 1000)}k`;
+    if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+    return String(n);
+  }
+
+  function createClusterIcon(photoCount, hasAlignment) {
+    const sizeClass =
+      photoCount >= 5000
+        ? 'size-xl'
+        : photoCount >= 500
+          ? 'size-lg'
+          : photoCount >= 50
+            ? 'size-md'
+            : 'size-sm';
+    const dim =
+      photoCount >= 5000 ? 54 : photoCount >= 500 ? 46 : photoCount >= 50 ? 40 : 34;
+    const html = `<div class="map-cluster-bubble ${sizeClass}${hasAlignment ? ' has-alignment' : ''}">${formatClusterCount(photoCount)}</div>`;
+    return L.divIcon({
+      className: 'map-cluster-wrapper',
+      html,
+      iconSize: [dim, dim],
+      iconAnchor: [dim / 2, dim / 2],
+      tooltipAnchor: [0, -dim / 2 - 4],
+    });
+  }
+
+  function createClusterTooltipHtml(photoCount, locationCount, minYear, maxYear, hasAlignment) {
+    const yearSpan =
+      minYear && maxYear
+        ? minYear === maxYear
+          ? `${minYear}`
+          : `${minYear}–${maxYear}`
+        : '';
+    const subParts = [`${locationCount.toLocaleString()} locations`];
+    if (yearSpan) subParts.push(yearSpan);
+    const alignedLine = hasAlignment
+      ? `<span class="pin-tooltip-aligned-pill">Includes Then &amp; Now Street View</span>`
+      : '';
+    return `
+      <div class="cluster-tooltip-summary">
+        ${alignedLine}
+        <div class="cluster-tooltip-count">${photoCount.toLocaleString()} historical photos</div>
+        <div class="cluster-tooltip-sub">${escapeHtml(subParts.join(' · '))}</div>
+        <div class="cluster-tooltip-hint">Click cluster to zoom in</div>
+      </div>
+    `;
+  }
+
+  function scheduleMapRender() {
+    if (mapRenderRafId != null) return;
+    mapRenderRafId = requestAnimationFrame(() => {
+      mapRenderRafId = null;
+      renderMapPins();
+    });
+  }
+
   // Initialize Leaflet Map with Official Google Maps Tiles
   function initMap() {
-    // Center initially to show the Bay Area & Santa Cruz Peninsula
+    // Frame San Francisco, Menlo Park & Santa Cruz together on initial load
     map = L.map('map', {
-      center: [37.21, -122.11],
-      zoom: 10,
+      center: [37.38, -122.24],
+      zoom: 9,
       zoomControl: false,
       preferCanvas: false,
     });
@@ -350,6 +561,8 @@
 
     leaderLineLayer = L.layerGroup().addTo(map);
     markersLayerGroup = L.layerGroup().addTo(map);
+
+    map.on('moveend zoomend', scheduleMapRender);
   }
 
   function setGoogleTileLayer(lyrsCode) {
@@ -362,7 +575,8 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · Menlo Park &amp; Santa Cruz Historical Archives',
+        attribution:
+          '&copy; Google Maps · OpenSFHistory (WNP), Menlo Park &amp; Santa Cruz Historical Archives',
       }
     ).addTo(map);
 
@@ -373,19 +587,25 @@
 
   function updateAlbumCountBadges() {
     const basePool = state.alignedOnly ? alignedPhotos : allPhotos;
-    if (dom.albumAllCount) dom.albumAllCount.textContent = basePool.length;
-    if (dom.albumMpCount) {
-      dom.albumMpCount.textContent = basePool.filter((p) => p.album === 'menlo-park').length;
+    let sf = 0;
+    let mp = 0;
+    let sc = 0;
+    let pc = 0;
+    let ss = 0;
+    for (let i = 0; i < basePool.length; i++) {
+      const alb = basePool[i].album;
+      if (alb === 'opensfhistory') sf++;
+      else if (alb === 'menlo-park') mp++;
+      else if (alb === 'santa-cruz') sc++;
+      else if (alb === 'scpl-postcards') pc++;
+      else if (alb === 'scpl-snapshots') ss++;
     }
-    if (dom.albumScCount) {
-      dom.albumScCount.textContent = basePool.filter((p) => p.album === 'santa-cruz').length;
-    }
-    if (dom.albumPcCount) {
-      dom.albumPcCount.textContent = basePool.filter((p) => p.album === 'scpl-postcards').length;
-    }
-    if (dom.albumSsCount) {
-      dom.albumSsCount.textContent = basePool.filter((p) => p.album === 'scpl-snapshots').length;
-    }
+    if (dom.albumAllCount) dom.albumAllCount.textContent = basePool.length.toLocaleString();
+    if (dom.albumSfCount) dom.albumSfCount.textContent = sf.toLocaleString();
+    if (dom.albumMpCount) dom.albumMpCount.textContent = mp.toLocaleString();
+    if (dom.albumScCount) dom.albumScCount.textContent = sc.toLocaleString();
+    if (dom.albumPcCount) dom.albumPcCount.textContent = pc.toLocaleString();
+    if (dom.albumSsCount) dom.albumSsCount.textContent = ss.toLocaleString();
   }
 
   // Filter Photos based on Album, Search Query, Era & Then-and-Now Selection
@@ -395,122 +615,291 @@
     const album = state.selectedAlbum;
     const alignedOnly = state.alignedOnly;
 
-    state.filteredPhotos = allPhotos.filter((p) => {
-      if (alignedOnly && !p._alignment) {
-        return false;
+    const filtered = [];
+    const byCoord = new Map();
+
+    for (let i = 0; i < allPhotos.length; i++) {
+      const p = allPhotos[i];
+      if (alignedOnly && !p._alignment) continue;
+      if (album !== 'all' && p.album !== album) continue;
+      if (era !== 'all' && getEraKey(p.year) !== era) continue;
+      if (q && !p._searchText.includes(q)) continue;
+
+      filtered.push(p);
+      const key = `${p.lat},${p.lng}`;
+      let loc = byCoord.get(key);
+      if (!loc) {
+        loc = {
+          key,
+          lat: p.lat,
+          lng: p.lng,
+          photos: [],
+          hasAlignment: false,
+          alignedPhoto: null,
+          minYear: null,
+          maxYear: null,
+        };
+        byCoord.set(key, loc);
       }
-      if (album !== 'all' && p.album !== album) {
-        return false;
+      loc.photos.push(p);
+      if (p._alignment) {
+        loc.hasAlignment = true;
+        if (!loc.alignedPhoto) loc.alignedPhoto = p;
       }
-      if (era !== 'all' && getEraKey(p.year) !== era) {
-        return false;
+      if (p.year) {
+        if (loc.minYear === null || p.year < loc.minYear) loc.minYear = p.year;
+        if (loc.maxYear === null || p.year > loc.maxYear) loc.maxYear = p.year;
       }
-      if (q && !p._searchText.includes(q)) {
-        return false;
-      }
-      return true;
-    });
+    }
+
+    state.filteredPhotos = filtered;
+    state.filteredByCoord = byCoord;
+    state.filteredLocations = Array.from(byCoord.values());
 
     state.feedRenderLimit = FEED_PAGE_SIZE;
     updateAlbumCountBadges();
 
-    // Count unique locations in filtered set
-    const uniqueLocs = new Set(state.filteredPhotos.map((p) => `${p.lat},${p.lng}`));
-    dom.allPinsCount.textContent = state.filteredPhotos.length;
-    dom.landmarkPinsCount.textContent = uniqueLocs.size;
-    dom.visiblePhotoCount.textContent = state.filteredPhotos.length;
+    dom.allPinsCount.textContent = filtered.length.toLocaleString();
+    dom.landmarkPinsCount.textContent = state.filteredLocations.length.toLocaleString();
+    dom.visiblePhotoCount.textContent = filtered.length.toLocaleString();
     updateSidebarToggleLabel();
 
     renderMapPins();
     renderPhotoFeed();
   }
 
-  // Render Google Maps Pins
+  function addSinglePhotoMarker(photo) {
+    const isSelected = photo.id === state.selectedPhotoId;
+    const hasAlignment = Boolean(photo._alignment);
+    const lat = photo.displayLat || photo.lat;
+    const lng = photo.displayLng || photo.lng;
+
+    const marker = L.marker([lat, lng], {
+      icon: createPinIcon(photo, isSelected, 1, hasAlignment),
+      zIndexOffset: isSelected ? 1000 : hasAlignment ? 600 : 0,
+    });
+
+    if (hasHoverSupport) {
+      marker.bindTooltip(() => createTooltipHtml(photo, 1, hasAlignment), {
+        direction: 'top',
+        className: 'pin-hover-tooltip',
+        opacity: 1,
+      });
+    }
+
+    marker.on('click', () => {
+      const loc = state.filteredByCoord.get(`${photo.lat},${photo.lng}`);
+      const colocated = loc ? loc.photos : [photo];
+      openPhotoModal(photo, colocated.length > 1 ? colocated : state.filteredPhotos);
+    });
+
+    marker.on('mouseover', () => {
+      drawLeaderLine(photo);
+    });
+
+    marker.on('mouseout', () => {
+      if (state.selectedPhotoId !== photo.id) {
+        leaderLineLayer.clearLayers();
+      }
+    });
+
+    marker.addTo(markersLayerGroup);
+    markerByPhotoId.set(photo.id, marker);
+  }
+
+  function addLandmarkMarker(loc) {
+    const groupPhotos = loc.photos;
+    const selectedMatch =
+      state.selectedPhotoId && groupPhotos.find((p) => p.id === state.selectedPhotoId);
+    const leadPhoto = selectedMatch || loc.alignedPhoto || groupPhotos[0];
+    const isSelected = Boolean(selectedMatch);
+
+    const marker = L.marker([loc.lat, loc.lng], {
+      icon: createPinIcon(leadPhoto, isSelected, groupPhotos.length, loc.hasAlignment),
+      zIndexOffset:
+        isSelected
+          ? 1000
+          : (loc.hasAlignment ? 600 : 0) + Math.min(groupPhotos.length * 4, 400),
+    });
+
+    if (hasHoverSupport) {
+      marker.bindTooltip(
+        () => createTooltipHtml(leadPhoto, groupPhotos.length, loc.hasAlignment),
+        {
+          direction: 'top',
+          className: 'pin-hover-tooltip',
+          opacity: 1,
+        }
+      );
+    }
+
+    marker.on('click', () => {
+      openPhotoModal(leadPhoto, groupPhotos);
+    });
+
+    marker.addTo(markersLayerGroup);
+    for (let i = 0; i < groupPhotos.length; i++) {
+      markerByPhotoId.set(groupPhotos[i].id, marker);
+    }
+  }
+
+  // Render Viewport-Culled & Spatially Clustered Google Maps Pins (60 FPS for 50k+ items)
   function renderMapPins() {
+    if (!map || !markersLayerGroup) return;
+
     markersLayerGroup.clearLayers();
     leaderLineLayer.clearLayers();
     markerByPhotoId.clear();
 
-    if (state.pinMode === 'all') {
-      state.filteredPhotos.forEach((photo) => {
-        const isSelected = photo.id === state.selectedPhotoId;
-        const hasAlignment = Boolean(photo._alignment);
-        const lat = photo.displayLat || photo.lat;
-        const lng = photo.displayLng || photo.lng;
+    const locations = state.filteredLocations;
+    if (!locations || locations.length === 0) return;
 
-        const marker = L.marker([lat, lng], {
-          icon: createPinIcon(photo, isSelected, 1, hasAlignment),
-          zIndexOffset: isSelected ? 1000 : hasAlignment ? 600 : 0,
-        });
+    const bounds = map.getBounds().pad(0.25);
+    const south = bounds.getSouth();
+    const north = bounds.getNorth();
+    const west = bounds.getWest();
+    const east = bounds.getEast();
+    const zoom = map.getZoom();
 
-        if (hasHoverSupport) {
-          marker.bindTooltip(() => createTooltipHtml(photo, 1, hasAlignment), {
-            direction: 'top',
-            className: 'pin-hover-tooltip',
-            opacity: 1,
-          });
-        }
-
-        marker.on('click', () => {
-          const colocated = state.filteredPhotos.filter(
-            (p) => p.lat === photo.lat && p.lng === photo.lng
-          );
-          openPhotoModal(photo, colocated.length > 1 ? colocated : state.filteredPhotos);
-        });
-
-        marker.on('mouseover', () => {
-          drawLeaderLine(photo);
-        });
-
-        marker.on('mouseout', () => {
-          if (state.selectedPhotoId !== photo.id) {
-            leaderLineLayer.clearLayers();
-          }
-        });
-
-        marker.addTo(markersLayerGroup);
-        markerByPhotoId.set(photo.id, marker);
-      });
-    } else {
-      // Group co-located photos by exact GPS coordinate
-      const groups = new Map();
-      state.filteredPhotos.forEach((photo) => {
-        const key = `${photo.lat},${photo.lng}`;
-        if (!groups.has(key)) {
-          groups.set(key, []);
-        }
-        groups.get(key).push(photo);
-      });
-
-      groups.forEach((groupPhotos) => {
-        const hasAlignment = groupPhotos.some((p) => Boolean(p._alignment));
-        const leadPhoto =
-          groupPhotos.find((p) => p.id === state.selectedPhotoId) ||
-          groupPhotos.find((p) => Boolean(p._alignment)) ||
-          groupPhotos[0];
-        const isSelected = groupPhotos.some((p) => p.id === state.selectedPhotoId);
-
-        const marker = L.marker([leadPhoto.lat, leadPhoto.lng], {
-          icon: createPinIcon(leadPhoto, isSelected, groupPhotos.length, hasAlignment),
-          zIndexOffset: isSelected ? 1000 : (hasAlignment ? 600 : 0) + groupPhotos.length * 5,
-        });
-
-        if (hasHoverSupport) {
-          marker.bindTooltip(() => createTooltipHtml(leadPhoto, groupPhotos.length, hasAlignment), {
-            direction: 'top',
-            className: 'pin-hover-tooltip',
-            opacity: 1,
-          });
-        }
-
-        marker.on('click', () => {
-          openPhotoModal(leadPhoto, groupPhotos);
-        });
-
-        marker.addTo(markersLayerGroup);
-        groupPhotos.forEach((p) => markerByPhotoId.set(p.id, marker));
-      });
+    const visibleLocs = [];
+    let visiblePhotoCount = 0;
+    for (let i = 0; i < locations.length; i++) {
+      const loc = locations[i];
+      if (loc.lat >= south && loc.lat <= north && loc.lng >= west && loc.lng <= east) {
+        visibleLocs.push(loc);
+        visiblePhotoCount += loc.photos.length;
+      }
     }
+
+    if (visibleLocs.length === 0) return;
+
+    const MAX_INDIVIDUAL_PINS = 240;
+    const MAX_LANDMARK_PINS = 260;
+
+    // 1. Individual photo pins when in 'all' mode and viewport is zoomed in / light enough
+    if (state.pinMode === 'all' && visiblePhotoCount <= MAX_INDIVIDUAL_PINS) {
+      for (let i = 0; i < visibleLocs.length; i++) {
+        const photos = visibleLocs[i].photos;
+        for (let j = 0; j < photos.length; j++) {
+          addSinglePhotoMarker(photos[j]);
+        }
+      }
+      return;
+    }
+
+    // 2. Landmark pins when viewport has <= MAX_LANDMARK_PINS locations (or maxed zoom >= 17)
+    if (visibleLocs.length <= MAX_LANDMARK_PINS || zoom >= 17) {
+      for (let i = 0; i < visibleLocs.length; i++) {
+        addLandmarkMarker(visibleLocs[i]);
+      }
+      return;
+    }
+
+    // 3. Fast screen-space grid clustering for dense zoomed-out viewports
+    const CELL_PX = 62;
+    const cells = new Map();
+
+    for (let i = 0; i < visibleLocs.length; i++) {
+      const loc = visibleLocs[i];
+      const pt = map.latLngToContainerPoint([loc.lat, loc.lng]);
+      const cx = Math.floor(pt.x / CELL_PX);
+      const cy = Math.floor(pt.y / CELL_PX);
+      const cellKey = `${cx}:${cy}`;
+
+      let cell = cells.get(cellKey);
+      if (!cell) {
+        cell = {
+          locs: [],
+          photoCount: 0,
+          sumLat: 0,
+          sumLng: 0,
+          minLat: loc.lat,
+          maxLat: loc.lat,
+          minLng: loc.lng,
+          maxLng: loc.lng,
+          hasAlignment: false,
+          minYear: null,
+          maxYear: null,
+        };
+        cells.set(cellKey, cell);
+      }
+
+      const w = loc.photos.length;
+      cell.locs.push(loc);
+      cell.photoCount += w;
+      cell.sumLat += loc.lat * w;
+      cell.sumLng += loc.lng * w;
+      if (loc.lat < cell.minLat) cell.minLat = loc.lat;
+      if (loc.lat > cell.maxLat) cell.maxLat = loc.lat;
+      if (loc.lng < cell.minLng) cell.minLng = loc.lng;
+      if (loc.lng > cell.maxLng) cell.maxLng = loc.lng;
+      if (loc.hasAlignment) cell.hasAlignment = true;
+      if (loc.minYear !== null && (cell.minYear === null || loc.minYear < cell.minYear)) {
+        cell.minYear = loc.minYear;
+      }
+      if (loc.maxYear !== null && (cell.maxYear === null || loc.maxYear > cell.maxYear)) {
+        cell.maxYear = loc.maxYear;
+      }
+    }
+
+    cells.forEach((cell) => {
+      if (cell.locs.length === 1) {
+        const onlyLoc = cell.locs[0];
+        if (state.pinMode === 'all' && onlyLoc.photos.length === 1) {
+          addSinglePhotoMarker(onlyLoc.photos[0]);
+        } else {
+          addLandmarkMarker(onlyLoc);
+        }
+        return;
+      }
+
+      const centerLat = cell.sumLat / cell.photoCount;
+      const centerLng = cell.sumLng / cell.photoCount;
+      const clusterMarker = L.marker([centerLat, centerLng], {
+        icon: createClusterIcon(cell.photoCount, cell.hasAlignment),
+        zIndexOffset: (cell.hasAlignment ? 500 : 100) + Math.min(Math.round(Math.log10(cell.photoCount + 1) * 40), 200),
+      });
+
+      if (hasHoverSupport) {
+        clusterMarker.bindTooltip(
+          () =>
+            createClusterTooltipHtml(
+              cell.photoCount,
+              cell.locs.length,
+              cell.minYear,
+              cell.maxYear,
+              cell.hasAlignment
+            ),
+          {
+            direction: 'top',
+            className: 'pin-hover-tooltip',
+            opacity: 1,
+          }
+        );
+      }
+
+      clusterMarker.on('click', () => {
+        const spanLat = cell.maxLat - cell.minLat;
+        const spanLng = cell.maxLng - cell.minLng;
+        if (spanLat < 0.0002 && spanLng < 0.0002) {
+          map.flyTo([centerLat, centerLng], Math.min(18, map.getZoom() + 2), { duration: 0.45 });
+        } else {
+          map.flyToBounds(
+            [
+              [cell.minLat, cell.minLng],
+              [cell.maxLat, cell.maxLng],
+            ],
+            {
+              padding: [64, 64],
+              maxZoom: Math.min(18, Math.max(map.getZoom() + 3, 15)),
+              duration: 0.45,
+            }
+          );
+        }
+      });
+
+      clusterMarker.addTo(markersLayerGroup);
+    });
   }
 
   // Draw a subtle dashed connector line from the spiral-offset pin to its exact GPS anchor
@@ -544,7 +933,7 @@
     }
   }
 
-  // Render Left Sidebar Photo Feed (Paginated for instant rendering across 2,655 photos)
+  // Render Left Sidebar Photo Feed (Paginated for instant rendering across 52,000+ photos)
   function renderPhotoFeed(appendOnly = false) {
     if (feedObserver) {
       feedObserver.disconnect();
@@ -588,21 +977,25 @@
           : `<span>${escapeHtml(photo.locationName || `${photo.lat.toFixed(4)}, ${photo.lng.toFixed(4)}`)}</span>`;
 
       const albumBadgeClass =
-        photo.album === 'santa-cruz'
-          ? 'santa-cruz'
-          : photo.album === 'scpl-postcards'
-            ? 'scpl-postcards'
-            : photo.album === 'scpl-snapshots'
-              ? 'scpl-snapshots'
-              : '';
+        photo.album === 'opensfhistory'
+          ? 'opensfhistory'
+          : photo.album === 'santa-cruz'
+            ? 'santa-cruz'
+            : photo.album === 'scpl-postcards'
+              ? 'scpl-postcards'
+              : photo.album === 'scpl-snapshots'
+                ? 'scpl-snapshots'
+                : '';
       const albumBadgeLabel =
-        photo.album === 'santa-cruz'
-          ? 'SCPL'
-          : photo.album === 'scpl-postcards'
-            ? 'POSTCARD'
-            : photo.album === 'scpl-snapshots'
-              ? 'SNAPSHOT'
-              : 'MP';
+        photo.album === 'opensfhistory'
+          ? 'SF'
+          : photo.album === 'santa-cruz'
+            ? 'SCPL'
+            : photo.album === 'scpl-postcards'
+              ? 'POSTCARD'
+              : photo.album === 'scpl-snapshots'
+                ? 'SNAPSHOT'
+                : 'MP';
 
       const alignedCardBadge = photo._alignment
         ? '<span class="photo-card-aligned-badge" title="Interactive Past-in-Present Street View alignment available">THEN &amp; NOW</span>'
@@ -660,7 +1053,7 @@
       const loadMoreBtn = document.createElement('button');
       loadMoreBtn.type = 'button';
       loadMoreBtn.className = 'feed-load-more-btn';
-      loadMoreBtn.textContent = `Show More Photos (${remaining} remaining)`;
+      loadMoreBtn.textContent = `Show More Photos (${remaining.toLocaleString()} remaining)`;
       loadMoreBtn.addEventListener('click', () => {
         state.feedRenderLimit += FEED_PAGE_SIZE;
         renderPhotoFeed(true);
@@ -710,7 +1103,7 @@
     }
     const targetLat = state.pinMode === 'all' ? photo.displayLat || photo.lat : photo.lat;
     const targetLng = state.pinMode === 'all' ? photo.displayLng || photo.lng : photo.lng;
-    const targetZoom = Math.max(map.getZoom(), 16);
+    const targetZoom = Math.max(map.getZoom(), 17);
 
     map.flyTo([targetLat, targetLng], targetZoom, {
       duration: 0.65,
@@ -721,15 +1114,14 @@
       return;
     }
 
-    const colocated = state.filteredPhotos.filter(
-      (p) => p.lat === photo.lat && p.lng === photo.lng
-    );
+    const loc = state.filteredByCoord.get(`${photo.lat},${photo.lng}`);
+    const colocated = loc ? loc.photos : [photo];
     openPhotoModal(photo, colocated.length > 1 ? colocated : state.filteredPhotos);
   }
 
-  // Render JSON Info Blob Metadata inside Modal
+  // Render JSON Info Blob / Archival Metadata inside Modal
   function renderJsonInfoPanel(photo) {
-    const info = photo.info;
+    const info = getPhotoInfo(photo);
     if (!info || typeof info !== 'object') {
       dom.inspectorTaxonomy.style.display = 'none';
       dom.inspectorTaxonomy.innerHTML = '';
@@ -737,6 +1129,13 @@
       dom.inspectorJsonFields.innerHTML = '';
       dom.inspectorArchiveLinksRow.style.display = 'none';
       return;
+    }
+
+    if (dom.inspectorJsonTitle) {
+      dom.inspectorJsonTitle.textContent =
+        photo.album === 'opensfhistory'
+          ? 'OpenSFHistory Archival Metadata & Attribution'
+          : 'Archival Metadata (from Google Photos Info JSON)';
     }
 
     // 1. Render Interactive Tags & Subjects Chips
@@ -885,6 +1284,18 @@
     dom.inspectorJsonInfoSection.style.display = 'block';
 
     // 3. External Archive Action Buttons (item_page_url & original_image_url)
+    const isOsfh = photo.album === 'opensfhistory';
+    if (dom.inspectorItemPageLabel) {
+      dom.inspectorItemPageLabel.textContent = isOsfh
+        ? 'OpenSFHistory Page ↗'
+        : 'Archive Catalog Record ↗';
+    }
+    if (dom.inspectorOriginalScanLabel) {
+      dom.inspectorOriginalScanLabel.textContent = isOsfh
+        ? 'Watermarked Copy ↗'
+        : 'Original Archive Scan ↗';
+    }
+
     if (info.item_page_url || info.original_image_url) {
       dom.inspectorArchiveLinksRow.style.display = 'grid';
       if (info.item_page_url) {
@@ -914,7 +1325,7 @@
 
   // Synchronize Past-in-Present Opacity / Split Wipe Stage UI
   function syncPipVisuals() {
-    const activePhoto = allPhotos.find((p) => p.id === state.selectedPhotoId);
+    const activePhoto = allPhotoById.get(state.selectedPhotoId);
     const al = activePhoto && activePhoto._alignment;
     if (!al || !dom.pipStageViewport) {
       if (dom.stageModeSwitcher) dom.stageModeSwitcher.hidden = true;
@@ -987,7 +1398,7 @@
 
   // Open Photo Lightbox / Detail Inspector Modal
   function openPhotoModal(photo, contextList, preferredPipMode) {
-    const prevPhoto = allPhotos.find((p) => p.id === state.selectedPhotoId);
+    const prevPhoto = allPhotoById.get(state.selectedPhotoId);
     state.selectedPhotoId = photo.id;
     state.activeContextList =
       contextList && contextList.length > 0 ? contextList : state.filteredPhotos;
@@ -995,20 +1406,22 @@
     const currentIndex = state.activeContextList.findIndex((p) => p.id === photo.id);
     const totalInContext = state.activeContextList.length;
 
-    dom.stageCounterPill.textContent = `${currentIndex >= 0 ? currentIndex + 1 : 1} / ${totalInContext}`;
+    dom.stageCounterPill.textContent = `${(currentIndex >= 0 ? currentIndex + 1 : 1).toLocaleString()} / ${totalInContext.toLocaleString()}`;
 
     // Load preview image immediately, then upgrade to high-res
     dom.inspectorImg.classList.remove('zoomed');
     dom.inspectorImg.src = photo.previewUrl || photo.fullUrl;
     dom.inspectorImg.alt = photo.title;
 
-    const hiRes = new Image();
-    hiRes.onload = () => {
-      if (state.selectedPhotoId === photo.id) {
-        dom.inspectorImg.src = photo.fullUrl;
-      }
-    };
-    hiRes.src = photo.fullUrl;
+    if (photo.fullUrl && photo.fullUrl !== photo.previewUrl) {
+      const hiRes = new Image();
+      hiRes.onload = () => {
+        if (state.selectedPhotoId === photo.id) {
+          dom.inspectorImg.src = photo.fullUrl;
+        }
+      };
+      hiRes.src = photo.fullUrl;
+    }
 
     // Configure Past-in-Present Street View stage if this landmark is aligned
     const al = photo._alignment;
@@ -1042,6 +1455,7 @@
     // Album Badge
     if (dom.inspectorAlbumBadge) {
       dom.inspectorAlbumBadge.textContent = photo.albumShortTitle || 'Archive';
+      dom.inspectorAlbumBadge.classList.toggle('opensfhistory', photo.album === 'opensfhistory');
       dom.inspectorAlbumBadge.classList.toggle('santa-cruz', photo.album === 'santa-cruz');
       dom.inspectorAlbumBadge.classList.toggle('scpl-postcards', photo.album === 'scpl-postcards');
       dom.inspectorAlbumBadge.classList.toggle('scpl-snapshots', photo.album === 'scpl-snapshots');
@@ -1065,35 +1479,45 @@
       dom.inspectorNotes.style.display = 'none';
     }
 
-    // Render JSON Info Blob section if present
+    // Render JSON Info Blob / OpenSFHistory Attribution section
     renderJsonInfoPanel(photo);
 
+    const info = getPhotoInfo(photo);
     dom.inspectorCoords.textContent = `${photo.lat.toFixed(6)}, ${photo.lng.toFixed(6)}`;
     if (dom.inspectorLocationName) {
       dom.inspectorLocationName.textContent =
-        (photo.info && photo.info.coverage) || photo.locationName || 'California';
+        (info && info.coverage) || photo.locationName || 'California';
     }
     dom.inspectorFilename.textContent = photo.filename || 'Archival Scan';
     dom.inspectorDimensions.textContent =
-      photo.info && photo.info.dimensions && photo.info.dimensions.display
-        ? `${photo.info.dimensions.display} px`
+      info && info.dimensions && info.dimensions.display
+        ? `${info.dimensions.display} px`
         : photo.width && photo.height
           ? `${photo.width} × ${photo.height} px`
           : 'Original Scan';
 
-    // All photos at this exact coordinate
-    const colocated = allPhotos.filter((p) => p.lat === photo.lat && p.lng === photo.lng);
+    // All photos at this exact coordinate (O(1) lookup)
+    const colocated = allByCoord.get(`${photo.lat},${photo.lng}`) || [photo];
     dom.inspectorColocatedCount.textContent =
       colocated.length === 1
         ? '1 photo at this spot'
-        : `${colocated.length} photos at this spot`;
+        : `${colocated.length.toLocaleString()} photos at this spot`;
 
     // External Action Links
-    dom.inspectorStreetViewLink.href = (al && al.streetViewPanoUrl) || photo.streetViewUrl;
-    dom.inspectorGmapsLink.href = photo.googleMapsUrl;
+    dom.inspectorStreetViewLink.href = (al && al.streetViewPanoUrl) || getStreetViewUrl(photo);
+    dom.inspectorGmapsLink.href = getGoogleMapsUrl(photo);
+    if (dom.inspectorGphotosRow) {
+      dom.inspectorGphotosRow.style.display = photo.album === 'opensfhistory' ? 'none' : 'grid';
+    }
     dom.inspectorGphotosLink.href = photo.albumPhotoUrl || photo.albumShortUrl;
+    if (dom.inspectorGphotosLabel) {
+      dom.inspectorGphotosLabel.textContent =
+        photo.album === 'opensfhistory'
+          ? 'View on OpenSFHistory ↗'
+          : 'View in Google Photos ↗';
+    }
     dom.inspectorDownloadLink.href =
-      (photo.info && photo.info.original_image_url) || photo.downloadUrl || photo.fullUrl;
+      (info && info.original_image_url) || photo.downloadUrl || photo.fullUrl;
 
     // Render Co-Located or Aligned Showcase Filmstrip
     renderModalFilmstrip(photo, colocated);
@@ -1114,17 +1538,31 @@
       state.activeContextList.length > 1 &&
       state.activeContextList.every((p) => Boolean(p._alignment));
 
-    const listToShow = isAlignedShowcase
+    const fullList = isAlignedShowcase
       ? state.activeContextList
       : colocatedList.length > 1
         ? colocatedList
-        : state.activeContextList.slice(0, 40);
+        : state.activeContextList;
+
+    // Keep filmstrip snappy even at dense SF intersections with 200+ co-located photos
+    const MAX_FILMSTRIP = 80;
+    let sliceStart = 0;
+    if (fullList.length > MAX_FILMSTRIP) {
+      const activeIdx = fullList.findIndex((p) => p.id === activePhoto.id);
+      if (activeIdx >= 0) {
+        sliceStart = Math.max(
+          0,
+          Math.min(activeIdx - Math.floor(MAX_FILMSTRIP / 2), fullList.length - MAX_FILMSTRIP)
+        );
+      }
+    }
+    const listToShow = fullList.slice(sliceStart, sliceStart + MAX_FILMSTRIP);
 
     dom.filmstripLabel.textContent = isAlignedShowcase
-      ? `Then & Now Landmarks (${listToShow.length}):`
+      ? `Then & Now Landmarks (${fullList.length}):`
       : colocatedList.length > 1
-        ? `At this exact location (${colocatedList.length}):`
-        : `Nearby in list (${listToShow.length}):`;
+        ? `At this exact location (${colocatedList.length.toLocaleString()}):`
+        : `Nearby in list (${fullList.length.toLocaleString()}):`;
 
     listToShow.forEach((p) => {
       const item = document.createElement('button');
@@ -1136,7 +1574,7 @@
         <span class="filmstrip-year">${escapeHtml(String(p.year || p.yearLabel).slice(0, 6))}</span>
       `;
       item.addEventListener('click', () => {
-        openPhotoModal(p, listToShow);
+        openPhotoModal(p, fullList);
         if (map) {
           const targetLat = state.pinMode === 'all' ? p.displayLat || p.lat : p.lat;
           const targetLng = state.pinMode === 'all' ? p.displayLng || p.lng : p.lng;
@@ -1217,7 +1655,9 @@
 
         applyFilters();
 
-        if (albumSlug === 'menlo-park') {
+        if (albumSlug === 'opensfhistory') {
+          map.flyTo([37.768, -122.435], 12, { duration: 0.85 });
+        } else if (albumSlug === 'menlo-park') {
           map.flyTo([37.4529, -122.1842], 15, { duration: 0.85 });
         } else if (
           albumSlug === 'santa-cruz' ||
@@ -1226,7 +1666,7 @@
         ) {
           map.flyTo([37.015, -122.055], 11, { duration: 0.85 });
         } else {
-          map.flyTo([37.21, -122.11], 10, { duration: 0.85 });
+          map.flyTo([37.38, -122.24], 9, { duration: 0.85 });
         }
       });
     }
@@ -1309,7 +1749,9 @@
             duration: 0.75,
           });
         } else if (!state.alignedOnly) {
-          if (state.selectedAlbum === 'menlo-park') {
+          if (state.selectedAlbum === 'opensfhistory') {
+            map.flyTo([37.768, -122.435], 12, { duration: 0.75 });
+          } else if (state.selectedAlbum === 'menlo-park') {
             map.flyTo([37.4529, -122.1842], 15, { duration: 0.75 });
           } else if (
             state.selectedAlbum === 'santa-cruz' ||
@@ -1318,7 +1760,7 @@
           ) {
             map.flyTo([37.015, -122.055], 11, { duration: 0.75 });
           } else {
-            map.flyTo([37.21, -122.11], 10, { duration: 0.75 });
+            map.flyTo([37.38, -122.24], 9, { duration: 0.75 });
           }
         }
       });
@@ -1470,14 +1912,22 @@
       }
     });
 
-    // Search Input
+    // Search Input (debounced for silky-smooth typing across 52,000+ items)
     dom.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       dom.clearSearchBtn.classList.toggle('visible', state.searchQuery.length > 0);
-      applyFilters();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        applyFilters();
+      }, 140);
     });
 
     dom.clearSearchBtn.addEventListener('click', () => {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
       state.searchQuery = '';
       dom.searchInput.value = '';
       dom.clearSearchBtn.classList.remove('visible');
@@ -1501,6 +1951,12 @@
         setSidebarCollapsed(true);
       }
       map.flyTo([lat, lng], zoom, { duration });
+    }
+
+    if (dom.jumpSanFrancisco) {
+      dom.jumpSanFrancisco.addEventListener('click', () => {
+        jumpToRegion(37.7749, -122.4194, 13, 0.8);
+      });
     }
 
     if (dom.jumpMenloPark) {
@@ -1600,21 +2056,11 @@
 
   // Bootstrap Application
   function init() {
-    const mpCount = allPhotos.filter((p) => p.album === 'menlo-park').length;
-    const scCount = allPhotos.filter((p) => p.album === 'santa-cruz').length;
-    const pcCount = allPhotos.filter((p) => p.album === 'scpl-postcards').length;
-    const ssCount = allPhotos.filter((p) => p.album === 'scpl-snapshots').length;
-    const alignedCount = allPhotos.filter((p) => Boolean(p._alignment)).length;
-
     if (dom.headerSummaryText && allPhotos.length > 0) {
-      dom.headerSummaryText.textContent = `${allPhotos.length.toLocaleString()} Geolocated Items · Menlo Park & Santa Cruz`;
+      dom.headerSummaryText.textContent = `${allPhotos.length.toLocaleString()} Geolocated Items · SF, Menlo Park & Santa Cruz`;
     }
-    if (dom.albumAllCount) dom.albumAllCount.textContent = allPhotos.length;
-    if (dom.albumMpCount) dom.albumMpCount.textContent = mpCount;
-    if (dom.albumScCount) dom.albumScCount.textContent = scCount;
-    if (dom.albumPcCount) dom.albumPcCount.textContent = pcCount;
-    if (dom.albumSsCount) dom.albumSsCount.textContent = ssCount;
-    if (dom.alignedCountBadge) dom.alignedCountBadge.textContent = alignedCount;
+    if (dom.alignedCountBadge) dom.alignedCountBadge.textContent = alignedPhotos.length.toLocaleString();
+    updateAlbumCountBadges();
 
     initMap();
     bindEvents();
