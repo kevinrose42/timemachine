@@ -15,14 +15,20 @@
   const GOLDEN_ANGLE = 2.399963229728653;
   const DEG_TO_RAD = Math.PI / 180;
 
+  const loadedArchiveSlugs = new Set();
+
   const EXTERNAL_ARCHIVE_SLUGS = new Set([
+    'pastvu',
     'opensfhistory',
     'oldsf',
     'oldphilly',
+    'photogrammar',
     'oldnyc',
     'oldto',
     'yesterdays',
+    'curatescape',
     'smapshot',
+    'fortepan',
     'oldams',
     'imaginerio',
     'smvk',
@@ -31,6 +37,7 @@
 
   const ARCHIVE_OPTIONS_META = {
     all: { label: 'All Archives', view: [22.0, 5.0, 2] },
+    pastvu: { label: 'PastVu — 27 World Historical Cities', badge: 'PVU', view: [48.8566, 2.3522, 5] },
     opensfhistory: { label: 'OpenSFHistory — San Francisco', badge: 'SF', view: [37.768, -122.435, 12] },
     oldsf: { label: 'OldSF — SF Public Library', badge: 'SFPL', view: [37.768, -122.435, 12] },
     'menlo-park': { label: 'Menlo Park Historical Archive', badge: 'MP', view: [37.4529, -122.1842, 15] },
@@ -38,10 +45,13 @@
     'scpl-postcards': { label: 'SCPL — Santa Cruz Postcards', badge: 'POSTCARD', view: [37.015, -122.055, 11] },
     'scpl-snapshots': { label: 'SCPL — Santa Cruz Snapshots', badge: 'SNAPSHOT', view: [37.015, -122.055, 11] },
     oldphilly: { label: 'OldPhilly — Philadelphia City Archives', badge: 'PHL', view: [39.9526, -75.1652, 12] },
+    photogrammar: { label: 'Photogrammar — US FSA/OWI (1935–1944)', badge: 'FSA', view: [39.5, -98.35, 4] },
     oldnyc: { label: 'OldNYC — New York Public Library', badge: 'NYC', view: [40.7306, -73.9866, 12] },
     oldto: { label: 'OldTO — City of Toronto Archives', badge: 'TO', view: [43.6532, -79.3832, 12] },
     yesterdays: { label: 'Yesterdays — VA & Inland Empire', badge: 'YEST', view: [37.5407, -77.4360, 12] },
+    curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
     smapshot: { label: 'sMapshot — Switzerland & Central Europe', badge: 'ALPS', view: [46.8182, 8.2275, 8] },
+    fortepan: { label: 'Fortepan — Budapest & Hungary', badge: 'HU', view: [47.4979, 19.0402, 12] },
     oldams: { label: 'OldAMS — Stadsarchief Amsterdam', badge: 'AMS', view: [52.3676, 4.9041, 13] },
     imaginerio: { label: 'imagineRio — Rio de Janeiro', badge: 'RIO', view: [-22.9122, -43.1800, 13] },
     smvk: { label: 'K-samsök — World Culture Museums (Sweden & Asia)', badge: 'SMVK', view: [39.92, 116.39, 4] },
@@ -62,7 +72,6 @@
 
   class ExternalPhoto {
     constructor(
-      id,
       album,
       catalogId,
       title,
@@ -78,11 +87,9 @@
       displayLng,
       locationCount,
       locationIndex,
-      locationName,
       ruleKey,
       pageToken
     ) {
-      this.id = id;
       this.album = album;
       this.catalogId = catalogId;
       this.title = title;
@@ -98,14 +105,36 @@
       this.displayLng = displayLng;
       this.locationCount = locationCount;
       this.locationIndex = locationIndex;
-      this.locationName = locationName;
       this._r = ruleKey;
       this._pt = pageToken;
       this._alignment = null;
     }
 
+    get id() {
+      return this.album === 'opensfhistory'
+        ? `osfh:${this.filename}`
+        : `${this.album}:${this.catalogId}`;
+    }
+
     get decade() {
       return this.year ? Math.floor(this.year / 10) * 10 : null;
+    }
+
+    get locationName() {
+      if (this.album === 'pastvu' && this.notes) {
+        const city = this.notes.split(' · ')[0].trim();
+        if (city) return `${city} (PastVu)`;
+      }
+      if (this.album === 'curatescape' && this.notes) {
+        const site = this.notes.split(' · ')[0].trim();
+        if (site) return site;
+      }
+      if (this.album === 'photogrammar' && this.notes) {
+        const parts = this.notes.split(' · ');
+        if (parts.length > 1 && parts[1].trim()) return parts[1].trim();
+      }
+      const a = externalArchiveMeta.get(this.album);
+      return getLocationLabelForArchive(this.album, this.lat, this.lng, a && a.city);
     }
 
     get albumTitle() {
@@ -187,6 +216,14 @@
         return 'imagineRio Atlas ↗';
       case 'smvk':
         return 'Kringla / SMVK Record ↗';
+      case 'pastvu':
+        return 'PastVu Photo Page ↗';
+      case 'photogrammar':
+        return 'Library of Congress Record ↗';
+      case 'fortepan':
+        return 'Fortepan Photo Page ↗';
+      case 'curatescape':
+        return 'Curatescape Story Page ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -220,6 +257,22 @@
       if (lat >= 24.0 && lat <= 46.0 && lng >= 122.0 && lng <= 146.0) return 'Japan (SMVK)';
       if (lat >= -35.0 && lat <= 37.0 && lng >= -18.0 && lng <= 52.0) return 'Africa (SMVK)';
       return fallbackCity || 'World Culture Museums (SMVK)';
+    }
+    if (slug === 'pastvu') {
+      if (lat >= 51.2 && lat <= 51.8 && lng >= -0.6 && lng <= 0.3) return 'London, UK (PastVu)';
+      if (lat >= 48.6 && lat <= 49.1 && lng >= 2.0 && lng <= 2.7) return 'Paris, France (PastVu)';
+      if (lat >= 52.3 && lat <= 52.7 && lng >= 13.0 && lng <= 13.8) return 'Berlin, Germany (PastVu)';
+      if (lat >= 49.9 && lat <= 50.3 && lng >= 14.2 && lng <= 14.7) return 'Prague, Czechia (PastVu)';
+      if (lat >= 41.7 && lat <= 42.1 && lng >= 12.2 && lng <= 12.7) return 'Rome, Italy (PastVu)';
+      if (lat >= 48.0 && lat <= 48.4 && lng >= 16.1 && lng <= 16.6) return 'Vienna, Austria (PastVu)';
+      if (lat >= 41.6 && lat <= 42.1 && lng >= -88.0 && lng <= -87.4) return 'Chicago, IL (PastVu)';
+      if (lat >= 33.7 && lat <= 34.4 && lng >= -118.7 && lng <= -117.9) return 'Los Angeles, CA (PastVu)';
+      if (lat >= 35.4 && lat <= 35.9 && lng >= 139.3 && lng <= 140.0) return 'Tokyo, Japan (PastVu)';
+      return fallbackCity || 'World Cities (PastVu)';
+    }
+    if (slug === 'fortepan') {
+      if (lat >= 47.34 && lat <= 47.62 && lng >= 18.9 && lng <= 19.34) return 'Budapest, Hungary (Fortepan)';
+      return 'Hungary (Fortepan)';
     }
     return fallbackCity || 'Historical Archive';
   }
@@ -301,13 +354,30 @@
     }
   });
 
-  // Hydrate compact OpenSFHistory dataset (47,880+ geolocated SF photographs)
+  // Hydrate compact OpenSFHistory dataset (47,880+ geolocated SF photographs) via lazy ExternalPhoto
   const SF_BASE_URL = 'https://www.opensfhistory.org';
   const SF_RIGHTS =
     (sfDataset && sfDataset.rights) ||
     'Courtesy of a Private Collector / Western Neighborhoods Project. Watermarked web copies via OpenSFHistory.org. Responsibility for observance of copyright protections rests exclusively with the user.';
 
   if (sfDataset && Array.isArray(sfDataset.locations)) {
+    externalArchiveMeta.set('opensfhistory', {
+      slug: 'opensfhistory',
+      title: sfDataset.sourceTitle || 'OpenSFHistory — Western Neighborhoods Project',
+      shortTitle: sfDataset.sourceShortTitle || 'OpenSFHistory',
+      city: 'San Francisco, CA',
+      sourceUrl: `${SF_BASE_URL}/`,
+      publisher: 'Western Neighborhoods Project (501(c)(3) Nonprofit)',
+      rights: SF_RIGHTS,
+      urlRules: {
+        default: {
+          thumb: `${SF_BASE_URL}/Image/400/{v}`,
+          preview: `${SF_BASE_URL}/Image/800/{v}`,
+          full: `${SF_BASE_URL}/Download/{v}`,
+          page: `${SF_BASE_URL}/Display/{v}`,
+        },
+      },
+    });
     for (let locIdx = 0; locIdx < sfDataset.locations.length; locIdx++) {
       const loc = sfDataset.locations[locIdx];
       const lat = loc[0];
@@ -317,7 +387,6 @@
 
       const n = items.length;
       const cosLat = Math.max(Math.cos(lat * DEG_TO_RAD), 0.2);
-      const locLabel = getLocationLabelForArchive('opensfhistory', lat, lng, 'San Francisco, CA');
 
       for (let i = 0; i < n; i++) {
         const row = items[i];
@@ -346,44 +415,35 @@
         const estFullH = Math.round((thumbH * 1000) / Math.max(thumbW, 1));
         const alignment = alignmentByPhotoId.get(id) || alignmentByCatalogId.get(catalogId) || null;
 
-        allPhotos.push({
-          id,
-          album: 'opensfhistory',
-          albumTitle: 'OpenSFHistory — Western Neighborhoods Project',
-          albumShortTitle: 'OpenSFHistory',
-          albumShortUrl: `${SF_BASE_URL}/`,
+        const photo = new ExternalPhoto(
+          'opensfhistory',
           catalogId,
           title,
           notes,
           filename,
           year,
           yearLabel,
-          decade: year ? Math.floor(year / 10) * 10 : null,
-          width: 1000,
-          height: estFullH,
+          1000,
+          estFullH,
           lat,
           lng,
           displayLat,
           displayLng,
-          locationCount: n,
-          locationIndex: i,
-          locationName: locLabel,
-          thumbUrl: `${SF_BASE_URL}/Image/400/${filename}`,
-          previewUrl: `${SF_BASE_URL}/Image/800/${filename}`,
-          fullUrl: `${SF_BASE_URL}/Download/${filename}`,
-          downloadUrl: `${SF_BASE_URL}/Download/${filename}`,
-          albumPhotoUrl: `${SF_BASE_URL}/Display/${filename}`,
-          _alignment: alignment,
-        });
+          n,
+          i,
+          null,
+          null
+        );
+        photo._alignment = alignment;
+        allPhotos.push(photo);
       }
     }
 
+    sfDataset.locations = null;
     allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
   }
 
-  // O(1) lookup indices across all photos (incrementally updated as async archives arrive)
-  const allPhotoById = new Map();
-  const allByCoord = new Map();
+  // Lazy cached location index (built once on first unfiltered pass — avoids duplicating Maps across 800k+ photos)
   let allLocationsCache = null;
 
   function makeLocationBucket(lat, lng) {
@@ -404,24 +464,22 @@
     };
   }
 
-  function indexPhoto(p) {
-    allPhotoById.set(p.id, p);
-    const coordKey = `${p.lat},${p.lng}`;
-    let bucket = allByCoord.get(coordKey);
-    if (!bucket) {
-      bucket = [];
-      allByCoord.set(coordKey, bucket);
+  function getColocatedPhotos(photo) {
+    const key = `${photo.lat},${photo.lng}`;
+    if (allLocationsCache) {
+      const b = allLocationsCache.byCoord.get(key);
+      if (b && b.photos.length) return b.photos;
     }
-    bucket.push(p);
-  }
-
-  for (let i = 0; i < allPhotos.length; i++) {
-    indexPhoto(allPhotos[i]);
+    const fb = state.filteredByCoord.get(key);
+    if (fb && fb.photos.length) return fb.photos;
+    return [photo];
   }
 
   function hydrateExternalArchive(arc) {
     if (!arc || !arc.slug || !Array.isArray(arc.locations)) return 0;
     const slug = arc.slug;
+    if (loadedArchiveSlugs.has(slug)) return 0;
+    loadedArchiveSlugs.add(slug);
     const rawLocations = arc.locations;
     const { locations: _dropLocations, ...arcMeta } = arc;
     externalArchiveMeta.set(slug, arcMeta);
@@ -443,6 +501,7 @@
     }
 
     let added = 0;
+    const seenInArchive = new Set();
     for (let locIdx = 0; locIdx < rawLocations.length; locIdx++) {
       const loc = rawLocations[locIdx];
       const lat = loc[0];
@@ -452,13 +511,12 @@
 
       const n = items.length;
       const cosLat = Math.max(Math.cos(lat * DEG_TO_RAD), 0.2);
-      const locLabel = getLocationLabelForArchive(slug, lat, lng, arcMeta.city);
 
       for (let i = 0; i < n; i++) {
         const row = items[i];
         const pid = String(row[0]);
-        const id = `${slug}:${pid}`;
-        if (allPhotoById.has(id)) continue;
+        if (seenInArchive.has(pid)) continue;
+        seenInArchive.add(pid);
 
         const title = row[1] || pid;
         const yearLabel = row[2] || 'Undated';
@@ -480,7 +538,6 @@
         }
 
         const photo = new ExternalPhoto(
-          id,
           slug,
           pid,
           title,
@@ -496,13 +553,11 @@
           displayLng,
           n,
           i,
-          locLabel,
           ruleKey,
           pageToken
         );
 
         allPhotos.push(photo);
-        indexPhoto(photo);
         added++;
       }
     }
@@ -580,6 +635,7 @@
     filteredByCoord: new Map(),
     feedRenderLimit: FEED_PAGE_SIZE,
     selectedPhotoId: null,
+    selectedPhoto: null,
     activeContextList: [],
     sidebarCollapsed: false,
     // Past-in-Present Street View Interactive State
@@ -909,7 +965,7 @@
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
         attribution:
-          '&copy; Google Maps · OpenSFHistory, OldSF, OldPhilly, OldNYC, OldTO, Yesterdays, sMapshot, OldAMS, imagineRio, K-samsök (SMVK), OldPerth, Menlo Park &amp; SCPL',
+          '&copy; Google Maps · 19 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, OldAMS, OldTO &amp; more)',
       }
     ).addTo(map);
 
@@ -990,17 +1046,19 @@
       byCoord = allLocationsCache.byCoord;
       locations = allLocationsCache.locations;
     } else {
-      filtered = [];
+      filtered = isUnfiltered ? allPhotos : [];
       byCoord = new Map();
 
       for (let i = 0; i < allPhotos.length; i++) {
         const p = allPhotos[i];
-        if (alignedOnly && !p._alignment) continue;
-        if (album !== 'all' && p.album !== album) continue;
-        if (era !== 'all' && getEraKey(p.year) !== era) continue;
-        if (q && !getSearchText(p).includes(q)) continue;
+        if (!isUnfiltered) {
+          if (alignedOnly && !p._alignment) continue;
+          if (album !== 'all' && p.album !== album) continue;
+          if (era !== 'all' && getEraKey(p.year) !== era) continue;
+          if (q && !getSearchText(p).includes(q)) continue;
+          filtered.push(p);
+        }
 
-        filtered.push(p);
         const key = `${p.lat},${p.lng}`;
         let loc = byCoord.get(key);
         if (!loc) {
@@ -1681,7 +1739,7 @@
 
   // Synchronize Past-in-Present Opacity / Split Wipe Stage UI
   function syncPipVisuals() {
-    const activePhoto = allPhotoById.get(state.selectedPhotoId);
+    const activePhoto = state.selectedPhoto;
     const al = activePhoto && activePhoto._alignment;
     if (!al || !dom.pipStageViewport) {
       if (dom.stageModeSwitcher) dom.stageModeSwitcher.hidden = true;
@@ -1754,7 +1812,8 @@
 
   // Open Photo Lightbox / Detail Inspector Modal
   function openPhotoModal(photo, contextList, preferredPipMode) {
-    const prevPhoto = allPhotoById.get(state.selectedPhotoId);
+    const prevPhoto = state.selectedPhoto;
+    state.selectedPhoto = photo;
     state.selectedPhotoId = photo.id;
     state.activeContextList =
       contextList && contextList.length > 0 ? contextList : state.filteredPhotos;
@@ -1864,8 +1923,8 @@
           ? `${photo.width} × ${photo.height} px`
           : 'Original Scan';
 
-    // All photos at this exact coordinate (O(1) lookup)
-    const colocated = allByCoord.get(`${photo.lat},${photo.lng}`) || [photo];
+    // All photos at this exact coordinate (O(1) lookup via shared location cache)
+    const colocated = getColocatedPhotos(photo);
     dom.inspectorColocatedCount.textContent =
       colocated.length === 1
         ? '1 photo at this spot'

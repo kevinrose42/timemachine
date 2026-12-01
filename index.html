@@ -6,7 +6,7 @@
   <title>Historical Photo Time Machine — Global Archival Photo Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer combining 460,000+ geolocated historical photographs across 5 continents from OpenSFHistory, OldSF (SFPL), OldPhilly, OldNYC (NYPL), OldTO (Toronto), Yesterdays (VA &amp; CA), sMapshot (Switzerland &amp; Europe), OldAMS (Amsterdam), imagineRio (Rio de Janeiro), Swedish World Culture Museums (K-samsök), OldPerth (Western Australia), Menlo Park, and Santa Cruz Public Libraries."
+    content="Interactive Google Maps explorer combining 715,000+ geolocated historical photographs across 6 continents from PastVu World Cities, OldPhilly, sMapshot (Switzerland &amp; Europe), Photogrammar (LOC FSA-OWI), OldNYC (NYPL), OpenSFHistory, Fortepan (Budapest &amp; Hungary), OldAMS (Amsterdam), OldTO (Toronto), Yesterdays, OldSF, OldPerth, Curatescape (15 Historic Cities), imagineRio, K-samsök (SMVK), Menlo Park, and Santa Cruz Public Libraries."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261130c" />
+  <link rel="stylesheet" href="index.css?v=20261201a" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,7 +29,7 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">Loading 15 Historical Archives…</span>
+          <span id="header-summary-text">Loading 19 Historical Archives…</span>
         </div>
       </div>
     </div>
@@ -43,6 +43,9 @@
         </svg>
         <select id="album-filter-select" class="archive-select" aria-label="Filter by historical photo archive">
           <option value="all">All Archives (loading…)</option>
+          <optgroup label="Global World Cities">
+            <option value="pastvu">PastVu — 27 World Historical Cities</option>
+          </optgroup>
           <optgroup label="San Francisco &amp; Bay Area">
             <option value="opensfhistory">OpenSFHistory — San Francisco</option>
             <option value="oldsf">OldSF — SF Public Library</option>
@@ -53,12 +56,15 @@
           </optgroup>
           <optgroup label="North America">
             <option value="oldphilly">OldPhilly — Philadelphia City Archives</option>
+            <option value="photogrammar">Photogrammar — US FSA/OWI (1935–1944)</option>
             <option value="oldnyc">OldNYC — New York Public Library</option>
             <option value="oldto">OldTO — City of Toronto Archives</option>
             <option value="yesterdays">Yesterdays — VA &amp; Inland Empire</option>
+            <option value="curatescape">Curatescape — 15 Historic Cities</option>
           </optgroup>
           <optgroup label="Europe">
             <option value="smapshot">sMapshot — Switzerland &amp; Central Europe</option>
+            <option value="fortepan">Fortepan — Budapest &amp; Hungary</option>
             <option value="oldams">OldAMS — Stadsarchief Amsterdam</option>
           </optgroup>
           <optgroup label="South America">
@@ -234,21 +240,33 @@
           <span>·</span>
           <button class="region-link" data-jump="40.7306,-73.9866,13" type="button" title="Zoom to New York City, NY">NYC</button>
           <span>·</span>
-          <button class="region-link" data-jump="43.6532,-79.3832,13" type="button" title="Zoom to Toronto, ON">Toronto</button>
+          <button class="region-link" data-jump="38.9072,-77.0369,13" type="button" title="Zoom to Washington, D.C.">DC</button>
           <span>·</span>
-          <button class="region-link" data-jump="37.5407,-77.4360,13" type="button" title="Zoom to Richmond, VA">Richmond</button>
+          <button class="region-link" data-jump="41.8781,-87.6298,12" type="button" title="Zoom to Chicago, IL">Chicago</button>
+          <span>·</span>
+          <button class="region-link" data-jump="43.6532,-79.3832,13" type="button" title="Zoom to Toronto, ON">Toronto</button>
           <span>·</span>
           <button class="region-link" data-jump="-22.9122,-43.1800,13" type="button" title="Zoom to Rio de Janeiro, Brazil">Rio</button>
           <span>·</span>
+          <button class="region-link" data-jump="51.5074,-0.1278,12" type="button" title="Zoom to London, UK">London</button>
+          <span>·</span>
+          <button class="region-link" data-jump="48.8566,2.3522,13" type="button" title="Zoom to Paris, France">Paris</button>
+          <span>·</span>
           <button class="region-link" data-jump="52.3676,4.9041,13" type="button" title="Zoom to Amsterdam, Netherlands">Amsterdam</button>
+          <span>·</span>
+          <button class="region-link" data-jump="52.5200,13.4050,12" type="button" title="Zoom to Berlin, Germany">Berlin</button>
           <span>·</span>
           <button class="region-link" data-jump="46.8182,8.2275,8" type="button" title="Zoom to Switzerland &amp; Central Europe">Alps</button>
           <span>·</span>
-          <button class="region-link" data-jump="39.92,116.39,11" type="button" title="Zoom to Beijing &amp; Asia (World Culture Museums)">Beijing</button>
+          <button class="region-link" data-jump="47.4979,19.0402,12" type="button" title="Zoom to Budapest, Hungary (Fortepan)">Budapest</button>
+          <span>·</span>
+          <button class="region-link" data-jump="35.6762,139.6503,12" type="button" title="Zoom to Tokyo, Japan">Tokyo</button>
           <span>·</span>
           <button class="region-link" data-jump="-31.9523,115.8613,13" type="button" title="Zoom to Perth, Western Australia">Perth</button>
           <span>·</span>
-          <button class="region-link" data-jump="22.0,5.0,2" type="button" title="Zoom out to show all 5 continents">World</button>
+          <button class="region-link" data-jump="-33.8688,151.2093,13" type="button" title="Zoom to Sydney, Australia">Sydney</button>
+          <span>·</span>
+          <button class="region-link" data-jump="22.0,5.0,2" type="button" title="Zoom out to show all 6 continents">World</button>
         </div>
       </div>
 
@@ -645,6 +663,6 @@
   <script src="data/photos.js?v=20261113c"></script>
   <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261130c"></script>
+  <script src="app.js?v=20261201a"></script>
 </body>
 </html>

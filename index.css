@@ -1316,6 +1316,30 @@ body {
   border-color: hsla(204, 82%, 42%, 0.28);
 }
 
+.badge-album.pastvu {
+  background: hsla(262, 74%, 52%, 0.13);
+  color: hsl(262, 72%, 38%);
+  border-color: hsla(262, 74%, 52%, 0.28);
+}
+
+.badge-album.photogrammar {
+  background: hsla(32, 82%, 40%, 0.14);
+  color: hsl(30, 80%, 28%);
+  border-color: hsla(32, 82%, 40%, 0.3);
+}
+
+.badge-album.fortepan {
+  background: hsla(344, 78%, 44%, 0.13);
+  color: hsl(344, 78%, 32%);
+  border-color: hsla(344, 78%, 44%, 0.28);
+}
+
+.badge-album.curatescape {
+  background: hsla(221, 76%, 46%, 0.13);
+  color: hsl(221, 76%, 34%);
+  border-color: hsla(221, 76%, 46%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1385,6 +1409,22 @@ body {
 
 .photo-card-album-badge.smvk {
   background: hsla(204, 78%, 36%, 0.9);
+}
+
+.photo-card-album-badge.pastvu {
+  background: hsla(262, 68%, 44%, 0.9);
+}
+
+.photo-card-album-badge.photogrammar {
+  background: hsla(30, 80%, 34%, 0.92);
+}
+
+.photo-card-album-badge.fortepan {
+  background: hsla(344, 76%, 38%, 0.9);
+}
+
+.photo-card-album-badge.curatescape {
+  background: hsla(221, 74%, 40%, 0.9);
 }
 
 .inspector-scroll-content {
