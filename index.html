@@ -6,7 +6,7 @@
   <title>Historical Photo Time Machine — Global Archival Photo Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer combining 715,000+ geolocated historical photographs across 6 continents from PastVu World Cities, OldPhilly, sMapshot (Switzerland &amp; Europe), Photogrammar (LOC FSA-OWI), OldNYC (NYPL), OpenSFHistory, Fortepan (Budapest &amp; Hungary), OldAMS (Amsterdam), OldTO (Toronto), Yesterdays, OldSF, OldPerth, Curatescape (15 Historic Cities), imagineRio, K-samsök (SMVK), Menlo Park, and Santa Cruz Public Libraries."
+    content="Interactive Google Maps explorer combining 800,000+ geolocated historical photographs across 25 open archives on all 6 inhabited continents: PastVu World Cities, OldPhilly, sMapshot, Photogrammar (LOC FSA-OWI), OldNYC, OpenSFHistory, Fortepan, OldAMS, DigitaltMuseum (Norway), Europeana, OldTO, State Library Victoria (Melbourne), Yesterdays, OldSF, OldPerth, Curatescape, imagineRio, Canterbury Maps (New Zealand), K-samsök (SMVK), Our Town Stories (Edinburgh), Saint-Maur-des-Fossés, Menlo Park, and Santa Cruz Public Libraries."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261201a" />
+  <link rel="stylesheet" href="index.css?v=20261201b" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,7 +29,7 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">Loading 19 Historical Archives…</span>
+          <span id="header-summary-text">Loading 25 Historical Archives…</span>
         </div>
       </div>
     </div>
@@ -66,6 +66,10 @@
             <option value="smapshot">sMapshot — Switzerland &amp; Central Europe</option>
             <option value="fortepan">Fortepan — Budapest &amp; Hungary</option>
             <option value="oldams">OldAMS — Stadsarchief Amsterdam</option>
+            <option value="dimu">DigitaltMuseum — Norway Historical Photos</option>
+            <option value="europeana">Europeana — Open European Heritage</option>
+            <option value="ourtownstories">Our Town Stories — Edinburgh City Libraries</option>
+            <option value="saintmaur">Saint-Maur-des-Fossés — Greater Paris Postcards</option>
           </optgroup>
           <optgroup label="South America">
             <option value="imaginerio">imagineRio — Rio de Janeiro</option>
@@ -74,7 +78,9 @@
             <option value="smvk">K-samsök — World Culture Museums (Sweden &amp; Asia)</option>
           </optgroup>
           <optgroup label="Australia &amp; Oceania">
+            <option value="slvcua">State Library Victoria — Melbourne &amp; Victoria</option>
             <option value="oldperth">OldPerth — State Library of Western Australia</option>
+            <option value="ecan">Canterbury Maps — New Zealand Oblique Archive</option>
           </optgroup>
         </select>
         <svg class="archive-select-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -250,9 +256,13 @@
           <span>·</span>
           <button class="region-link" data-jump="51.5074,-0.1278,12" type="button" title="Zoom to London, UK">London</button>
           <span>·</span>
+          <button class="region-link" data-jump="55.9533,-3.1883,13" type="button" title="Zoom to Edinburgh, Scotland">Edinburgh</button>
+          <span>·</span>
           <button class="region-link" data-jump="48.8566,2.3522,13" type="button" title="Zoom to Paris, France">Paris</button>
           <span>·</span>
           <button class="region-link" data-jump="52.3676,4.9041,13" type="button" title="Zoom to Amsterdam, Netherlands">Amsterdam</button>
+          <span>·</span>
+          <button class="region-link" data-jump="59.9139,10.7522,12" type="button" title="Zoom to Oslo &amp; Norway (DigitaltMuseum)">Oslo</button>
           <span>·</span>
           <button class="region-link" data-jump="52.5200,13.4050,12" type="button" title="Zoom to Berlin, Germany">Berlin</button>
           <span>·</span>
@@ -264,7 +274,11 @@
           <span>·</span>
           <button class="region-link" data-jump="-31.9523,115.8613,13" type="button" title="Zoom to Perth, Western Australia">Perth</button>
           <span>·</span>
+          <button class="region-link" data-jump="-37.8136,144.9631,12" type="button" title="Zoom to Melbourne &amp; Victoria (State Library Victoria)">Melbourne</button>
+          <span>·</span>
           <button class="region-link" data-jump="-33.8688,151.2093,13" type="button" title="Zoom to Sydney, Australia">Sydney</button>
+          <span>·</span>
+          <button class="region-link" data-jump="-43.5321,172.6362,10" type="button" title="Zoom to Christchurch &amp; Canterbury, New Zealand">NZ</button>
           <span>·</span>
           <button class="region-link" data-jump="22.0,5.0,2" type="button" title="Zoom out to show all 6 continents">World</button>
         </div>
@@ -663,6 +677,6 @@
   <script src="data/photos.js?v=20261113c"></script>
   <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261201a"></script>
+  <script src="app.js?v=20261201b"></script>
 </body>
 </html>

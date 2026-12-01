@@ -994,7 +994,7 @@ body {
 
 .inspector-top-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
@@ -1005,6 +1005,8 @@ body {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .badge-year {
@@ -1026,6 +1028,10 @@ body {
   font-weight: 600;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .inspector-close-btn {
@@ -1340,6 +1346,42 @@ body {
   border-color: hsla(221, 76%, 46%, 0.28);
 }
 
+.badge-album.dimu {
+  background: hsla(212, 80%, 40%, 0.13);
+  color: hsl(212, 80%, 28%);
+  border-color: hsla(212, 80%, 40%, 0.28);
+}
+
+.badge-album.europeana {
+  background: hsla(234, 72%, 48%, 0.13);
+  color: hsl(234, 72%, 34%);
+  border-color: hsla(234, 72%, 48%, 0.28);
+}
+
+.badge-album.slvcua {
+  background: hsla(154, 70%, 34%, 0.13);
+  color: hsl(154, 70%, 24%);
+  border-color: hsla(154, 70%, 34%, 0.28);
+}
+
+.badge-album.ecan {
+  background: hsla(186, 76%, 34%, 0.13);
+  color: hsl(186, 76%, 24%);
+  border-color: hsla(186, 76%, 34%, 0.28);
+}
+
+.badge-album.ourtownstories {
+  background: hsla(284, 62%, 44%, 0.13);
+  color: hsl(284, 62%, 32%);
+  border-color: hsla(284, 62%, 44%, 0.28);
+}
+
+.badge-album.saintmaur {
+  background: hsla(352, 74%, 44%, 0.13);
+  color: hsl(352, 74%, 32%);
+  border-color: hsla(352, 74%, 44%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1425,6 +1467,30 @@ body {
 
 .photo-card-album-badge.curatescape {
   background: hsla(221, 74%, 40%, 0.9);
+}
+
+.photo-card-album-badge.dimu {
+  background: hsla(212, 78%, 34%, 0.92);
+}
+
+.photo-card-album-badge.europeana {
+  background: hsla(234, 68%, 42%, 0.92);
+}
+
+.photo-card-album-badge.slvcua {
+  background: hsla(154, 68%, 30%, 0.92);
+}
+
+.photo-card-album-badge.ecan {
+  background: hsla(186, 74%, 30%, 0.92);
+}
+
+.photo-card-album-badge.ourtownstories {
+  background: hsla(284, 58%, 38%, 0.92);
+}
+
+.photo-card-album-badge.saintmaur {
+  background: hsla(352, 70%, 38%, 0.92);
 }
 
 .inspector-scroll-content {

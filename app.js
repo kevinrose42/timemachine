@@ -30,9 +30,15 @@
     'smapshot',
     'fortepan',
     'oldams',
+    'dimu',
+    'europeana',
+    'ourtownstories',
+    'saintmaur',
     'imaginerio',
     'smvk',
+    'slvcua',
     'oldperth',
+    'ecan',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -53,9 +59,15 @@
     smapshot: { label: 'sMapshot — Switzerland & Central Europe', badge: 'ALPS', view: [46.8182, 8.2275, 8] },
     fortepan: { label: 'Fortepan — Budapest & Hungary', badge: 'HU', view: [47.4979, 19.0402, 12] },
     oldams: { label: 'OldAMS — Stadsarchief Amsterdam', badge: 'AMS', view: [52.3676, 4.9041, 13] },
+    dimu: { label: 'DigitaltMuseum — Norway Historical Photos', badge: 'NO', view: [60.8, 9.8, 6] },
+    europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
+    ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
+    saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
     imaginerio: { label: 'imagineRio — Rio de Janeiro', badge: 'RIO', view: [-22.9122, -43.1800, 13] },
     smvk: { label: 'K-samsök — World Culture Museums (Sweden & Asia)', badge: 'SMVK', view: [39.92, 116.39, 4] },
+    slvcua: { label: 'State Library Victoria — Melbourne & Victoria', badge: 'MEL', view: [-37.8136, 144.9631, 12] },
     oldperth: { label: 'OldPerth — State Library of Western Australia', badge: 'PER', view: [-31.9523, 115.8613, 13] },
+    ecan: { label: 'Canterbury Maps — New Zealand Oblique Archive', badge: 'NZ', view: [-43.5321, 172.6362, 9] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -132,6 +144,17 @@
       if (this.album === 'photogrammar' && this.notes) {
         const parts = this.notes.split(' · ');
         if (parts.length > 1 && parts[1].trim()) return parts[1].trim();
+      }
+      if (
+        (this.album === 'dimu' ||
+          this.album === 'europeana' ||
+          this.album === 'slvcua' ||
+          this.album === 'ecan' ||
+          this.album === 'saintmaur') &&
+        this.notes
+      ) {
+        const place = this.notes.split(' · ')[0].trim();
+        if (place) return place;
       }
       const a = externalArchiveMeta.get(this.album);
       return getLocationLabelForArchive(this.album, this.lat, this.lng, a && a.city);
@@ -224,6 +247,18 @@
         return 'Fortepan Photo Page ↗';
       case 'curatescape':
         return 'Curatescape Story Page ↗';
+      case 'dimu':
+        return 'DigitaltMuseum Record ↗';
+      case 'europeana':
+        return 'Europeana Record ↗';
+      case 'slvcua':
+        return 'State Library Victoria Viewer ↗';
+      case 'ecan':
+        return 'Canterbury Maps Portal ↗';
+      case 'ourtownstories':
+        return 'Our Town Stories Page ↗';
+      case 'saintmaur':
+        return 'Saint-Maur Open Data ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -965,7 +1000,7 @@
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
         attribution:
-          '&copy; Google Maps · 19 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, OldAMS, OldTO &amp; more)',
+          '&copy; Google Maps · 25 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum, Europeana &amp; more)',
       }
     ).addTo(map);
 
