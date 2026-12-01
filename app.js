@@ -25,13 +25,18 @@
     'photogrammar',
     'oldnyc',
     'oldto',
+    'digitalcommonwealth',
     'yesterdays',
     'curatescape',
     'smapshot',
     'fortepan',
     'oldams',
     'dimu',
+    'ajapaik',
     'europeana',
+    'kypbristol',
+    'layersoflondon',
+    'stockholmskallan',
     'ourtownstories',
     'saintmaur',
     'albertkahn',
@@ -57,13 +62,18 @@
     photogrammar: { label: 'Photogrammar — US FSA/OWI (1935–1944)', badge: 'FSA', view: [39.5, -98.35, 4] },
     oldnyc: { label: 'OldNYC — New York Public Library', badge: 'NYC', view: [40.7306, -73.9866, 12] },
     oldto: { label: 'OldTO — City of Toronto Archives', badge: 'TO', view: [43.6532, -79.3832, 12] },
+    digitalcommonwealth: { label: 'Digital Commonwealth — Boston & Massachusetts', badge: 'BOS', view: [42.3555, -71.0655, 11] },
     yesterdays: { label: 'Yesterdays — VA & Inland Empire', badge: 'YEST', view: [37.5407, -77.4360, 12] },
     curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
     smapshot: { label: 'sMapshot — Switzerland & Central Europe', badge: 'ALPS', view: [46.8182, 8.2275, 8] },
     fortepan: { label: 'Fortepan — Budapest & Hungary', badge: 'HU', view: [47.4979, 19.0402, 12] },
     oldams: { label: 'OldAMS — Stadsarchief Amsterdam', badge: 'AMS', view: [52.3676, 4.9041, 13] },
     dimu: { label: 'DigitaltMuseum — Norway Historical Photos', badge: 'NO', view: [60.8, 9.8, 6] },
+    ajapaik: { label: 'Ajapaik — Estonia, Finland & Baltics', badge: 'EE', view: [59.437, 24.7536, 6] },
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
+    kypbristol: { label: 'Know Your Place — Bristol Historic Archives', badge: 'BRS', view: [51.4545, -2.5879, 13] },
+    layersoflondon: { label: 'Layers of London — Greater London Archive', badge: 'LON', view: [51.5099, -0.1181, 12] },
+    stockholmskallan: { label: 'Stockholmskällan — Stockholm City Museum', badge: 'STO', view: [59.3293, 18.0686, 12] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
     albertkahn: { label: 'Archives de la Planète — Musée Albert-Kahn', badge: 'AKM', view: [36.0, 18.0, 3] },
@@ -159,7 +169,9 @@
           this.album === 'saintmaur' ||
           this.album === 'albertkahn' ||
           this.album === 'portadelaide' ||
-          this.album === 'archivalidaho') &&
+          this.album === 'archivalidaho' ||
+          this.album === 'digitalcommonwealth' ||
+          this.album === 'ajapaik') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -274,6 +286,16 @@
         return 'PAE Local History Flickr ↗';
       case 'archivalidaho':
         return 'U of Idaho Digital Page ↗';
+      case 'digitalcommonwealth':
+        return 'Digital Commonwealth Record ↗';
+      case 'ajapaik':
+        return 'Ajapaik Photo Page ↗';
+      case 'kypbristol':
+        return 'Know Your Place Bristol ↗';
+      case 'layersoflondon':
+        return 'Layers of London Record ↗';
+      case 'stockholmskallan':
+        return 'Stockholmskällan Record ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1015,7 +1037,7 @@
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
         attribution:
-          '&copy; Google Maps · 28 Historical Archives (PastVu, OldPhilly, Albert-Kahn, sMapshot, Photogrammar/LOC, OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum, Europeana &amp; more)',
+          '&copy; Google Maps · 33 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, Albert-Kahn, OldNYC, OpenSFHistory, Fortepan, Digital Commonwealth &amp; more)',
       }
     ).addTo(map);
 
@@ -2501,7 +2523,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201c');
+      const resp = await fetch('data/archives/manifest.json?v=20261201d');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2514,7 +2536,7 @@
       let totalAdded = 0;
       const tasks = entries.map(async (entry) => {
         try {
-          const r = await fetch(`${entry.file}?v=20261201c`);
+          const r = await fetch(`${entry.file}?v=20261201d`);
           if (!r.ok) return;
           const arc = await r.json();
           const added = hydrateExternalArchive(arc);
