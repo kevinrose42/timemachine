@@ -1,0 +1,43 @@
+name: Sync External Photo Archives
+
+on:
+  schedule:
+    # Runs monthly on the 1st at 11:00 UTC to pick up newly georeferenced archival photos
+    - cron: '0 11 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "external-archives-sync"
+  cancel-in-progress: false
+
+jobs:
+  sync-archives:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch external historical photo archives
+        run: python3 scripts/fetch_archives.py --out-dir data/archives
+
+      - name: Commit and push updated archive datasets if changed
+        run: |
+          if [ -n "$(git status --porcelain data/archives)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/archives
+            git commit -m "chore(data): sync external historical photo archives"
+            git push origin main
+          else
+            echo "No changes detected in external photo archives."
+          fi

@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Historical Photo Time Machine — San Francisco, Menlo Park &amp; Santa Cruz Atlas</title>
+  <title>Historical Photo Time Machine — Global Archival Photo Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer for OpenSFHistory (Western Neighborhoods Project), Menlo Park Historical Photo Archive, and Santa Cruz Public Libraries historical photographs."
+    content="Interactive Google Maps explorer combining 200,000+ geolocated historical photographs from OpenSFHistory, OldSF (SFPL), OldNYC (NYPL), OldTO (City of Toronto Archives), OldAMS (Stadsarchief Amsterdam), Yesterdays (Richmond, Charlottesville &amp; Inland Empire), Menlo Park, and Santa Cruz Public Libraries."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261130a" />
+  <link rel="stylesheet" href="index.css?v=20261130b" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,98 +29,40 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">52,008 Geolocated Items · SF, Menlo Park &amp; Santa Cruz</span>
-          <span>·</span>
-          <a
-            href="https://www.opensfhistory.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >OpenSFHistory ↗</a>
-          <span>·</span>
-          <a
-            href="https://photos.app.goo.gl/jRkKPneBYiDHSSpYA"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Menlo Park ↗</a>
-          <span>·</span>
-          <a
-            href="https://photos.app.goo.gl/XmBhLr6D7ck8fCUu6"
-            target="_blank"
-            rel="noopener noreferrer"
-          >SCPL Photos ↗</a>
-          <span>·</span>
-          <a
-            href="https://photos.app.goo.gl/KVwZhnmEhSdExCZWA"
-            target="_blank"
-            rel="noopener noreferrer"
-          >SCPL Postcards ↗</a>
-          <span>·</span>
-          <a
-            href="https://photos.app.goo.gl/v3rfeFu2gwqxNFVb7"
-            target="_blank"
-            rel="noopener noreferrer"
-          >SCPL Snapshots ↗</a>
+          <span id="header-summary-text">Loading 10 Historical Archives…</span>
         </div>
       </div>
     </div>
 
     <div class="header-controls">
-      <!-- Album Filter Switcher -->
-      <div id="album-filter-control" class="segmented-control" role="group" aria-label="Album filter">
-        <button
-          class="seg-btn active"
-          data-album="all"
-          type="button"
-          title="Show items from all archival collections"
-        >
-          <span>All Albums</span>
-          <span id="album-all-count" class="seg-count">52,008</span>
-        </button>
-        <button
-          class="seg-btn"
-          data-album="opensfhistory"
-          type="button"
-          title="Filter to OpenSFHistory (Western Neighborhoods Project) San Francisco Archive"
-        >
-          <span>OpenSFHistory</span>
-          <span id="album-sf-count" class="seg-count">47,880</span>
-        </button>
-        <button
-          class="seg-btn"
-          data-album="menlo-park"
-          type="button"
-          title="Filter to Menlo Park Historical Photo Archive and zoom to Menlo Park"
-        >
-          <span>Menlo Park</span>
-          <span id="album-mp-count" class="seg-count">518</span>
-        </button>
-        <button
-          class="seg-btn"
-          data-album="santa-cruz"
-          type="button"
-          title="Filter to Santa Cruz Public Libraries Photograph Collection"
-        >
-          <span>SCPL Photos</span>
-          <span id="album-sc-count" class="seg-count">2,137</span>
-        </button>
-        <button
-          class="seg-btn"
-          data-album="scpl-postcards"
-          type="button"
-          title="Filter to Santa Cruz Public Libraries Postcard Collection"
-        >
-          <span>SCPL Postcards</span>
-          <span id="album-pc-count" class="seg-count">1,175</span>
-        </button>
-        <button
-          class="seg-btn"
-          data-album="scpl-snapshots"
-          type="button"
-          title="Filter to Santa Cruz Public Libraries Snapshot Stories"
-        >
-          <span>SCPL Snapshots</span>
-          <span id="album-ss-count" class="seg-count">298</span>
-        </button>
+      <!-- Archive Collection Filter Switcher -->
+      <div class="archive-select-wrap" title="Filter by historical photo archive">
+        <svg class="archive-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <select id="album-filter-select" class="archive-select" aria-label="Filter by historical photo archive">
+          <option value="all">All Archives (loading…)</option>
+          <optgroup label="San Francisco &amp; Bay Area">
+            <option value="opensfhistory">OpenSFHistory — San Francisco</option>
+            <option value="oldsf">OldSF — SF Public Library</option>
+            <option value="menlo-park">Menlo Park Historical Archive</option>
+            <option value="santa-cruz">SCPL — Santa Cruz Photos</option>
+            <option value="scpl-postcards">SCPL — Santa Cruz Postcards</option>
+            <option value="scpl-snapshots">SCPL — Santa Cruz Snapshots</option>
+          </optgroup>
+          <optgroup label="North America">
+            <option value="oldnyc">OldNYC — New York Public Library</option>
+            <option value="oldto">OldTO — City of Toronto Archives</option>
+            <option value="yesterdays">Yesterdays — VA &amp; Inland Empire</option>
+          </optgroup>
+          <optgroup label="Europe">
+            <option value="oldams">OldAMS — Stadsarchief Amsterdam</option>
+          </optgroup>
+        </select>
+        <svg class="archive-select-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
       </div>
 
       <!-- Pin Mode Switcher -->
@@ -270,26 +212,26 @@
 
       <div class="sidebar-status-bar">
         <span>Showing <strong id="visible-photo-count" class="status-count">52,008</strong> items</span>
-        <div class="region-jump-group">
-          <button id="jump-san-francisco" class="region-link" type="button" title="Zoom to San Francisco, California">
-            San Francisco
-          </button>
+        <div id="region-jump-group" class="region-jump-group">
+          <button class="region-link" data-jump="37.7749,-122.4194,13" type="button" title="Zoom to San Francisco, CA">SF</button>
           <span>·</span>
-          <button id="jump-menlo-park" class="region-link" type="button" title="Zoom to Menlo Park, California">
-            Menlo Park
-          </button>
+          <button class="region-link" data-jump="37.4529,-122.1842,15" type="button" title="Zoom to Menlo Park, CA">Menlo Park</button>
           <span>·</span>
-          <button id="jump-santa-cruz" class="region-link" type="button" title="Zoom to Santa Cruz, California">
-            Santa Cruz
-          </button>
+          <button class="region-link" data-jump="36.9741,-122.0308,13" type="button" title="Zoom to Santa Cruz, CA">Santa Cruz</button>
           <span>·</span>
-          <button id="jump-boulder-creek" class="region-link" type="button" title="Zoom to Boulder Creek / San Lorenzo Valley">
-            Boulder Creek
-          </button>
+          <button class="region-link" data-jump="40.7306,-73.9866,13" type="button" title="Zoom to New York City, NY">NYC</button>
           <span>·</span>
-          <button id="jump-ireland" class="region-link" type="button" title="Zoom to Menlo Castle, Galway, Ireland">
-            Ireland
-          </button>
+          <button class="region-link" data-jump="43.6532,-79.3832,13" type="button" title="Zoom to Toronto, ON">Toronto</button>
+          <span>·</span>
+          <button class="region-link" data-jump="37.5407,-77.4360,13" type="button" title="Zoom to Richmond, VA">Richmond</button>
+          <span>·</span>
+          <button class="region-link" data-jump="33.9806,-117.3755,12" type="button" title="Zoom to Inland Empire, CA">Inland Empire</button>
+          <span>·</span>
+          <button class="region-link" data-jump="52.3676,4.9041,13" type="button" title="Zoom to Amsterdam, Netherlands">Amsterdam</button>
+          <span>·</span>
+          <button class="region-link" data-jump="53.3043,-9.0729,16" type="button" title="Zoom to Menlo Castle, Galway, Ireland">Ireland</button>
+          <span>·</span>
+          <button class="region-link" data-jump="42.0,-58.0,3" type="button" title="Zoom out to show all archives">All Regions</button>
         </div>
       </div>
 
@@ -685,6 +627,6 @@
   <script src="data/photos.js?v=20261113c"></script>
   <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261130a"></script>
+  <script src="app.js?v=20261130b"></script>
 </body>
 </html>

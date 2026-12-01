@@ -106,6 +106,8 @@ body {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
 }
 
 .brand-pin-logo {
@@ -123,11 +125,12 @@ body {
 
 .brand-titles {
   min-width: 0;
+  overflow: hidden;
 }
 
 .brand-titles h1 {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -138,12 +141,12 @@ body {
 }
 
 .brand-subtitle {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-subtitle a {
@@ -160,7 +163,7 @@ body {
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-wrap: nowrap;
 }
 
@@ -179,9 +182,9 @@ body {
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 0.775rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 5px 9px;
   border-radius: 7px;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -221,14 +224,14 @@ body {
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.775rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: var(--radius-md);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all var(--transition-fast);
   white-space: nowrap;
   flex-shrink: 0;
@@ -237,6 +240,60 @@ body {
 .header-action-btn:hover {
   background: var(--bg-subtle);
   border-color: var(--border-strong);
+}
+
+/* Scalable Archive Collection Dropdown */
+.archive-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0 26px 0 9px;
+  height: 34px;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.archive-select-wrap:hover {
+  border-color: var(--border-strong);
+}
+
+.archive-select-wrap:focus-within {
+  border-color: var(--pin-active);
+  box-shadow: 0 0 0 3px hsla(214, 89%, 52%, 0.14);
+  background: var(--bg-elevated);
+}
+
+.archive-select-icon {
+  color: var(--accent-amber);
+  flex-shrink: 0;
+  margin-right: 6px;
+  pointer-events: none;
+}
+
+.archive-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  padding: 4px 0;
+  max-width: 215px;
+  text-overflow: ellipsis;
+}
+
+.archive-select-chevron {
+  position: absolute;
+  right: 9px;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -389,12 +446,13 @@ body {
 
 /* Region & Status Bar inside Sidebar */
 .sidebar-status-bar {
-  padding: 8px 16px;
+  padding: 8px 14px;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   font-size: 0.74rem;
   color: var(--text-secondary);
 }
@@ -406,7 +464,10 @@ body {
 
 .region-jump-group {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  line-height: 1.35;
 }
 
 .region-link {
@@ -414,11 +475,11 @@ body {
   border: none;
   background: none;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
   color: var(--pin-active);
   cursor: pointer;
-  padding: 2px 5px;
+  padding: 1px 4px;
   border-radius: 4px;
 }
 
@@ -1195,6 +1256,36 @@ body {
   border-color: hsla(8, 78%, 48%, 0.28);
 }
 
+.badge-album.oldsf {
+  background: hsla(348, 76%, 46%, 0.13);
+  color: hsl(348, 74%, 34%);
+  border-color: hsla(348, 76%, 46%, 0.28);
+}
+
+.badge-album.oldnyc {
+  background: hsla(224, 78%, 48%, 0.13);
+  color: hsl(224, 74%, 36%);
+  border-color: hsla(224, 78%, 48%, 0.28);
+}
+
+.badge-album.oldto {
+  background: hsla(192, 82%, 38%, 0.13);
+  color: hsl(192, 80%, 28%);
+  border-color: hsla(192, 82%, 38%, 0.28);
+}
+
+.badge-album.oldams {
+  background: hsla(24, 90%, 46%, 0.14);
+  color: hsl(20, 86%, 34%);
+  border-color: hsla(24, 90%, 46%, 0.3);
+}
+
+.badge-album.yesterdays {
+  background: hsla(142, 62%, 36%, 0.13);
+  color: hsl(142, 66%, 26%);
+  border-color: hsla(142, 62%, 36%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1224,6 +1315,26 @@ body {
 
 .photo-card-album-badge.opensfhistory {
   background: hsla(8, 76%, 42%, 0.9);
+}
+
+.photo-card-album-badge.oldsf {
+  background: hsla(348, 74%, 40%, 0.9);
+}
+
+.photo-card-album-badge.oldnyc {
+  background: hsla(224, 72%, 42%, 0.9);
+}
+
+.photo-card-album-badge.oldto {
+  background: hsla(192, 78%, 32%, 0.9);
+}
+
+.photo-card-album-badge.oldams {
+  background: hsla(22, 86%, 40%, 0.92);
+}
+
+.photo-card-album-badge.yesterdays {
+  background: hsla(142, 62%, 30%, 0.9);
 }
 
 .inspector-scroll-content {
@@ -1427,7 +1538,7 @@ body {
    Responsive Breakpoints (Tablets & Phones)
    ========================================================================== */
 
-@media (max-width: 1840px) {
+@media (max-width: 1410px) {
   .app-header {
     height: auto;
     min-height: 0;
@@ -1470,6 +1581,11 @@ body {
 
   .header-controls::-webkit-scrollbar {
     display: none;
+  }
+
+  .archive-select {
+    max-width: 185px;
+    font-size: 0.74rem;
   }
 }
 
