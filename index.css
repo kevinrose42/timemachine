@@ -1574,6 +1574,36 @@ body {
   border-color: hsla(44, 78%, 32%, 0.28);
 }
 
+.badge-album.saaerials {
+  background: hsla(16, 76%, 36%, 0.13);
+  color: hsl(16, 76%, 26%);
+  border-color: hsla(16, 76%, 36%, 0.28);
+}
+
+.badge-album.ontarioair {
+  background: hsla(162, 72%, 30%, 0.13);
+  color: hsl(162, 72%, 22%);
+  border-color: hsla(162, 72%, 30%, 0.28);
+}
+
+.badge-album.quabbin {
+  background: hsla(206, 76%, 34%, 0.13);
+  color: hsl(206, 76%, 24%);
+  border-color: hsla(206, 76%, 34%, 0.28);
+}
+
+.badge-album.kyotopostcards {
+  background: hsla(4, 74%, 38%, 0.13);
+  color: hsl(4, 74%, 28%);
+  border-color: hsla(4, 74%, 38%, 0.28);
+}
+
+.badge-album.dijonpostcards {
+  background: hsla(338, 68%, 34%, 0.13);
+  color: hsl(338, 68%, 24%);
+  border-color: hsla(338, 68%, 34%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1811,6 +1841,26 @@ body {
 
 .photo-card-album-badge.swedenheritage {
   background: hsla(44, 78%, 30%, 0.92);
+}
+
+.photo-card-album-badge.saaerials {
+  background: hsla(16, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.ontarioair {
+  background: hsla(162, 72%, 28%, 0.92);
+}
+
+.photo-card-album-badge.quabbin {
+  background: hsla(206, 76%, 32%, 0.92);
+}
+
+.photo-card-album-badge.kyotopostcards {
+  background: hsla(4, 74%, 36%, 0.92);
+}
+
+.photo-card-album-badge.dijonpostcards {
+  background: hsla(338, 68%, 32%, 0.92);
 }
 
 .inspector-scroll-content {

@@ -71,6 +71,11 @@
     'helsinkimuseum',
     'athensmuseum',
     'swedenheritage',
+    'saaerials',
+    'ontarioair',
+    'quabbin',
+    'kyotopostcards',
+    'dijonpostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -132,6 +137,11 @@
     slvcua: { label: 'State Library Victoria — Melbourne & Victoria', badge: 'MEL', view: [-37.8136, 144.9631, 12] },
     oldperth: { label: 'OldPerth — State Library of Western Australia', badge: 'PER', view: [-31.9523, 115.8613, 13] },
     ecan: { label: 'Canterbury Maps — New Zealand Oblique Archive', badge: 'NZ', view: [-43.5321, 172.6362, 9] },
+    saaerials: { label: 'South Australia Historical Aerial Photography (1948–1969)', badge: 'SA', view: [-34.6, 138.6, 6] },
+    ontarioair: { label: 'Western University Libraries — Southern Ontario Air Photos (1922–1974)', badge: 'ON', view: [42.9849, -81.2453, 11] },
+    quabbin: { label: 'Quabbin Reservoir & Ware River Drowned Towns (1927–1950)', badge: 'QBN', view: [42.39, -72.25, 10] },
+    kyotopostcards: { label: 'Kyoto University — Vintage Postcards of Japan (1900s–1930s)', badge: 'JP', view: [36.2, 137.8, 5] },
+    dijonpostcards: { label: 'Archives Municipales de Dijon — Burgundy Postcards (1900–1940s)', badge: 'DIJ', view: [47.322, 5.0415, 13] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -241,7 +251,12 @@
           this.album === 'akonpostcards' ||
           this.album === 'helsinkimuseum' ||
           this.album === 'athensmuseum' ||
-          this.album === 'swedenheritage') &&
+          this.album === 'swedenheritage' ||
+          this.album === 'saaerials' ||
+          this.album === 'ontarioair' ||
+          this.album === 'quabbin' ||
+          this.album === 'kyotopostcards' ||
+          this.album === 'dijonpostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -414,6 +429,16 @@
         return 'Europeana / Athens Museum ↗';
       case 'swedenheritage':
         return 'RAÄ Sweden / Commons ↗';
+      case 'saaerials':
+        return 'South Australia Aerials ↗';
+      case 'ontarioair':
+        return 'Western Libraries Ontario ↗';
+      case 'quabbin':
+        return 'MA DCR / Digital Commonwealth ↗';
+      case 'kyotopostcards':
+        return 'Kyoto Univ. Postcard DB ↗';
+      case 'dijonpostcards':
+        return 'Archives de Dijon Map ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -633,8 +658,13 @@
     allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
   }
 
-  // Lazy cached location index (built once on first unfiltered pass — avoids duplicating Maps across 800k+ photos)
+  // Lazy cached location index (incrementally maintained as external archives stream in)
   let allLocationsCache = null;
+  const albumPhotoCounts = new Map();
+  for (let i = 0; i < allPhotos.length; i++) {
+    const alb = allPhotos[i].album;
+    albumPhotoCounts.set(alb, (albumPhotoCounts.get(alb) || 0) + 1);
+  }
 
   function makeLocationBucket(lat, lng) {
     const sinLat = Math.sin(lat * DEG_TO_RAD);
@@ -652,6 +682,25 @@
       minYear: null,
       maxYear: null,
     };
+  }
+
+  function addPhotoToLocationIndex(byCoord, locations, p) {
+    const key = `${p.lat},${p.lng}`;
+    let loc = byCoord.get(key);
+    if (!loc) {
+      loc = makeLocationBucket(p.lat, p.lng);
+      byCoord.set(key, loc);
+      locations.push(loc);
+    }
+    loc.photos.push(p);
+    if (p._alignment) {
+      loc.hasAlignment = true;
+      if (!loc.alignedPhoto) loc.alignedPhoto = p;
+    }
+    if (p.year) {
+      if (loc.minYear === null || p.year < loc.minYear) loc.minYear = p.year;
+      if (loc.maxYear === null || p.year > loc.maxYear) loc.maxYear = p.year;
+    }
   }
 
   function getColocatedPhotos(photo) {
@@ -692,6 +741,9 @@
 
     let added = 0;
     const seenInArchive = new Set();
+    const cacheByCoord = allLocationsCache ? allLocationsCache.byCoord : null;
+    const cacheLocations = allLocationsCache ? allLocationsCache.locations : null;
+
     for (let locIdx = 0; locIdx < rawLocations.length; locIdx++) {
       const loc = rawLocations[locIdx];
       const lat = loc[0];
@@ -748,12 +800,15 @@
         );
 
         allPhotos.push(photo);
+        if (cacheByCoord) {
+          addPhotoToLocationIndex(cacheByCoord, cacheLocations, photo);
+        }
         added++;
       }
     }
 
     if (added > 0) {
-      allLocationsCache = null;
+      albumPhotoCounts.set(slug, (albumPhotoCounts.get(slug) || 0) + added);
     }
     return added;
   }
@@ -1154,7 +1209,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 57 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 62 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -1176,11 +1231,18 @@
 
   function updateAlbumCountBadges() {
     if (!dom.albumFilterSelect) return;
-    const basePool = state.alignedOnly ? alignedPhotos : allPhotos;
-    const counts = new Map();
-    for (let i = 0; i < basePool.length; i++) {
-      const alb = basePool[i].album;
-      counts.set(alb, (counts.get(alb) || 0) + 1);
+    let counts;
+    let poolLen;
+    if (state.alignedOnly) {
+      counts = new Map();
+      poolLen = alignedPhotos.length;
+      for (let i = 0; i < alignedPhotos.length; i++) {
+        const alb = alignedPhotos[i].album;
+        counts.set(alb, (counts.get(alb) || 0) + 1);
+      }
+    } else {
+      counts = albumPhotoCounts;
+      poolLen = allPhotos.length;
     }
 
     const opts = dom.albumFilterSelect.options;
@@ -1191,7 +1253,7 @@
       const baseLabel = (meta && meta.label) || slug;
       if (slug === 'all') {
         const suffix = archivesStillLoading > 0 ? '…' : '';
-        opt.textContent = `${baseLabel} (${basePool.length.toLocaleString()}${suffix})`;
+        opt.textContent = `${baseLabel} (${poolLen.toLocaleString()}${suffix})`;
       } else {
         const c = counts.get(slug) || 0;
         if (c === 0 && archivesStillLoading > 0 && EXTERNAL_ARCHIVE_SLUGS.has(slug) && !state.alignedOnly) {
@@ -1237,6 +1299,7 @@
     } else {
       filtered = isUnfiltered ? allPhotos : [];
       byCoord = new Map();
+      locations = [];
 
       for (let i = 0; i < allPhotos.length; i++) {
         const p = allPhotos[i];
@@ -1248,24 +1311,9 @@
           filtered.push(p);
         }
 
-        const key = `${p.lat},${p.lng}`;
-        let loc = byCoord.get(key);
-        if (!loc) {
-          loc = makeLocationBucket(p.lat, p.lng);
-          byCoord.set(key, loc);
-        }
-        loc.photos.push(p);
-        if (p._alignment) {
-          loc.hasAlignment = true;
-          if (!loc.alignedPhoto) loc.alignedPhoto = p;
-        }
-        if (p.year) {
-          if (loc.minYear === null || p.year < loc.minYear) loc.minYear = p.year;
-          if (loc.maxYear === null || p.year > loc.maxYear) loc.maxYear = p.year;
-        }
+        addPhotoToLocationIndex(byCoord, locations, p);
       }
 
-      locations = Array.from(byCoord.values());
       if (isUnfiltered) {
         allLocationsCache = { byCoord, locations };
       }
@@ -2628,7 +2676,7 @@
     });
   }
 
-  // Progressively fetch external historical photo archives across 5 continents
+  // Progressively fetch external historical photo archives across 6 continents
   async function loadExternalArchives() {
     let refreshTimer = null;
     const scheduleRefresh = () => {
@@ -2636,11 +2684,11 @@
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
         applyFilters();
-      }, 180);
+      }, 450);
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201e');
+      const resp = await fetch('data/archives/manifest.json?v=20261201i');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2651,31 +2699,38 @@
       updateAlbumCountBadges();
 
       let totalAdded = 0;
-      const tasks = entries.map(async (entry) => {
-        try {
-          const r = await fetch(`${entry.file}?v=20261201e`);
-          if (!r.ok) return;
-          const arc = await r.json();
-          const added = hydrateExternalArchive(arc);
-          totalAdded += added;
-        } catch (err) {
-          console.warn(`Archive ${entry.slug} failed to load:`, err);
-        } finally {
-          archivesStillLoading = Math.max(0, archivesStillLoading - 1);
-          if (archivesStillLoading > 0) {
-            scheduleRefresh();
+      let nextIdx = 0;
+      const CONCURRENCY = 8;
+      const worker = async () => {
+        while (nextIdx < entries.length) {
+          const entry = entries[nextIdx++];
+          try {
+            const r = await fetch(`${entry.file}?v=20261201i`);
+            if (!r.ok) continue;
+            const arc = await r.json();
+            const added = hydrateExternalArchive(arc);
+            totalAdded += added;
+          } catch (err) {
+            console.warn(`Archive ${entry.slug} failed to load:`, err);
+          } finally {
+            archivesStillLoading = Math.max(0, archivesStillLoading - 1);
+            updateHeaderSummary();
+            if (archivesStillLoading > 0) {
+              scheduleRefresh();
+            }
           }
         }
-      });
+      };
 
-      await Promise.allSettled(tasks);
+      await Promise.all(
+        Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker())
+      );
       if (refreshTimer !== null) {
         clearTimeout(refreshTimer);
         refreshTimer = null;
       }
       if (totalAdded > 0) {
         allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
-        allLocationsCache = null;
       }
       applyFilters();
     } catch (err) {
