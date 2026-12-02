@@ -81,6 +81,11 @@
     'aomoriarchive',
     'huntsvilleal',
     'slqqueensland',
+    'maineaerials',
+    'tichnorpostcards',
+    'basqueaerials',
+    'brucksohn',
+    'tekniskamuseet',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -152,6 +157,11 @@
     aomoriarchive: { label: 'Aomori Prefectural History Digital Archive — Northern Japan', badge: 'AOM', view: [40.82, 140.74, 9] },
     huntsvilleal: { label: 'City of Huntsville — Historic Huntsville & Urban Renewal (1860s–2004)', badge: 'HSV', view: [34.7304, -86.5861, 13] },
     slqqueensland: { label: 'State Library of Queensland — Historic Queensland & Brisbane (1860s–2004)', badge: 'QLD', view: [-24.5, 149.0, 5] },
+    maineaerials: { label: 'Maine Geological Survey — Historic Aerial Photography (1938–1979)', badge: 'ME', view: [45.25, -69.15, 7] },
+    tichnorpostcards: { label: 'Boston Public Library — Tichnor Brothers Postcards (1930–1945)', badge: 'TICH', view: [39.5, -96.0, 4] },
+    basqueaerials: { label: 'Basque Country (geoEuskadi) — Fototeca Digital Aerials (1942–2004)', badge: 'EUS', view: [43.05, -2.62, 9] },
+    brucksohn: { label: 'Brück & Sohn Kunstverlag — Central Europe Postcards (1897–1989)', badge: 'B&S', view: [51.1, 13.45, 7] },
+    tekniskamuseet: { label: 'Tekniska museet — Swedish Science & Industry Archive (1870s–2004)', badge: 'TEK', view: [59.33, 16.5, 5] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -271,7 +281,12 @@
           this.album === 'francemh' ||
           this.album === 'aomoriarchive' ||
           this.album === 'huntsvilleal' ||
-          this.album === 'slqqueensland') &&
+          this.album === 'slqqueensland' ||
+          this.album === 'maineaerials' ||
+          this.album === 'tichnorpostcards' ||
+          this.album === 'basqueaerials' ||
+          this.album === 'brucksohn' ||
+          this.album === 'tekniskamuseet') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -464,6 +479,16 @@
         return 'City of Huntsville Archives ↗';
       case 'slqqueensland':
         return 'State Library QLD / Commons ↗';
+      case 'maineaerials':
+        return 'DigitalMaine / MGS Record ↗';
+      case 'tichnorpostcards':
+        return 'Boston Public Library / DC ↗';
+      case 'basqueaerials':
+        return 'geoEuskadi Fototeca ↗';
+      case 'brucksohn':
+        return 'Brück & Sohn / Commons ↗';
+      case 'tekniskamuseet':
+        return 'Tekniska museet / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1234,7 +1259,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 67 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 72 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2715,7 +2740,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201j');
+      const resp = await fetch('data/archives/manifest.json?v=20261201k');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2732,7 +2757,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201j`);
+            const r = await fetch(`${entry.file}?v=20261201k`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);

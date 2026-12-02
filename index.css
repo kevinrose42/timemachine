@@ -1634,6 +1634,36 @@ body {
   border-color: hsla(344, 72%, 32%, 0.28);
 }
 
+.badge-album.maineaerials {
+  background: hsla(152, 62%, 28%, 0.13);
+  color: hsl(152, 62%, 20%);
+  border-color: hsla(152, 62%, 28%, 0.28);
+}
+
+.badge-album.tichnorpostcards {
+  background: hsla(218, 74%, 40%, 0.13);
+  color: hsl(218, 74%, 28%);
+  border-color: hsla(218, 74%, 40%, 0.28);
+}
+
+.badge-album.basqueaerials {
+  background: hsla(356, 70%, 38%, 0.13);
+  color: hsl(356, 70%, 28%);
+  border-color: hsla(356, 70%, 38%, 0.28);
+}
+
+.badge-album.brucksohn {
+  background: hsla(224, 72%, 34%, 0.13);
+  color: hsl(224, 72%, 24%);
+  border-color: hsla(224, 72%, 34%, 0.28);
+}
+
+.badge-album.tekniskamuseet {
+  background: hsla(34, 78%, 36%, 0.13);
+  color: hsl(34, 78%, 26%);
+  border-color: hsla(34, 78%, 36%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1911,6 +1941,26 @@ body {
 
 .photo-card-album-badge.slqqueensland {
   background: hsla(344, 72%, 30%, 0.92);
+}
+
+.photo-card-album-badge.maineaerials {
+  background: hsla(152, 62%, 26%, 0.92);
+}
+
+.photo-card-album-badge.tichnorpostcards {
+  background: hsla(218, 74%, 38%, 0.92);
+}
+
+.photo-card-album-badge.basqueaerials {
+  background: hsla(356, 70%, 36%, 0.92);
+}
+
+.photo-card-album-badge.brucksohn {
+  background: hsla(224, 72%, 32%, 0.92);
+}
+
+.photo-card-album-badge.tekniskamuseet {
+  background: hsla(34, 78%, 34%, 0.92);
 }
 
 .inspector-scroll-content {
