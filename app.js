@@ -133,6 +133,22 @@
     'willcountyil',
     'slnsw',
     'orleansarchives',
+    'lavalquebec',
+    'trondheimarchives',
+    'catalunyadigital',
+    'uknationalarchives',
+    'hastingsontario',
+    'nasjonalbibno',
+    'linzamrhein',
+    'banqquebec',
+    'alkmaararchief',
+    'uwlibraries',
+    'maineolibrary',
+    'baltimoreaerials',
+    'austinaerials',
+    'buncombeaerials',
+    'yukonaerials',
+    'sonomaaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -256,6 +272,22 @@
     willcountyil: { label: 'Will County GIS — South Chicagoland Historic Aerials (1975–1995)', badge: 'WILL', view: [41.45, -87.98, 10] },
     slnsw: { label: 'State Library of New South Wales — Historic Sydney & NSW Photography (1845–2004)', badge: 'SLNSW', view: [-33.86, 151.20, 9] },
     orleansarchives: { label: 'Orléans Métropole Archives — WWII Orléans Photography (1940–1944)', badge: 'ORL', view: [47.902, 1.906, 13] },
+    lavalquebec: { label: 'Université Laval Library — Historic Québec Architecture & Heritage (1880s–2004)', badge: 'LAV', view: [46.81, -71.22, 7] },
+    trondheimarchives: { label: 'Trondheim Municipal Archives — Historic Trondheim Streetscapes (1870s–2004)', badge: 'TRD', view: [63.4305, 10.3951, 12] },
+    catalunyadigital: { label: 'Memòria Digital de Catalunya — Historic Catalonia Photography (1870s–2004)', badge: 'CAT', view: [41.65, 1.85, 8] },
+    uknationalarchives: { label: 'The National Archives (UK) — Africa, Caribbean & Commonwealth (CO 1069)', badge: 'TNA', view: [4.0, 20.0, 3] },
+    hastingsontario: { label: 'Community Archives of Belleville & Hastings County — Historic Ontario (1870s–2004)', badge: 'BEL', view: [44.22, -77.40, 9] },
+    nasjonalbibno: { label: 'National Library of Norway (Nasjonalbiblioteket) — Historic Norway (1870s–1990s)', badge: 'NBNO', view: [61.5, 9.5, 6] },
+    linzamrhein: { label: 'Stadtarchiv Linz am Rhein — Historic Middle Rhine Photography (1880s–2004)', badge: 'LINZ', view: [50.566, 7.281, 12] },
+    banqquebec: { label: 'Bibliothèque et Archives nationales du Québec (BAnQ) — Historic Québec (1860s–2004)', badge: 'BANQ', view: [45.51, -73.56, 8] },
+    alkmaararchief: { label: 'Regionaal Archief Alkmaar — Historic North Holland Photography (1870s–2004)', badge: 'ALK', view: [52.632, 4.748, 11] },
+    uwlibraries: { label: 'University of Washington Libraries — Historic Pacific Northwest (1870s–2004)', badge: 'UW', view: [47.61, -122.33, 8] },
+    maineolibrary: { label: 'Maine GeoLibrary — Coastal & Regional Historic Orthophotos (1982–2004)', badge: 'ME82', view: [44.25, -69.65, 7] },
+    baltimoreaerials: { label: 'Baltimore County GIS — Historic Aerial Photography (1938–2001)', badge: 'BALT', view: [39.42, -76.62, 10] },
+    austinaerials: { label: 'City of Austin GIS — Historic Aerial Photography (1940–2003)', badge: 'ATX', view: [30.28, -97.74, 10] },
+    buncombeaerials: { label: 'Buncombe County GIS — Asheville & Blue Ridge Historic Aerials (1982–1998)', badge: 'AVL', view: [35.60, -82.55, 10] },
+    yukonaerials: { label: 'Government of Yukon Geomatics — Historic Sub-Arctic Aerials (1987–2004)', badge: 'YK', view: [61.5, -135.5, 6] },
+    sonomaaerials: { label: 'Sonoma County GIS — Wine Country & Coast Historic Aerials (1993 & 2004)', badge: 'SON', view: [38.48, -122.82, 10] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -427,7 +459,23 @@
           this.album === 'uvaalbemarle' ||
           this.album === 'willcountyil' ||
           this.album === 'slnsw' ||
-          this.album === 'orleansarchives') &&
+          this.album === 'orleansarchives' ||
+          this.album === 'lavalquebec' ||
+          this.album === 'trondheimarchives' ||
+          this.album === 'catalunyadigital' ||
+          this.album === 'uknationalarchives' ||
+          this.album === 'hastingsontario' ||
+          this.album === 'nasjonalbibno' ||
+          this.album === 'linzamrhein' ||
+          this.album === 'banqquebec' ||
+          this.album === 'alkmaararchief' ||
+          this.album === 'uwlibraries' ||
+          this.album === 'maineolibrary' ||
+          this.album === 'baltimoreaerials' ||
+          this.album === 'austinaerials' ||
+          this.album === 'buncombeaerials' ||
+          this.album === 'yukonaerials' ||
+          this.album === 'sonomaaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -724,6 +772,38 @@
         return 'State Library of NSW / Commons ↗';
       case 'orleansarchives':
         return 'Archives d’Orléans Métropole ↗';
+      case 'lavalquebec':
+        return 'Université Laval Library / Commons ↗';
+      case 'trondheimarchives':
+        return 'Trondheim byarkiv / Commons ↗';
+      case 'catalunyadigital':
+        return 'Memòria Digital de Catalunya ↗';
+      case 'uknationalarchives':
+        return 'The National Archives (UK) ↗';
+      case 'hastingsontario':
+        return 'Belleville & Hastings Archives ↗';
+      case 'nasjonalbibno':
+        return 'Nasjonalbiblioteket (Norway) ↗';
+      case 'linzamrhein':
+        return 'Stadtarchiv Linz am Rhein ↗';
+      case 'banqquebec':
+        return 'BAnQ Québec / Commons ↗';
+      case 'alkmaararchief':
+        return 'Regionaal Archief Alkmaar ↗';
+      case 'uwlibraries':
+        return 'UW Libraries / Commons ↗';
+      case 'maineolibrary':
+        return 'Maine GeoLibrary GIS ↗';
+      case 'baltimoreaerials':
+        return 'Baltimore County MD GIS ↗';
+      case 'austinaerials':
+        return 'City of Austin Open GIS ↗';
+      case 'buncombeaerials':
+        return 'Buncombe County NC GIS ↗';
+      case 'yukonaerials':
+        return 'Government of Yukon Geomatics ↗';
+      case 'sonomaaerials':
+        return 'Sonoma County CA GIS ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1494,7 +1574,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 119 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 135 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2975,7 +3055,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201p');
+      const resp = await fetch('data/archives/manifest.json?v=20261202a');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2992,7 +3072,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201p`);
+            const r = await fetch(`${entry.file}?v=20261202a`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
