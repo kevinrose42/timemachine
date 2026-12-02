@@ -109,6 +109,18 @@
     'anmmaustralia',
     'bulgariaarchives',
     'quedenfeldt',
+    'umbriaaerials',
+    'oaklandmiaerials',
+    'annearundelaerials',
+    'montgomerymdaerials',
+    'pinellasaerials',
+    'henricoaerials',
+    'oregonprdaerials',
+    'browncountywi',
+    'swfwmdaerials',
+    'santaclara1995',
+    'nlwwales',
+    'fondstrutat',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -208,6 +220,18 @@
     anmmaustralia: { label: 'Australian National Maritime Museum — Historic Harbour & Maritime Archive (1865–1955)', badge: 'ANMM', view: [-33.855, 151.215, 12] },
     bulgariaarchives: { label: 'Bulgarian Archives State Agency (BASA) — Historic Balkans Photography (1880–1974)', badge: 'BASA', view: [42.70, 25.20, 7] },
     quedenfeldt: { label: 'ULB Düsseldorf — Erwin Quedenfeldt Historic Rhineland Photography (1909–1915)', badge: 'ULBD', view: [51.25, 6.75, 8] },
+    umbriaaerials: { label: 'Regione Umbria — Historic Italian Orthophoto Archive (1954–2000)', badge: 'UMB', view: [42.98, 12.45, 9] },
+    oaklandmiaerials: { label: 'Oakland County GIS — Detroit North Metro Historic Aerials (1940–2002)', badge: 'OAK', view: [42.66, -83.38, 10] },
+    annearundelaerials: { label: 'Anne Arundel County GIS — Annapolis & Chesapeake Bay Historic Aerials (1952–2002)', badge: 'AAMD', view: [38.98, -76.56, 10] },
+    montgomerymdaerials: { label: 'Montgomery County GIS — Bethesda, Rockville & DC Suburbs Historic Aerials (1951–2004)', badge: 'MCMD', view: [39.12, -77.20, 10] },
+    pinellasaerials: { label: 'Pinellas County GIS — St. Petersburg & Clearwater Historic Aerials (1980–2004)', badge: 'PIN', view: [27.88, -82.73, 10] },
+    henricoaerials: { label: 'Henrico County GIS — Greater Richmond Historic Aerials (1998–2003)', badge: 'HEN', view: [37.55, -77.40, 11] },
+    oregonprdaerials: { label: 'Oregon Parks & Recreation — Columbia Gorge & Coast Historic Aerials (1935–1984)', badge: 'OPRD', view: [45.05, -123.15, 7] },
+    browncountywi: { label: 'Brown County GIS — Green Bay & Fox Valley Historic Aerials (1948–2000)', badge: 'GBWI', view: [44.48, -88.00, 10] },
+    swfwmdaerials: { label: 'Southwest Florida Water Mgmt. District — Historic Regional Aerials (1970s–1984)', badge: 'SWFL', view: [28.05, -82.05, 8] },
+    santaclara1995: { label: 'Santa Clara County GIS — Silicon Valley 1995 Historic Orthophotos', badge: 'SV95', view: [37.25, -121.85, 10] },
+    nlwwales: { label: 'National Library of Wales — Historic Wales Photography (1868–2004)', badge: 'NLW', view: [52.40, -3.75, 7] },
+    fondstrutat: { label: 'Bibliothèque de Toulouse — Fonds Eugène Trutat Glass Plates (1858–1910)', badge: 'TRUT', view: [43.55, 1.55, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -355,7 +379,19 @@
           this.album === 'floridamemory' ||
           this.album === 'anmmaustralia' ||
           this.album === 'bulgariaarchives' ||
-          this.album === 'quedenfeldt') &&
+          this.album === 'quedenfeldt' ||
+          this.album === 'umbriaaerials' ||
+          this.album === 'oaklandmiaerials' ||
+          this.album === 'annearundelaerials' ||
+          this.album === 'montgomerymdaerials' ||
+          this.album === 'pinellasaerials' ||
+          this.album === 'henricoaerials' ||
+          this.album === 'oregonprdaerials' ||
+          this.album === 'browncountywi' ||
+          this.album === 'swfwmdaerials' ||
+          this.album === 'santaclara1995' ||
+          this.album === 'nlwwales' ||
+          this.album === 'fondstrutat') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -604,6 +640,30 @@
         return 'Bulgarian State Archives ↗';
       case 'quedenfeldt':
         return 'ULB Düsseldorf / Commons ↗';
+      case 'umbriaaerials':
+        return 'Regione Umbria SIAT ↗';
+      case 'oaklandmiaerials':
+        return 'Oakland County GIS ↗';
+      case 'annearundelaerials':
+        return 'Anne Arundel County GIS ↗';
+      case 'montgomerymdaerials':
+        return 'Montgomery County GeoHub ↗';
+      case 'pinellasaerials':
+        return 'Pinellas County EGIS ↗';
+      case 'henricoaerials':
+        return 'Henrico County GIS ↗';
+      case 'oregonprdaerials':
+        return 'Oregon Parks & Recreation ↗';
+      case 'browncountywi':
+        return 'Brown County WI GIS ↗';
+      case 'swfwmdaerials':
+        return 'SWFWMD Open Data ↗';
+      case 'santaclara1995':
+        return 'Santa Clara County GIS ↗';
+      case 'nlwwales':
+        return 'National Library of Wales ↗';
+      case 'fondstrutat':
+        return 'Bibliothèque de Toulouse ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1374,7 +1434,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 95 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 107 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2855,7 +2915,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201n');
+      const resp = await fetch('data/archives/manifest.json?v=20261201o');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2872,7 +2932,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201n`);
+            const r = await fetch(`${entry.file}?v=20261201o`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
