@@ -76,6 +76,11 @@
     'quabbin',
     'kyotopostcards',
     'dijonpostcards',
+    'tasmaniaaerials',
+    'francemh',
+    'aomoriarchive',
+    'huntsvilleal',
+    'slqqueensland',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -142,6 +147,11 @@
     quabbin: { label: 'Quabbin Reservoir & Ware River Drowned Towns (1927–1950)', badge: 'QBN', view: [42.39, -72.25, 10] },
     kyotopostcards: { label: 'Kyoto University — Vintage Postcards of Japan (1900s–1930s)', badge: 'JP', view: [36.2, 137.8, 5] },
     dijonpostcards: { label: 'Archives Municipales de Dijon — Burgundy Postcards (1900–1940s)', badge: 'DIJ', view: [47.322, 5.0415, 13] },
+    tasmaniaaerials: { label: 'Land Tasmania — Historical Aerial Photography (1940–1979)', badge: 'TAS', view: [-42.05, 146.6, 7] },
+    francemh: { label: 'France Ministère de la Culture — Monuments Historiques (1851–1914)', badge: 'MH', view: [46.7, 2.4, 6] },
+    aomoriarchive: { label: 'Aomori Prefectural History Digital Archive — Northern Japan', badge: 'AOM', view: [40.82, 140.74, 9] },
+    huntsvilleal: { label: 'City of Huntsville — Historic Huntsville & Urban Renewal (1860s–2004)', badge: 'HSV', view: [34.7304, -86.5861, 13] },
+    slqqueensland: { label: 'State Library of Queensland — Historic Queensland & Brisbane (1860s–2004)', badge: 'QLD', view: [-24.5, 149.0, 5] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -256,7 +266,12 @@
           this.album === 'ontarioair' ||
           this.album === 'quabbin' ||
           this.album === 'kyotopostcards' ||
-          this.album === 'dijonpostcards') &&
+          this.album === 'dijonpostcards' ||
+          this.album === 'tasmaniaaerials' ||
+          this.album === 'francemh' ||
+          this.album === 'aomoriarchive' ||
+          this.album === 'huntsvilleal' ||
+          this.album === 'slqqueensland') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -439,6 +454,16 @@
         return 'Kyoto Univ. Postcard DB ↗';
       case 'dijonpostcards':
         return 'Archives de Dijon Map ↗';
+      case 'tasmaniaaerials':
+        return 'Land Tasmania LISTmap ↗';
+      case 'francemh':
+        return 'POP Mémoire (France) ↗';
+      case 'aomoriarchive':
+        return 'Aomori Digital Archive ↗';
+      case 'huntsvilleal':
+        return 'City of Huntsville Archives ↗';
+      case 'slqqueensland':
+        return 'State Library QLD / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1209,7 +1234,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 62 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 67 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2066,12 +2091,14 @@
     const thumbUrl = photo.thumbUrl;
     dom.inspectorImg.classList.remove('zoomed');
     dom.inspectorImg.fetchPriority = 'high';
+    const triedUrls = new Set([previewUrl]);
     dom.inspectorImg.onerror = () => {
       if (state.selectedPhotoId !== photo.id) return;
-      const cur = dom.inspectorImg.src;
-      if (fullUrl && cur !== fullUrl) {
+      if (fullUrl && !triedUrls.has(fullUrl)) {
+        triedUrls.add(fullUrl);
         dom.inspectorImg.src = fullUrl;
-      } else if (thumbUrl && cur !== thumbUrl) {
+      } else if (thumbUrl && !triedUrls.has(thumbUrl)) {
+        triedUrls.add(thumbUrl);
         dom.inspectorImg.src = thumbUrl;
       } else {
         dom.inspectorImg.onerror = null;
@@ -2688,7 +2715,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201i');
+      const resp = await fetch('data/archives/manifest.json?v=20261201j');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2705,7 +2732,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201i`);
+            const r = await fetch(`${entry.file}?v=20261201j`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
