@@ -59,6 +59,13 @@
     'geographhistoric',
     'montrealaerials',
     'romaniapostcards',
+    'gaaerials',
+    'rcenetherlands',
+    'cuboulder',
+    'veriamacedonia',
+    'naraarchives',
+    'seattlearchives',
+    'nliireland',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -79,6 +86,9 @@
     yesterdays: { label: 'Yesterdays — VA & Inland Empire', badge: 'YEST', view: [37.5407, -77.4360, 12] },
     habshaer: { label: 'HABS / HAER / HALS — Historic America Survey', badge: 'HABS', view: [39.5, -98.35, 4] },
     montrealaerials: { label: 'Ville de Montréal — Historical Aerials (1930–2004)', badge: 'MTL', view: [45.5088, -73.5878, 11] },
+    cuboulder: { label: 'CU Boulder — Colorado Historic Air Photos (1936–1950s)', badge: 'CO', view: [39.15, -104.8, 7] },
+    naraarchives: { label: 'U.S. National Archives (NARA) & EPA DOCUMERICA', badge: 'NARA', view: [39.5, -98.35, 4] },
+    seattlearchives: { label: 'Seattle Municipal Archives — Historic Seattle (1900–2004)', badge: 'SEA', view: [47.6062, -122.3321, 12] },
     loccommons: { label: 'Library of Congress — World Views, Photochroms & Color', badge: 'LOC', view: [38.0, 12.0, 3] },
     germanarchives: { label: 'Bundesarchiv & Deutsche Fotothek — Germany', badge: 'DE', view: [51.5, 11.8, 6] },
     curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
@@ -88,6 +98,7 @@
     dimu: { label: 'DigitaltMuseum — Norway Historical Photos', badge: 'NO', view: [60.8, 9.8, 6] },
     ajapaik: { label: 'Ajapaik — Estonia, Finland & Baltics', badge: 'EE', view: [59.437, 24.7536, 6] },
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
+    rcenetherlands: { label: 'Netherlands Heritage — RCE Monuments Archive (1860–2004)', badge: 'NL', view: [52.15, 5.29, 8] },
     geographhistoric: { label: 'Geograph Britain & Ireland — Vintage Street Archive (1900–1989)', badge: 'GBI', view: [54.4, -2.8, 6] },
     kypbristol: { label: 'Know Your Place — Bristol Historic Archives', badge: 'BRS', view: [51.4545, -2.5879, 13] },
     kypwest: { label: 'Know Your Place — West of England Historic Archives', badge: 'KYPW', view: [51.3811, -2.359, 9] },
@@ -95,7 +106,9 @@
     layersoflondon: { label: 'Layers of London — Greater London Archive', badge: 'LON', view: [51.5099, -0.1181, 12] },
     stockholmskallan: { label: 'Stockholmskällan — Stockholm City Museum', badge: 'STO', view: [59.3293, 18.0686, 12] },
     romaniapostcards: { label: 'Romania National Heritage — Vintage Postcards (INP)', badge: 'RO', view: [45.94, 24.97, 7] },
+    veriamacedonia: { label: 'Veria Public Library — Northern Greece & Macedonia', badge: 'GR', view: [40.45, 21.85, 8] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
+    nliireland: { label: 'National Library of Ireland — Historic Ireland (1860–1985)', badge: 'IE', view: [53.35, -7.8, 7] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
     fondspochard: { label: 'Fonds Pochard — Stereoscopic Glass Plates (France)', badge: 'FR', view: [47.2, 2.2, 6] },
     albertkahn: { label: 'Archives de la Planète — Musée Albert-Kahn', badge: 'AKM', view: [36.0, 18.0, 3] },
@@ -103,6 +116,7 @@
     archivalidaho: { label: 'Archival Idaho — University of Idaho Library', badge: 'ID', view: [45.4, -114.8, 6] },
     imaginerio: { label: 'imagineRio — Rio de Janeiro', badge: 'RIO', view: [-22.9122, -43.1800, 13] },
     smvk: { label: 'K-samsök — World Culture Museums (Sweden & Asia)', badge: 'SMVK', view: [39.92, 116.39, 4] },
+    gaaerials: { label: 'Geoscience Australia — Historical Aerials (1928–1945)', badge: 'AU', view: [-26.5, 134.5, 4] },
     retrolens: { label: 'Retrolens New Zealand — LINZ Historic Aerials (1936–1949)', badge: 'RLNZ', view: [-41.3, 173.2, 6] },
     natlibnz: { label: 'National Library of New Zealand — Alexander Turnbull Library', badge: 'NLNZ', view: [-41.2, 174.0, 6] },
     slvcua: { label: 'State Library Victoria — Melbourne & Victoria', badge: 'MEL', view: [-37.8136, 144.9631, 12] },
@@ -206,7 +220,13 @@
           this.album === 'retrolens' ||
           this.album === 'natlibnz' ||
           this.album === 'montrealaerials' ||
-          this.album === 'romaniapostcards') &&
+          this.album === 'romaniapostcards' ||
+          this.album === 'gaaerials' ||
+          this.album === 'rcenetherlands' ||
+          this.album === 'cuboulder' ||
+          this.album === 'veriamacedonia' ||
+          this.album === 'seattlearchives' ||
+          this.album === 'nliireland') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -355,6 +375,20 @@
         return 'Montréal Open Data ↗';
       case 'romaniapostcards':
         return 'Europeana / INP ↗';
+      case 'gaaerials':
+        return 'Geoscience Australia ↗';
+      case 'rcenetherlands':
+        return 'Europeana / RCE ↗';
+      case 'cuboulder':
+        return 'CU Boulder LUNA ↗';
+      case 'veriamacedonia':
+        return 'Europeana / Veria ↗';
+      case 'naraarchives':
+        return 'NARA / Commons ↗';
+      case 'seattlearchives':
+        return 'Seattle / Commons ↗';
+      case 'nliireland':
+        return 'NLI Ireland / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1095,7 +1129,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 45 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 52 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
