@@ -66,6 +66,11 @@
     'naraarchives',
     'seattlearchives',
     'nliireland',
+    'danmarkluftfoto',
+    'akonpostcards',
+    'helsinkimuseum',
+    'athensmuseum',
+    'swedenheritage',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -93,9 +98,11 @@
     germanarchives: { label: 'Bundesarchiv & Deutsche Fotothek — Germany', badge: 'DE', view: [51.5, 11.8, 6] },
     curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
     smapshot: { label: 'sMapshot — Switzerland & Central Europe', badge: 'ALPS', view: [46.8182, 8.2275, 8] },
+    danmarkluftfoto: { label: 'Royal Danish Library — Danmark set fra luften (1890–1945)', badge: 'DK', view: [56.15, 10.6, 7] },
     fortepan: { label: 'Fortepan — Budapest & Hungary', badge: 'HU', view: [47.4979, 19.0402, 12] },
-    oldams: { label: 'OldAMS — Stadsarchief Amsterdam', badge: 'AMS', view: [52.3676, 4.9041, 13] },
     dimu: { label: 'DigitaltMuseum — Norway Historical Photos', badge: 'NO', view: [60.8, 9.8, 6] },
+    oldams: { label: 'OldAMS — Stadsarchief Amsterdam', badge: 'AMS', view: [52.3676, 4.9041, 13] },
+    akonpostcards: { label: 'Austrian National Library — AKON Historic Postcards (1827–1925)', badge: 'AT', view: [47.55, 14.5, 6] },
     ajapaik: { label: 'Ajapaik — Estonia, Finland & Baltics', badge: 'EE', view: [59.437, 24.7536, 6] },
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
     rcenetherlands: { label: 'Netherlands Heritage — RCE Monuments Archive (1860–2004)', badge: 'NL', view: [52.15, 5.29, 8] },
@@ -105,8 +112,11 @@
     hautsdeseine: { label: 'Hauts-de-Seine — Greater Paris Vintage Postcards', badge: 'HDS', view: [48.842, 2.248, 12] },
     layersoflondon: { label: 'Layers of London — Greater London Archive', badge: 'LON', view: [51.5099, -0.1181, 12] },
     stockholmskallan: { label: 'Stockholmskällan — Stockholm City Museum', badge: 'STO', view: [59.3293, 18.0686, 12] },
+    helsinkimuseum: { label: 'Helsinki City Museum — Historic Helsinki (1860s–2004)', badge: 'HEL', view: [60.1699, 24.9384, 12] },
     romaniapostcards: { label: 'Romania National Heritage — Vintage Postcards (INP)', badge: 'RO', view: [45.94, 24.97, 7] },
     veriamacedonia: { label: 'Veria Public Library — Northern Greece & Macedonia', badge: 'GR', view: [40.45, 21.85, 8] },
+    athensmuseum: { label: 'Athens City Museum — Historic Athens & Attica (1958–1970)', badge: 'ATH', view: [37.9838, 23.7275, 12] },
+    swedenheritage: { label: 'Swedish National Heritage Board — Riksantikvarieämbetet (1860–2004)', badge: 'RAA', view: [59.8, 15.6, 5] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
     nliireland: { label: 'National Library of Ireland — Historic Ireland (1860–1985)', badge: 'IE', view: [53.35, -7.8, 7] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
@@ -226,7 +236,12 @@
           this.album === 'cuboulder' ||
           this.album === 'veriamacedonia' ||
           this.album === 'seattlearchives' ||
-          this.album === 'nliireland') &&
+          this.album === 'nliireland' ||
+          this.album === 'danmarkluftfoto' ||
+          this.album === 'akonpostcards' ||
+          this.album === 'helsinkimuseum' ||
+          this.album === 'athensmuseum' ||
+          this.album === 'swedenheritage') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -389,6 +404,16 @@
         return 'Seattle / Commons ↗';
       case 'nliireland':
         return 'NLI Ireland / Commons ↗';
+      case 'danmarkluftfoto':
+        return 'Royal Danish Library ↗';
+      case 'akonpostcards':
+        return 'ÖNB AKON Postcard ↗';
+      case 'helsinkimuseum':
+        return 'Helsinki Museum / Commons ↗';
+      case 'athensmuseum':
+        return 'Europeana / Athens Museum ↗';
+      case 'swedenheritage':
+        return 'RAÄ Sweden / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1129,7 +1154,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 52 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 57 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
