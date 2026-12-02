@@ -160,6 +160,14 @@
     'landesarchivbw',
     'texastsla',
     'niagaraaerials',
+    'paolomonti',
+    'victoriabc',
+    'cornelllibrary',
+    'bopnzaerials',
+    'ontariony',
+    'leonflaerials',
+    'nconemapaerials',
+    'iowaaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -310,16 +318,24 @@
     landesarchivbw: { label: 'Landesarchiv Baden-Württemberg — Historic Southwest Germany Archive (1910–2003)', badge: 'LABW', view: [48.78, 9.18, 7] },
     texastsla: { label: 'Texas State Library & Archives Commission (TSLAC) — Historic Texas (1905–1975)', badge: 'TXA', view: [30.35, -97.70, 6] },
     niagaraaerials: { label: 'Niagara Region GIS — Niagara Falls & Peninsula Historic Aerials (2000)', badge: 'NIA', view: [43.08, -79.22, 10] },
+    paolomonti: { label: 'BEIC Fondo Paolo Monti — Historic Italy Architecture & Street Views (1950–1982)', badge: 'PMO', view: [44.65, 10.95, 6] },
+    victoriabc: { label: 'City of Victoria Archives — Property Assessment Photos (1959–1974)', badge: 'VIC', view: [48.426, -123.362, 13] },
+    cornelllibrary: { label: 'Cornell University Library — Historic World Architecture & Views (1850–1960)', badge: 'COR', view: [46.5, 5.0, 3] },
+    bopnzaerials: { label: 'Bay of Plenty Regional Council — Historic Aerials (1959–1995, New Zealand)', badge: 'BOP', view: [-37.90, 176.45, 9] },
+    ontariony: { label: 'Ontario County NY (OnCOR) — Finger Lakes Historic Aerials (1954–1990)', badge: 'ONT', view: [42.85, -77.26, 10] },
+    leonflaerials: { label: 'Tallahassee–Leon County GIS — Florida Capital Historic Aerials (1937–2001)', badge: 'LEO', view: [30.455, -84.275, 10] },
+    nconemapaerials: { label: 'NC OneMap — North Carolina Statewide Historic Orthophotos (1995–2004)', badge: 'NCO', view: [35.55, -79.35, 7] },
+    iowaaerials: { label: 'Iowa State University GIS — Statewide Historic Orthophotos (1930–2004)', badge: 'IOW', view: [42.02, -93.50, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
     if (!tpl) return '';
     let out = tpl;
-    if (out.includes('{v0}') || out.includes('{v1}')) {
-      const sep = imgKey.indexOf('|');
-      const v0 = sep >= 0 ? imgKey.slice(0, sep) : imgKey;
-      const v1 = sep >= 0 ? imgKey.slice(sep + 1) : imgKey;
-      out = out.replace(/\{v0\}/g, v0).replace(/\{v1\}/g, v1);
+    if (out.includes('{v0}') || out.includes('{v1}') || out.includes('{v2}')) {
+      const parts = imgKey.split('|');
+      for (let i = 0; i < parts.length; i++) {
+        out = out.replace(new RegExp(`\\{v${i}\\}`, 'g'), parts[i]);
+      }
     }
     return out.replace(/\{v\}/g, imgKey).replace(/\{id\}/g, pid);
   }
@@ -508,7 +524,15 @@
           this.album === 'bramptonaerials' ||
           this.album === 'landesarchivbw' ||
           this.album === 'texastsla' ||
-          this.album === 'niagaraaerials') &&
+          this.album === 'niagaraaerials' ||
+          this.album === 'paolomonti' ||
+          this.album === 'victoriabc' ||
+          this.album === 'cornelllibrary' ||
+          this.album === 'bopnzaerials' ||
+          this.album === 'ontariony' ||
+          this.album === 'leonflaerials' ||
+          this.album === 'nconemapaerials' ||
+          this.album === 'iowaaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -859,6 +883,22 @@
         return 'Texas State Archives / Commons ↗';
       case 'niagaraaerials':
         return 'Niagara Region Open GIS ↗';
+      case 'paolomonti':
+        return 'BEIC Fondo Paolo Monti / Commons ↗';
+      case 'victoriabc':
+        return 'City of Victoria Archives ↗';
+      case 'cornelllibrary':
+        return 'Cornell University Library / Commons ↗';
+      case 'bopnzaerials':
+        return 'Bay of Plenty Regional Council GIS ↗';
+      case 'ontariony':
+        return 'Ontario County NY OnCOR GIS ↗';
+      case 'leonflaerials':
+        return 'Tallahassee–Leon County GIS ↗';
+      case 'nconemapaerials':
+        return 'NC OneMap Open GIS ↗';
+      case 'iowaaerials':
+        return 'Iowa State University GIS ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1629,7 +1669,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 146 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 154 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3110,7 +3150,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202b');
+      const resp = await fetch('data/archives/manifest.json?v=20261202c');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3127,7 +3167,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202b`);
+            const r = await fetch(`${entry.file}?v=20261202c`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
