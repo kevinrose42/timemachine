@@ -149,6 +149,17 @@
     'buncombeaerials',
     'yukonaerials',
     'sonomaaerials',
+    'whaifinder',
+    'miamidadeaerials',
+    'isgsillinois',
+    'thurstonaerials',
+    'elpasoaerials',
+    'rockcountywi',
+    'deserontoarchives',
+    'bramptonaerials',
+    'landesarchivbw',
+    'texastsla',
+    'niagaraaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -288,6 +299,17 @@
     buncombeaerials: { label: 'Buncombe County GIS — Asheville & Blue Ridge Historic Aerials (1982–1998)', badge: 'AVL', view: [35.60, -82.55, 10] },
     yukonaerials: { label: 'Government of Yukon Geomatics — Historic Sub-Arctic Aerials (1987–2004)', badge: 'YK', view: [61.5, -135.5, 6] },
     sonomaaerials: { label: 'Sonoma County GIS — Wine Country & Coast Historic Aerials (1993 & 2004)', badge: 'SON', view: [38.48, -122.82, 10] },
+    whaifinder: { label: 'UW-Madison Robinson Map Library — Wisconsin Historic Aerials (1947–2001)', badge: 'WHA', view: [44.55, -89.85, 7] },
+    miamidadeaerials: { label: 'Miami-Dade County GIS — Miami, Beaches & Everglades Historic Aerials (1999–2003)', badge: 'MIA', view: [25.76, -80.25, 10] },
+    isgsillinois: { label: 'Illinois State Geological Survey (ISGS) — Chicago & Illinois Historic Aerials (1938–2004)', badge: 'IL38', view: [40.85, -88.95, 7] },
+    thurstonaerials: { label: 'Thurston County GIS — Olympia & South Puget Sound Historic Aerials (1996–2003)', badge: 'OLY', view: [46.97, -122.86, 10] },
+    elpasoaerials: { label: 'City of El Paso GIS — Borderland & Franklin Mountains Historic Aerials (1956–2003)', badge: 'ELP', view: [31.80, -106.42, 10] },
+    rockcountywi: { label: 'Rock County GIS — Janesville & Beloit Historic Aerials (1950–1996)', badge: 'RWI', view: [42.67, -89.04, 10] },
+    deserontoarchives: { label: 'Deseronto Archives — Historic Bay of Quinte, WWI Aviation & Ontario (1875–2001)', badge: 'DES', view: [44.20, -77.05, 11] },
+    bramptonaerials: { label: 'City of Brampton GIS — Greater Toronto Area Historic Aerials (1994 & 2002)', badge: 'BRM', view: [43.72, -79.76, 11] },
+    landesarchivbw: { label: 'Landesarchiv Baden-Württemberg — Historic Southwest Germany Archive (1910–2003)', badge: 'LABW', view: [48.78, 9.18, 7] },
+    texastsla: { label: 'Texas State Library & Archives Commission (TSLAC) — Historic Texas (1905–1975)', badge: 'TXA', view: [30.35, -97.70, 6] },
+    niagaraaerials: { label: 'Niagara Region GIS — Niagara Falls & Peninsula Historic Aerials (2000)', badge: 'NIA', view: [43.08, -79.22, 10] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -475,7 +497,18 @@
           this.album === 'austinaerials' ||
           this.album === 'buncombeaerials' ||
           this.album === 'yukonaerials' ||
-          this.album === 'sonomaaerials') &&
+          this.album === 'sonomaaerials' ||
+          this.album === 'whaifinder' ||
+          this.album === 'miamidadeaerials' ||
+          this.album === 'isgsillinois' ||
+          this.album === 'thurstonaerials' ||
+          this.album === 'elpasoaerials' ||
+          this.album === 'rockcountywi' ||
+          this.album === 'deserontoarchives' ||
+          this.album === 'bramptonaerials' ||
+          this.album === 'landesarchivbw' ||
+          this.album === 'texastsla' ||
+          this.album === 'niagaraaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -804,6 +837,28 @@
         return 'Government of Yukon Geomatics ↗';
       case 'sonomaaerials':
         return 'Sonoma County CA GIS ↗';
+      case 'whaifinder':
+        return 'UW-Madison WHAIFinder ↗';
+      case 'miamidadeaerials':
+        return 'Miami-Dade County Open GIS ↗';
+      case 'isgsillinois':
+        return 'ISGS Illinois Clearinghouse ↗';
+      case 'thurstonaerials':
+        return 'Thurston County GeoData ↗';
+      case 'elpasoaerials':
+        return 'City of El Paso Open GIS ↗';
+      case 'rockcountywi':
+        return 'Rock County WI GIS ↗';
+      case 'deserontoarchives':
+        return 'Deseronto Archives / Commons ↗';
+      case 'bramptonaerials':
+        return 'City of Brampton GeoHub ↗';
+      case 'landesarchivbw':
+        return 'Landesarchiv Baden-Württemberg ↗';
+      case 'texastsla':
+        return 'Texas State Archives / Commons ↗';
+      case 'niagaraaerials':
+        return 'Niagara Region Open GIS ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1574,7 +1629,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 135 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 146 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3055,7 +3110,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202a');
+      const resp = await fetch('data/archives/manifest.json?v=20261202b');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3072,7 +3127,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202a`);
+            const r = await fetch(`${entry.file}?v=20261202b`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);

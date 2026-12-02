@@ -2042,6 +2042,72 @@ body {
   border-color: hsla(324, 62%, 36%, 0.28);
 }
 
+.badge-album.whaifinder {
+  background: hsla(352, 72%, 37%, 0.13);
+  color: hsl(352, 72%, 25%);
+  border-color: hsla(352, 72%, 37%, 0.28);
+}
+
+.badge-album.miamidadeaerials {
+  background: hsla(185, 81%, 29%, 0.13);
+  color: hsl(185, 81%, 19%);
+  border-color: hsla(185, 81%, 29%, 0.28);
+}
+
+.badge-album.isgsillinois {
+  background: hsla(20, 80%, 40%, 0.13);
+  color: hsl(20, 80%, 27%);
+  border-color: hsla(20, 80%, 40%, 0.28);
+}
+
+.badge-album.thurstonaerials {
+  background: hsla(154, 67%, 27%, 0.13);
+  color: hsl(154, 67%, 18%);
+  border-color: hsla(154, 67%, 27%, 0.28);
+}
+
+.badge-album.elpasoaerials {
+  background: hsla(17, 76%, 38%, 0.13);
+  color: hsl(17, 76%, 26%);
+  border-color: hsla(17, 76%, 38%, 0.28);
+}
+
+.badge-album.rockcountywi {
+  background: hsla(226, 52%, 41%, 0.13);
+  color: hsl(226, 52%, 28%);
+  border-color: hsla(226, 52%, 41%, 0.28);
+}
+
+.badge-album.deserontoarchives {
+  background: hsla(212, 71%, 37%, 0.13);
+  color: hsl(212, 71%, 25%);
+  border-color: hsla(212, 71%, 37%, 0.28);
+}
+
+.badge-album.bramptonaerials {
+  background: hsla(314, 59%, 35%, 0.13);
+  color: hsl(314, 59%, 24%);
+  border-color: hsla(314, 59%, 35%, 0.28);
+}
+
+.badge-album.landesarchivbw {
+  background: hsla(38, 80%, 34%, 0.13);
+  color: hsl(38, 80%, 23%);
+  border-color: hsla(38, 80%, 34%, 0.28);
+}
+
+.badge-album.texastsla {
+  background: hsla(225, 59%, 35%, 0.13);
+  color: hsl(225, 59%, 24%);
+  border-color: hsla(225, 59%, 35%, 0.28);
+}
+
+.badge-album.niagaraaerials {
+  background: hsla(199, 83%, 33%, 0.13);
+  color: hsl(199, 83%, 22%);
+  border-color: hsla(199, 83%, 33%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -2591,6 +2657,50 @@ body {
 
 .photo-card-album-badge.sonomaaerials {
   background: hsla(324, 62%, 34%, 0.92);
+}
+
+.photo-card-album-badge.whaifinder {
+  background: hsla(352, 72%, 35%, 0.92);
+}
+
+.photo-card-album-badge.miamidadeaerials {
+  background: hsla(185, 81%, 27%, 0.92);
+}
+
+.photo-card-album-badge.isgsillinois {
+  background: hsla(20, 80%, 38%, 0.92);
+}
+
+.photo-card-album-badge.thurstonaerials {
+  background: hsla(154, 67%, 25%, 0.92);
+}
+
+.photo-card-album-badge.elpasoaerials {
+  background: hsla(17, 76%, 36%, 0.92);
+}
+
+.photo-card-album-badge.rockcountywi {
+  background: hsla(226, 52%, 39%, 0.92);
+}
+
+.photo-card-album-badge.deserontoarchives {
+  background: hsla(212, 71%, 35%, 0.92);
+}
+
+.photo-card-album-badge.bramptonaerials {
+  background: hsla(314, 59%, 33%, 0.92);
+}
+
+.photo-card-album-badge.landesarchivbw {
+  background: hsla(38, 80%, 32%, 0.92);
+}
+
+.photo-card-album-badge.texastsla {
+  background: hsla(225, 59%, 33%, 0.92);
+}
+
+.photo-card-album-badge.niagaraaerials {
+  background: hsla(199, 83%, 31%, 0.92);
 }
 
 .inspector-scroll-content {
