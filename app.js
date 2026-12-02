@@ -121,6 +121,18 @@
     'santaclara1995',
     'nlwwales',
     'fondstrutat',
+    'kansasaerials',
+    'idahoaerials',
+    'montana1990s',
+    'raleighnc',
+    'mississaugaaerials',
+    'stlouismn1939',
+    'washingtonaerials',
+    'carvermnaerials',
+    'uvaalbemarle',
+    'willcountyil',
+    'slnsw',
+    'orleansarchives',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -232,6 +244,18 @@
     santaclara1995: { label: 'Santa Clara County GIS — Silicon Valley 1995 Historic Orthophotos', badge: 'SV95', view: [37.25, -121.85, 10] },
     nlwwales: { label: 'National Library of Wales — Historic Wales Photography (1868–2004)', badge: 'NLW', view: [52.40, -3.75, 7] },
     fondstrutat: { label: 'Bibliothèque de Toulouse — Fonds Eugène Trutat Glass Plates (1858–1910)', badge: 'TRUT', view: [43.55, 1.55, 7] },
+    kansasaerials: { label: 'Kansas GIS (DASC / KGS) — Statewide Historic Aerials (1985–2004)', badge: 'KS', view: [38.50, -98.35, 7] },
+    idahoaerials: { label: 'University of Idaho (INSIDE Idaho) — Statewide Historic Aerials (1938–2004)', badge: 'ID', view: [44.50, -114.50, 6] },
+    montana1990s: { label: 'Montana State Library — 1990s Statewide Orthophoto Quads (DOQQ)', badge: 'MT90', view: [46.90, -109.70, 6] },
+    raleighnc: { label: 'City of Raleigh / Wake County GIS — Research Triangle Historic Aerials (1981–2004)', badge: 'RAL', view: [35.79, -78.64, 10] },
+    mississaugaaerials: { label: 'City of Mississauga — Historic Aerial Photography (1954–2003)', badge: 'MISS', view: [43.59, -79.64, 11] },
+    stlouismn1939: { label: 'St. Louis County, Minnesota — 1939 Duluth & Iron Range Historic Aerials', badge: 'DUL', view: [47.55, -92.45, 8] },
+    washingtonaerials: { label: 'Washington State Geospatial Portal (WaTech) — Historic Aerials (2002–2004)', badge: 'WA', view: [47.45, -120.70, 7] },
+    carvermnaerials: { label: 'Carver County GIS — Twin Cities West Historic Aerials (1937–2002)', badge: 'CARV', view: [44.82, -93.79, 10] },
+    uvaalbemarle: { label: 'University of Virginia Library — Charlottesville & Albemarle Aerials (1937–1996)', badge: 'UVA', view: [38.03, -78.49, 10] },
+    willcountyil: { label: 'Will County GIS — South Chicagoland Historic Aerials (1975–1995)', badge: 'WILL', view: [41.45, -87.98, 10] },
+    slnsw: { label: 'State Library of New South Wales — Historic Sydney & NSW Photography (1845–2004)', badge: 'SLNSW', view: [-33.86, 151.20, 9] },
+    orleansarchives: { label: 'Orléans Métropole Archives — WWII Orléans Photography (1940–1944)', badge: 'ORL', view: [47.902, 1.906, 13] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -391,7 +415,19 @@
           this.album === 'swfwmdaerials' ||
           this.album === 'santaclara1995' ||
           this.album === 'nlwwales' ||
-          this.album === 'fondstrutat') &&
+          this.album === 'fondstrutat' ||
+          this.album === 'kansasaerials' ||
+          this.album === 'idahoaerials' ||
+          this.album === 'montana1990s' ||
+          this.album === 'raleighnc' ||
+          this.album === 'mississaugaaerials' ||
+          this.album === 'stlouismn1939' ||
+          this.album === 'washingtonaerials' ||
+          this.album === 'carvermnaerials' ||
+          this.album === 'uvaalbemarle' ||
+          this.album === 'willcountyil' ||
+          this.album === 'slnsw' ||
+          this.album === 'orleansarchives') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -664,6 +700,30 @@
         return 'National Library of Wales ↗';
       case 'fondstrutat':
         return 'Bibliothèque de Toulouse ↗';
+      case 'kansasaerials':
+        return 'Kansas GIS (DASC / KGS) ↗';
+      case 'idahoaerials':
+        return 'INSIDE Idaho / U of I Library ↗';
+      case 'montana1990s':
+        return 'Montana State Library GIS ↗';
+      case 'raleighnc':
+        return 'City of Raleigh Open GIS ↗';
+      case 'mississaugaaerials':
+        return 'City of Mississauga Open Data ↗';
+      case 'stlouismn1939':
+        return 'St. Louis County MN GIS ↗';
+      case 'washingtonaerials':
+        return 'Washington WaTech GIS ↗';
+      case 'carvermnaerials':
+        return 'Carver County MN GIS ↗';
+      case 'uvaalbemarle':
+        return 'UVA Library Geospatial Portal ↗';
+      case 'willcountyil':
+        return 'Will County IL GIS ↗';
+      case 'slnsw':
+        return 'State Library of NSW / Commons ↗';
+      case 'orleansarchives':
+        return 'Archives d’Orléans Métropole ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1434,7 +1494,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 107 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 119 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2915,7 +2975,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201o');
+      const resp = await fetch('data/archives/manifest.json?v=20261201p');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2932,7 +2992,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201o`);
+            const r = await fetch(`${entry.file}?v=20261201p`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
