@@ -86,6 +86,12 @@
     'basqueaerials',
     'brucksohn',
     'tekniskamuseet',
+    'ndaerials',
+    'delawareaerials',
+    'canterburyflood',
+    'fairfaxaerials',
+    'wishoreline',
+    'fergussonindia',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -162,6 +168,12 @@
     basqueaerials: { label: 'Basque Country (geoEuskadi) — Fototeca Digital Aerials (1942–2004)', badge: 'EUS', view: [43.05, -2.62, 9] },
     brucksohn: { label: 'Brück & Sohn Kunstverlag — Central Europe Postcards (1897–1989)', badge: 'B&S', view: [51.1, 13.45, 7] },
     tekniskamuseet: { label: 'Tekniska museet — Swedish Science & Industry Archive (1870s–2004)', badge: 'TEK', view: [59.33, 16.5, 5] },
+    ndaerials: { label: 'North Dakota GIS Hub — USDA Historic Aerials (1957–1962)', badge: 'ND', view: [47.55, -100.45, 7] },
+    delawareaerials: { label: 'Delaware FirstMap — USDA Historic Aerials (1937–1968)', badge: 'DE', view: [39.15, -75.48, 9] },
+    canterburyflood: { label: 'Environment Canterbury — Historic Flood & River Aerials (1940s–2004)', badge: 'ECFL', view: [-43.65, 171.9, 8] },
+    fairfaxaerials: { label: 'Fairfax County GIS — Historic Aerial Photography (1937–2004)', badge: 'FFX', view: [38.84, -77.27, 10] },
+    wishoreline: { label: 'Wisconsin Great Lakes Oblique Shoreline Photos (1976 & 1978)', badge: 'WI', view: [44.95, -89.2, 7] },
+    fergussonindia: { label: 'Boston Public Library — Fergusson Indian Architecture (1850s–1880s)', badge: 'IND', view: [21.5, 78.5, 5] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -286,7 +298,13 @@
           this.album === 'tichnorpostcards' ||
           this.album === 'basqueaerials' ||
           this.album === 'brucksohn' ||
-          this.album === 'tekniskamuseet') &&
+          this.album === 'tekniskamuseet' ||
+          this.album === 'ndaerials' ||
+          this.album === 'delawareaerials' ||
+          this.album === 'canterburyflood' ||
+          this.album === 'fairfaxaerials' ||
+          this.album === 'wishoreline' ||
+          this.album === 'fergussonindia') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -489,6 +507,18 @@
         return 'Brück & Sohn / Commons ↗';
       case 'tekniskamuseet':
         return 'Tekniska museet / Commons ↗';
+      case 'ndaerials':
+        return 'North Dakota GIS Hub ↗';
+      case 'delawareaerials':
+        return 'Delaware FirstMap ↗';
+      case 'canterburyflood':
+        return 'Canterbury Maps (ECan) ↗';
+      case 'fairfaxaerials':
+        return 'Fairfax County Historic Imagery ↗';
+      case 'wishoreline':
+        return 'Wisconsin Shoreline Viewer ↗';
+      case 'fergussonindia':
+        return 'Boston Public Library / DC ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1259,7 +1289,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 72 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 78 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2740,7 +2770,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201k');
+      const resp = await fetch('data/archives/manifest.json?v=20261201l');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2757,7 +2787,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201k`);
+            const r = await fetch(`${entry.file}?v=20261201l`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
