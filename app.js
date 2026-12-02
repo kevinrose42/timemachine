@@ -53,6 +53,12 @@
     'slvcua',
     'oldperth',
     'ecan',
+    'floridaaerials',
+    'retrolens',
+    'natlibnz',
+    'geographhistoric',
+    'montrealaerials',
+    'romaniapostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -65,12 +71,14 @@
     'scpl-postcards': { label: 'SCPL — Santa Cruz Postcards', badge: 'POSTCARD', view: [37.015, -122.055, 11] },
     'scpl-snapshots': { label: 'SCPL — Santa Cruz Snapshots', badge: 'SNAPSHOT', view: [37.015, -122.055, 11] },
     oldphilly: { label: 'OldPhilly — Philadelphia City Archives', badge: 'PHL', view: [39.9526, -75.1652, 12] },
+    floridaaerials: { label: 'Florida Historic Aerials — UFDC / GeoPlan (1937–1985)', badge: 'FL', view: [27.95, -82.45, 7] },
     photogrammar: { label: 'Photogrammar — US FSA/OWI (1935–1944)', badge: 'FSA', view: [39.5, -98.35, 4] },
     oldnyc: { label: 'OldNYC — New York Public Library', badge: 'NYC', view: [40.7306, -73.9866, 12] },
     oldto: { label: 'OldTO — City of Toronto Archives', badge: 'TO', view: [43.6532, -79.3832, 12] },
     digitalcommonwealth: { label: 'Digital Commonwealth — Boston & Massachusetts', badge: 'BOS', view: [42.3555, -71.0655, 11] },
     yesterdays: { label: 'Yesterdays — VA & Inland Empire', badge: 'YEST', view: [37.5407, -77.4360, 12] },
     habshaer: { label: 'HABS / HAER / HALS — Historic America Survey', badge: 'HABS', view: [39.5, -98.35, 4] },
+    montrealaerials: { label: 'Ville de Montréal — Historical Aerials (1930–2004)', badge: 'MTL', view: [45.5088, -73.5878, 11] },
     loccommons: { label: 'Library of Congress — World Views, Photochroms & Color', badge: 'LOC', view: [38.0, 12.0, 3] },
     germanarchives: { label: 'Bundesarchiv & Deutsche Fotothek — Germany', badge: 'DE', view: [51.5, 11.8, 6] },
     curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
@@ -80,11 +88,13 @@
     dimu: { label: 'DigitaltMuseum — Norway Historical Photos', badge: 'NO', view: [60.8, 9.8, 6] },
     ajapaik: { label: 'Ajapaik — Estonia, Finland & Baltics', badge: 'EE', view: [59.437, 24.7536, 6] },
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
+    geographhistoric: { label: 'Geograph Britain & Ireland — Vintage Street Archive (1900–1989)', badge: 'GBI', view: [54.4, -2.8, 6] },
     kypbristol: { label: 'Know Your Place — Bristol Historic Archives', badge: 'BRS', view: [51.4545, -2.5879, 13] },
     kypwest: { label: 'Know Your Place — West of England Historic Archives', badge: 'KYPW', view: [51.3811, -2.359, 9] },
     hautsdeseine: { label: 'Hauts-de-Seine — Greater Paris Vintage Postcards', badge: 'HDS', view: [48.842, 2.248, 12] },
     layersoflondon: { label: 'Layers of London — Greater London Archive', badge: 'LON', view: [51.5099, -0.1181, 12] },
     stockholmskallan: { label: 'Stockholmskällan — Stockholm City Museum', badge: 'STO', view: [59.3293, 18.0686, 12] },
+    romaniapostcards: { label: 'Romania National Heritage — Vintage Postcards (INP)', badge: 'RO', view: [45.94, 24.97, 7] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
     fondspochard: { label: 'Fonds Pochard — Stereoscopic Glass Plates (France)', badge: 'FR', view: [47.2, 2.2, 6] },
@@ -93,6 +103,8 @@
     archivalidaho: { label: 'Archival Idaho — University of Idaho Library', badge: 'ID', view: [45.4, -114.8, 6] },
     imaginerio: { label: 'imagineRio — Rio de Janeiro', badge: 'RIO', view: [-22.9122, -43.1800, 13] },
     smvk: { label: 'K-samsök — World Culture Museums (Sweden & Asia)', badge: 'SMVK', view: [39.92, 116.39, 4] },
+    retrolens: { label: 'Retrolens New Zealand — LINZ Historic Aerials (1936–1949)', badge: 'RLNZ', view: [-41.3, 173.2, 6] },
+    natlibnz: { label: 'National Library of New Zealand — Alexander Turnbull Library', badge: 'NLNZ', view: [-41.2, 174.0, 6] },
     slvcua: { label: 'State Library Victoria — Melbourne & Victoria', badge: 'MEL', view: [-37.8136, 144.9631, 12] },
     oldperth: { label: 'OldPerth — State Library of Western Australia', badge: 'PER', view: [-31.9523, 115.8613, 13] },
     ecan: { label: 'Canterbury Maps — New Zealand Oblique Archive', badge: 'NZ', view: [-43.5321, 172.6362, 9] },
@@ -189,7 +201,12 @@
           this.album === 'habshaer' ||
           this.album === 'loccommons' ||
           this.album === 'germanarchives' ||
-          this.album === 'kypwest') &&
+          this.album === 'kypwest' ||
+          this.album === 'floridaaerials' ||
+          this.album === 'retrolens' ||
+          this.album === 'natlibnz' ||
+          this.album === 'montrealaerials' ||
+          this.album === 'romaniapostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -326,6 +343,18 @@
         return 'Hauts-de-Seine Open Data ↗';
       case 'fondspochard':
         return 'Fonds Pochard Open Data ↗';
+      case 'floridaaerials':
+        return 'UFDC Aerial Viewer ↗';
+      case 'retrolens':
+        return 'Retrolens NZ Portal ↗';
+      case 'natlibnz':
+        return 'National Library NZ ↗';
+      case 'geographhistoric':
+        return 'Geograph / Commons ↗';
+      case 'montrealaerials':
+        return 'Montréal Open Data ↗';
+      case 'romaniapostcards':
+        return 'Europeana / INP ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1066,7 +1095,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 39 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 45 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -1082,7 +1111,7 @@
       dom.headerSummaryText.textContent = `${total} Geolocated Items · Loading ${archivesStillLoading} more archive${archivesStillLoading === 1 ? '' : 's'}…`;
     } else {
       const archiveCount = albumBySlug.size;
-      dom.headerSummaryText.textContent = `${total} Geolocated Items · ${archiveCount} Historical Archives`;
+      dom.headerSummaryText.textContent = `${total} Photos · ${archiveCount} Open Archives`;
     }
   }
 

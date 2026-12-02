@@ -1466,6 +1466,42 @@ body {
   border-color: hsla(164, 68%, 34%, 0.28);
 }
 
+.badge-album.floridaaerials {
+  background: hsla(194, 78%, 36%, 0.13);
+  color: hsl(194, 78%, 26%);
+  border-color: hsla(194, 78%, 36%, 0.28);
+}
+
+.badge-album.retrolens {
+  background: hsla(166, 74%, 32%, 0.13);
+  color: hsl(166, 74%, 22%);
+  border-color: hsla(166, 74%, 32%, 0.28);
+}
+
+.badge-album.natlibnz {
+  background: hsla(178, 72%, 30%, 0.13);
+  color: hsl(178, 72%, 22%);
+  border-color: hsla(178, 72%, 30%, 0.28);
+}
+
+.badge-album.geographhistoric {
+  background: hsla(138, 62%, 32%, 0.13);
+  color: hsl(138, 62%, 22%);
+  border-color: hsla(138, 62%, 32%, 0.28);
+}
+
+.badge-album.montrealaerials {
+  background: hsla(212, 80%, 38%, 0.13);
+  color: hsl(212, 80%, 28%);
+  border-color: hsla(212, 80%, 38%, 0.28);
+}
+
+.badge-album.romaniapostcards {
+  background: hsla(40, 82%, 38%, 0.13);
+  color: hsl(40, 82%, 28%);
+  border-color: hsla(40, 82%, 38%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -1631,6 +1667,30 @@ body {
 
 .photo-card-album-badge.fondspochard {
   background: hsla(164, 68%, 28%, 0.92);
+}
+
+.photo-card-album-badge.floridaaerials {
+  background: hsla(194, 78%, 32%, 0.92);
+}
+
+.photo-card-album-badge.retrolens {
+  background: hsla(166, 74%, 28%, 0.92);
+}
+
+.photo-card-album-badge.natlibnz {
+  background: hsla(178, 72%, 26%, 0.92);
+}
+
+.photo-card-album-badge.geographhistoric {
+  background: hsla(138, 62%, 28%, 0.92);
+}
+
+.photo-card-album-badge.montrealaerials {
+  background: hsla(212, 80%, 34%, 0.92);
+}
+
+.photo-card-album-badge.romaniapostcards {
+  background: hsla(40, 82%, 34%, 0.92);
 }
 
 .inspector-scroll-content {

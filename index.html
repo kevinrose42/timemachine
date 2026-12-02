@@ -6,7 +6,7 @@
   <title>Historical Photo Time Machine — Global Archival Photo Atlas</title>
   <meta
     name="description"
-    content="Interactive Google Maps explorer combining 1,000,000+ geolocated historical photographs across 39 open archives on all 6 inhabited continents: PastVu World Cities, OldPhilly, sMapshot, Photogrammar (LOC FSA-OWI), Archives de la Planète (Albert-Kahn), OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum (Norway), OldAMS, OldTO, Digital Commonwealth (Boston &amp; MA), Ajapaik (Estonia, Finland &amp; Baltics), Europeana, HABS/HAER/HALS Historic America, State Library Victoria (Melbourne), Yesterdays, Know Your Place (Bristol &amp; West of England), OldSF, OldPerth, Curatescape, Hauts-de-Seine (Greater Paris), Layers of London, Stockholmskällan (Stockholm), imagineRio, LOC World &amp; Photochroms, Bundesarchiv &amp; Deutsche Fotothek, Port Adelaide Enfield, Canterbury Maps (New Zealand), K-samsök (SMVK), Our Town Stories (Edinburgh), Archival Idaho, Saint-Maur-des-Fossés, Fonds Pochard, Menlo Park, and Santa Cruz Public Libraries."
+    content="Interactive Google Maps explorer combining 1,240,000+ geolocated historical photographs across 45 open archives on all 6 inhabited continents: PastVu World Cities, OldPhilly, sMapshot, Florida Historic Aerials (UFDC/GeoPlan), Photogrammar (LOC FSA-OWI), Retrolens New Zealand (LINZ), Archives de la Planète (Albert-Kahn), OldNYC, OpenSFHistory, Fortepan, DigitaltMuseum (Norway), OldAMS, National Library of New Zealand (Turnbull), OldTO, Digital Commonwealth (Boston &amp; MA), Ajapaik (Estonia, Finland &amp; Baltics), Europeana, Geograph Britain &amp; Ireland (Pre-1990), HABS/HAER/HALS Historic America, Montréal Historic Aerials, State Library Victoria (Melbourne), Yesterdays, Know Your Place (Bristol &amp; West of England), OldSF, OldPerth, Curatescape, Hauts-de-Seine (Greater Paris), Layers of London, Stockholmskällan (Stockholm), Romania Vintage Postcards (INP), imagineRio, LOC World &amp; Photochroms, Bundesarchiv &amp; Deutsche Fotothek, Port Adelaide Enfield, Canterbury Maps (New Zealand), K-samsök (SMVK), Our Town Stories (Edinburgh), Archival Idaho, Saint-Maur-des-Fossés, Fonds Pochard, Menlo Park, and Santa Cruz Public Libraries."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261201e" />
+  <link rel="stylesheet" href="index.css?v=20261201f" />
 </head>
 <body>
   <!-- Top Header -->
@@ -29,7 +29,7 @@
       <div class="brand-titles">
         <h1>Historical Photo Time Machine</h1>
         <div class="brand-subtitle">
-          <span id="header-summary-text">Loading 39 Historical Archives…</span>
+          <span id="header-summary-text">Loading 45 Historical Archives…</span>
         </div>
       </div>
     </div>
@@ -58,11 +58,13 @@
           </optgroup>
           <optgroup label="North America">
             <option value="oldphilly">OldPhilly — Philadelphia City Archives</option>
+            <option value="floridaaerials">Florida Historic Aerials — UFDC / GeoPlan (1937–1985)</option>
             <option value="photogrammar">Photogrammar — US FSA/OWI (1935–1944)</option>
             <option value="oldnyc">OldNYC — New York Public Library</option>
             <option value="oldto">OldTO — City of Toronto Archives</option>
             <option value="digitalcommonwealth">Digital Commonwealth — Boston &amp; Massachusetts</option>
             <option value="habshaer">HABS / HAER / HALS — Historic America Survey</option>
+            <option value="montrealaerials">Ville de Montréal — Historical Aerials (1930–2004)</option>
             <option value="yesterdays">Yesterdays — VA &amp; Inland Empire</option>
             <option value="curatescape">Curatescape — 15 Historic Cities</option>
             <option value="archivalidaho">Archival Idaho — University of Idaho Library</option>
@@ -74,11 +76,13 @@
             <option value="oldams">OldAMS — Stadsarchief Amsterdam</option>
             <option value="ajapaik">Ajapaik — Estonia, Finland &amp; Baltics</option>
             <option value="europeana">Europeana — Open European Heritage</option>
+            <option value="geographhistoric">Geograph Britain &amp; Ireland — Vintage Street Archive (1900–1989)</option>
             <option value="kypbristol">Know Your Place — Bristol Historic Archives</option>
             <option value="kypwest">Know Your Place — West of England Historic Archives</option>
             <option value="hautsdeseine">Hauts-de-Seine — Greater Paris Vintage Postcards</option>
             <option value="layersoflondon">Layers of London — Greater London Archive</option>
             <option value="stockholmskallan">Stockholmskällan — Stockholm City Museum</option>
+            <option value="romaniapostcards">Romania National Heritage — Vintage Postcards (INP)</option>
             <option value="germanarchives">Bundesarchiv &amp; Deutsche Fotothek — Germany</option>
             <option value="ourtownstories">Our Town Stories — Edinburgh City Libraries</option>
             <option value="saintmaur">Saint-Maur-des-Fossés — Greater Paris Postcards</option>
@@ -91,6 +95,8 @@
             <option value="smvk">K-samsök — World Culture Museums (Sweden &amp; Asia)</option>
           </optgroup>
           <optgroup label="Australia &amp; Oceania">
+            <option value="retrolens">Retrolens New Zealand — LINZ Historic Aerials (1936–1949)</option>
+            <option value="natlibnz">National Library of New Zealand — Alexander Turnbull Library</option>
             <option value="slvcua">State Library Victoria — Melbourne &amp; Victoria</option>
             <option value="oldperth">OldPerth — State Library of Western Australia</option>
             <option value="portadelaide">Port Adelaide Enfield — South Australia</option>
@@ -266,7 +272,11 @@
           <span>·</span>
           <button class="region-link" data-jump="41.8781,-87.6298,12" type="button" title="Zoom to Chicago, IL">Chicago</button>
           <span>·</span>
+          <button class="region-link" data-jump="27.9500,-82.4500,7" type="button" title="Zoom to Florida (UFDC / GeoPlan Historic Aerials)">Florida</button>
+          <span>·</span>
           <button class="region-link" data-jump="43.6532,-79.3832,13" type="button" title="Zoom to Toronto, ON">Toronto</button>
+          <span>·</span>
+          <button class="region-link" data-jump="45.5088,-73.5878,12" type="button" title="Zoom to Montréal, QC (Ville de Montréal Historic Aerials)">Montréal</button>
           <span>·</span>
           <button class="region-link" data-jump="-22.9122,-43.1800,13" type="button" title="Zoom to Rio de Janeiro, Brazil">Rio</button>
           <span>·</span>
@@ -300,7 +310,7 @@
           <span>·</span>
           <button class="region-link" data-jump="-33.8688,151.2093,13" type="button" title="Zoom to Sydney, Australia">Sydney</button>
           <span>·</span>
-          <button class="region-link" data-jump="-43.5321,172.6362,10" type="button" title="Zoom to Christchurch &amp; Canterbury, New Zealand">NZ</button>
+          <button class="region-link" data-jump="-41.2000,174.0000,6" type="button" title="Zoom to New Zealand (Retrolens, National Library NZ &amp; Canterbury Maps)">NZ</button>
           <span>·</span>
           <button class="region-link" data-jump="22.0,5.0,2" type="button" title="Zoom out to show all 6 continents">World</button>
         </div>
@@ -699,6 +709,6 @@
   <script src="data/photos.js?v=20261113c"></script>
   <script src="data/opensfhistory.js?v=20261130a"></script>
   <script src="data/alignments.js?v=20261114v40650"></script>
-  <script src="app.js?v=20261201e"></script>
+  <script src="app.js?v=20261201f"></script>
 </body>
 </html>
