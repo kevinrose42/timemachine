@@ -1742,6 +1742,66 @@ body {
   border-color: hsla(24, 84%, 38%, 0.28);
 }
 
+.badge-album.loudounaerials {
+  background: hsla(338, 72%, 38%, 0.13);
+  color: hsl(338, 72%, 28%);
+  border-color: hsla(338, 72%, 38%, 0.28);
+}
+
+.badge-album.arkansasaerials {
+  background: hsla(12, 74%, 38%, 0.13);
+  color: hsl(12, 74%, 28%);
+  border-color: hsla(12, 74%, 38%, 0.28);
+}
+
+.badge-album.alaskaahap {
+  background: hsla(208, 78%, 34%, 0.13);
+  color: hsl(208, 78%, 24%);
+  border-color: hsla(208, 78%, 34%, 0.28);
+}
+
+.badge-album.connecticutaerials {
+  background: hsla(224, 68%, 36%, 0.13);
+  color: hsl(224, 68%, 26%);
+  border-color: hsla(224, 68%, 36%, 0.28);
+}
+
+.badge-album.oregonaerials {
+  background: hsla(146, 68%, 30%, 0.13);
+  color: hsl(146, 68%, 21%);
+  border-color: hsla(146, 68%, 30%, 0.28);
+}
+
+.badge-album.dakotamnaerials {
+  background: hsla(262, 58%, 40%, 0.13);
+  color: hsl(262, 58%, 29%);
+  border-color: hsla(262, 58%, 40%, 0.28);
+}
+
+.badge-album.floridamemory {
+  background: hsla(176, 76%, 30%, 0.13);
+  color: hsl(176, 76%, 21%);
+  border-color: hsla(176, 76%, 30%, 0.28);
+}
+
+.badge-album.anmmaustralia {
+  background: hsla(202, 82%, 34%, 0.13);
+  color: hsl(202, 82%, 24%);
+  border-color: hsla(202, 82%, 34%, 0.28);
+}
+
+.badge-album.bulgariaarchives {
+  background: hsla(154, 64%, 30%, 0.13);
+  color: hsl(154, 64%, 21%);
+  border-color: hsla(154, 64%, 30%, 0.28);
+}
+
+.badge-album.quedenfeldt {
+  background: hsla(32, 68%, 34%, 0.13);
+  color: hsl(32, 68%, 24%);
+  border-color: hsla(32, 68%, 34%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -2091,6 +2151,46 @@ body {
 
 .photo-card-album-badge.nationaalarchief {
   background: hsla(24, 84%, 36%, 0.92);
+}
+
+.photo-card-album-badge.loudounaerials {
+  background: hsla(338, 72%, 36%, 0.92);
+}
+
+.photo-card-album-badge.arkansasaerials {
+  background: hsla(12, 74%, 36%, 0.92);
+}
+
+.photo-card-album-badge.alaskaahap {
+  background: hsla(208, 78%, 32%, 0.92);
+}
+
+.photo-card-album-badge.connecticutaerials {
+  background: hsla(224, 68%, 34%, 0.92);
+}
+
+.photo-card-album-badge.oregonaerials {
+  background: hsla(146, 68%, 28%, 0.92);
+}
+
+.photo-card-album-badge.dakotamnaerials {
+  background: hsla(262, 58%, 38%, 0.92);
+}
+
+.photo-card-album-badge.floridamemory {
+  background: hsla(176, 76%, 28%, 0.92);
+}
+
+.photo-card-album-badge.anmmaustralia {
+  background: hsla(202, 82%, 32%, 0.92);
+}
+
+.photo-card-album-badge.bulgariaarchives {
+  background: hsla(154, 64%, 28%, 0.92);
+}
+
+.photo-card-album-badge.quedenfeldt {
+  background: hsla(32, 68%, 32%, 0.92);
 }
 
 .inspector-scroll-content {

@@ -99,6 +99,16 @@
     'laccanada',
     'hawaiiaerials',
     'nationaalarchief',
+    'loudounaerials',
+    'arkansasaerials',
+    'alaskaahap',
+    'connecticutaerials',
+    'oregonaerials',
+    'dakotamnaerials',
+    'floridamemory',
+    'anmmaustralia',
+    'bulgariaarchives',
+    'quedenfeldt',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -188,6 +198,16 @@
     laccanada: { label: 'Library and Archives Canada — Historic Documentary Archive (1850–2004)', badge: 'LAC', view: [48.5, -86.0, 4] },
     hawaiiaerials: { label: 'State of Hawaii GIS — Historic Aerial Photography (1950–2000)', badge: 'HI', view: [20.65, -157.3, 7] },
     nationaalarchief: { label: 'Nationaal Archief (Netherlands) — Historic Documentary Archive (1860s–2004)', badge: 'NLNA', view: [52.15, 5.25, 7] },
+    loudounaerials: { label: 'Loudoun County, Virginia (LOGIS) — Historic Aerial Photography (1937–2004)', badge: 'LDN', view: [39.09, -77.64, 10] },
+    arkansasaerials: { label: 'Arkansas GIS Office — Statewide Historic Aerial Photography (1980–2001)', badge: 'AR', view: [34.75, -92.30, 7] },
+    alaskaahap: { label: 'USDA NRCS — Alaska High Altitude Photography (AHAP, 1977–1986)', badge: 'AK', view: [64.2, -150.0, 4] },
+    connecticutaerials: { label: 'Connecticut ECO / UConn MAGIC — Statewide Historic Aerials (1934–2004)', badge: 'CT', view: [41.60, -72.70, 8] },
+    oregonaerials: { label: 'Oregon Explorer (OSU / Oregon GEO) — Statewide Historic Aerials (1995–2000)', badge: 'OR', view: [44.0, -120.55, 6] },
+    dakotamnaerials: { label: 'Dakota County, Minnesota — Historic Aerial Photography (1927–1974)', badge: 'DKMN', view: [44.71, -93.07, 10] },
+    floridamemory: { label: 'State Archives of Florida — Florida Photographic Collection (1860–2004)', badge: 'FLM', view: [28.2, -82.0, 6] },
+    anmmaustralia: { label: 'Australian National Maritime Museum — Historic Harbour & Maritime Archive (1865–1955)', badge: 'ANMM', view: [-33.855, 151.215, 12] },
+    bulgariaarchives: { label: 'Bulgarian Archives State Agency (BASA) — Historic Balkans Photography (1880–1974)', badge: 'BASA', view: [42.70, 25.20, 7] },
+    quedenfeldt: { label: 'ULB Düsseldorf — Erwin Quedenfeldt Historic Rhineland Photography (1909–1915)', badge: 'ULBD', view: [51.25, 6.75, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -325,7 +345,17 @@
           this.album === 'wisconsin1930s' ||
           this.album === 'laccanada' ||
           this.album === 'hawaiiaerials' ||
-          this.album === 'nationaalarchief') &&
+          this.album === 'nationaalarchief' ||
+          this.album === 'loudounaerials' ||
+          this.album === 'arkansasaerials' ||
+          this.album === 'alaskaahap' ||
+          this.album === 'connecticutaerials' ||
+          this.album === 'oregonaerials' ||
+          this.album === 'dakotamnaerials' ||
+          this.album === 'floridamemory' ||
+          this.album === 'anmmaustralia' ||
+          this.album === 'bulgariaarchives' ||
+          this.album === 'quedenfeldt') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -554,6 +584,26 @@
         return 'Hawaii Statewide GIS ↗';
       case 'nationaalarchief':
         return 'Nationaal Archief / Commons ↗';
+      case 'loudounaerials':
+        return 'Loudoun County LOGIS ↗';
+      case 'arkansasaerials':
+        return 'Arkansas GIS Office ↗';
+      case 'alaskaahap':
+        return 'USDA NRCS Alaska AHAP ↗';
+      case 'connecticutaerials':
+        return 'Connecticut ECO / MAGIC ↗';
+      case 'oregonaerials':
+        return 'Oregon Explorer / OSU ↗';
+      case 'dakotamnaerials':
+        return 'Dakota County MN GIS ↗';
+      case 'floridamemory':
+        return 'Florida Memory / Commons ↗';
+      case 'anmmaustralia':
+        return 'Australian Maritime Museum ↗';
+      case 'bulgariaarchives':
+        return 'Bulgarian State Archives ↗';
+      case 'quedenfeldt':
+        return 'ULB Düsseldorf / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1324,7 +1374,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 85 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 95 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2805,7 +2855,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201m');
+      const resp = await fetch('data/archives/manifest.json?v=20261201n');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2822,7 +2872,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201m`);
+            const r = await fetch(`${entry.file}?v=20261201n`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
