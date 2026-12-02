@@ -35,13 +35,19 @@
     'ajapaik',
     'europeana',
     'kypbristol',
+    'kypwest',
     'layersoflondon',
     'stockholmskallan',
     'ourtownstories',
     'saintmaur',
+    'hautsdeseine',
+    'fondspochard',
     'albertkahn',
     'portadelaide',
     'archivalidaho',
+    'habshaer',
+    'loccommons',
+    'germanarchives',
     'imaginerio',
     'smvk',
     'slvcua',
@@ -64,6 +70,9 @@
     oldto: { label: 'OldTO — City of Toronto Archives', badge: 'TO', view: [43.6532, -79.3832, 12] },
     digitalcommonwealth: { label: 'Digital Commonwealth — Boston & Massachusetts', badge: 'BOS', view: [42.3555, -71.0655, 11] },
     yesterdays: { label: 'Yesterdays — VA & Inland Empire', badge: 'YEST', view: [37.5407, -77.4360, 12] },
+    habshaer: { label: 'HABS / HAER / HALS — Historic America Survey', badge: 'HABS', view: [39.5, -98.35, 4] },
+    loccommons: { label: 'Library of Congress — World Views, Photochroms & Color', badge: 'LOC', view: [38.0, 12.0, 3] },
+    germanarchives: { label: 'Bundesarchiv & Deutsche Fotothek — Germany', badge: 'DE', view: [51.5, 11.8, 6] },
     curatescape: { label: 'Curatescape — 15 Historic Cities', badge: 'CITY', view: [38.9072, -77.0369, 5] },
     smapshot: { label: 'sMapshot — Switzerland & Central Europe', badge: 'ALPS', view: [46.8182, 8.2275, 8] },
     fortepan: { label: 'Fortepan — Budapest & Hungary', badge: 'HU', view: [47.4979, 19.0402, 12] },
@@ -72,10 +81,13 @@
     ajapaik: { label: 'Ajapaik — Estonia, Finland & Baltics', badge: 'EE', view: [59.437, 24.7536, 6] },
     europeana: { label: 'Europeana — Open European Heritage', badge: 'EU', view: [47.2, 14.5, 5] },
     kypbristol: { label: 'Know Your Place — Bristol Historic Archives', badge: 'BRS', view: [51.4545, -2.5879, 13] },
+    kypwest: { label: 'Know Your Place — West of England Historic Archives', badge: 'KYPW', view: [51.3811, -2.359, 9] },
+    hautsdeseine: { label: 'Hauts-de-Seine — Greater Paris Vintage Postcards', badge: 'HDS', view: [48.842, 2.248, 12] },
     layersoflondon: { label: 'Layers of London — Greater London Archive', badge: 'LON', view: [51.5099, -0.1181, 12] },
     stockholmskallan: { label: 'Stockholmskällan — Stockholm City Museum', badge: 'STO', view: [59.3293, 18.0686, 12] },
     ourtownstories: { label: 'Our Town Stories — Edinburgh City Libraries', badge: 'EDI', view: [55.9533, -3.1883, 13] },
     saintmaur: { label: 'Saint-Maur-des-Fossés — Greater Paris Postcards', badge: 'IDF', view: [48.7995, 2.4935, 13] },
+    fondspochard: { label: 'Fonds Pochard — Stereoscopic Glass Plates (France)', badge: 'FR', view: [47.2, 2.2, 6] },
     albertkahn: { label: 'Archives de la Planète — Musée Albert-Kahn', badge: 'AKM', view: [36.0, 18.0, 3] },
     portadelaide: { label: 'Port Adelaide Enfield (South Australia)', badge: 'ADL', view: [-34.8436, 138.5066, 13] },
     archivalidaho: { label: 'Archival Idaho — University of Idaho Library', badge: 'ID', view: [45.4, -114.8, 6] },
@@ -167,11 +179,17 @@
           this.album === 'slvcua' ||
           this.album === 'ecan' ||
           this.album === 'saintmaur' ||
+          this.album === 'hautsdeseine' ||
+          this.album === 'fondspochard' ||
           this.album === 'albertkahn' ||
           this.album === 'portadelaide' ||
           this.album === 'archivalidaho' ||
           this.album === 'digitalcommonwealth' ||
-          this.album === 'ajapaik') &&
+          this.album === 'ajapaik' ||
+          this.album === 'habshaer' ||
+          this.album === 'loccommons' ||
+          this.album === 'germanarchives' ||
+          this.album === 'kypwest') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -292,10 +310,22 @@
         return 'Ajapaik Photo Page ↗';
       case 'kypbristol':
         return 'Know Your Place Bristol ↗';
+      case 'kypwest':
+        return 'Know Your Place West ↗';
       case 'layersoflondon':
         return 'Layers of London Record ↗';
       case 'stockholmskallan':
         return 'Stockholmskällan Record ↗';
+      case 'habshaer':
+        return 'HABS/HAER/HALS Commons Record ↗';
+      case 'loccommons':
+        return 'LOC / Wikimedia Commons Record ↗';
+      case 'germanarchives':
+        return 'Bundesarchiv / Fotothek Record ↗';
+      case 'hautsdeseine':
+        return 'Hauts-de-Seine Open Data ↗';
+      case 'fondspochard':
+        return 'Fonds Pochard Open Data ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1036,8 +1066,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution:
-          '&copy; Google Maps · 33 Historical Archives (PastVu, OldPhilly, sMapshot, Photogrammar/LOC, Albert-Kahn, OldNYC, OpenSFHistory, Fortepan, Digital Commonwealth &amp; more)',
+        attribution: '&copy; Google Maps · 39 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2523,7 +2552,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201d');
+      const resp = await fetch('data/archives/manifest.json?v=20261201e');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2536,7 +2565,7 @@
       let totalAdded = 0;
       const tasks = entries.map(async (entry) => {
         try {
-          const r = await fetch(`${entry.file}?v=20261201d`);
+          const r = await fetch(`${entry.file}?v=20261201e`);
           if (!r.ok) return;
           const arc = await r.json();
           const added = hydrateExternalArchive(arc);
