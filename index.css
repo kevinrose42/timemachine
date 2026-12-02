@@ -2156,6 +2156,54 @@ body {
   border-color: hsla(41, 78%, 34%, 0.28);
 }
 
+.badge-album.walloniaaerials {
+  background: hsla(36, 78%, 35%, 0.13);
+  color: hsl(36, 78%, 23%);
+  border-color: hsla(36, 78%, 35%, 0.28);
+}
+
+.badge-album.montgomeryhp {
+  background: hsla(352, 70%, 38%, 0.13);
+  color: hsl(352, 70%, 26%);
+  border-color: hsla(352, 70%, 38%, 0.28);
+}
+
+.badge-album.greenvillesc {
+  background: hsla(152, 65%, 30%, 0.13);
+  color: hsl(152, 65%, 20%);
+  border-color: hsla(152, 65%, 30%, 0.28);
+}
+
+.badge-album.lincolnne {
+  background: hsla(8, 72%, 38%, 0.13);
+  color: hsl(8, 72%, 26%);
+  border-color: hsla(8, 72%, 38%, 0.28);
+}
+
+.badge-album.brazostx {
+  background: hsla(336, 62%, 32%, 0.13);
+  color: hsl(336, 62%, 22%);
+  border-color: hsla(336, 62%, 32%, 0.28);
+}
+
+.badge-album.jeffersonla {
+  background: hsla(276, 60%, 38%, 0.13);
+  color: hsl(276, 60%, 26%);
+  border-color: hsla(276, 60%, 38%, 0.28);
+}
+
+.badge-album.qhrqueensland {
+  background: hsla(184, 72%, 30%, 0.13);
+  color: hsl(184, 72%, 20%);
+  border-color: hsla(184, 72%, 30%, 0.28);
+}
+
+.badge-album.chartrespostcards {
+  background: hsla(224, 74%, 40%, 0.13);
+  color: hsl(224, 74%, 27%);
+  border-color: hsla(224, 74%, 40%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -2781,6 +2829,38 @@ body {
 
 .photo-card-album-badge.iowaaerials {
   background: hsla(41, 78%, 31%, 0.92);
+}
+
+.photo-card-album-badge.walloniaaerials {
+  background: hsla(36, 78%, 32%, 0.92);
+}
+
+.photo-card-album-badge.montgomeryhp {
+  background: hsla(352, 70%, 35%, 0.92);
+}
+
+.photo-card-album-badge.greenvillesc {
+  background: hsla(152, 65%, 28%, 0.92);
+}
+
+.photo-card-album-badge.lincolnne {
+  background: hsla(8, 72%, 35%, 0.92);
+}
+
+.photo-card-album-badge.brazostx {
+  background: hsla(336, 62%, 30%, 0.92);
+}
+
+.photo-card-album-badge.jeffersonla {
+  background: hsla(276, 60%, 35%, 0.92);
+}
+
+.photo-card-album-badge.qhrqueensland {
+  background: hsla(184, 72%, 28%, 0.92);
+}
+
+.photo-card-album-badge.chartrespostcards {
+  background: hsla(224, 74%, 37%, 0.92);
 }
 
 .inspector-scroll-content {

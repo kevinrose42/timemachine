@@ -168,6 +168,14 @@
     'leonflaerials',
     'nconemapaerials',
     'iowaaerials',
+    'walloniaaerials',
+    'montgomeryhp',
+    'greenvillesc',
+    'lincolnne',
+    'brazostx',
+    'jeffersonla',
+    'qhrqueensland',
+    'chartrespostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -326,6 +334,14 @@
     leonflaerials: { label: 'Tallahassee–Leon County GIS — Florida Capital Historic Aerials (1937–2001)', badge: 'LEO', view: [30.455, -84.275, 10] },
     nconemapaerials: { label: 'NC OneMap — North Carolina Statewide Historic Orthophotos (1995–2004)', badge: 'NCO', view: [35.55, -79.35, 7] },
     iowaaerials: { label: 'Iowa State University GIS — Statewide Historic Orthophotos (1930–2004)', badge: 'IOW', view: [42.02, -93.50, 7] },
+    walloniaaerials: { label: 'Géoportail de la Wallonie (SPW) — Belgium Historic Orthophotos (1971–2000)', badge: 'WAL', view: [50.32, 4.90, 8] },
+    montgomeryhp: { label: 'Montgomery Planning — Historic Preservation 35mm Slide Archive (1961–2003)', badge: 'MHP', view: [39.11, -77.16, 10] },
+    greenvillesc: { label: 'Greenville County GIS — Upstate South Carolina Historic Aerials (1989 & 2003)', badge: 'GSC', view: [34.87, -82.38, 10] },
+    lincolnne: { label: 'City of Lincoln & Lancaster County GIS — Nebraska Historic Aerials (1941–2002)', badge: 'LNE', view: [40.81, -96.69, 10] },
+    brazostx: { label: 'City of Bryan / Brazos County GIS — Texas Historic Aerials (1936–1988)', badge: 'BRZ', view: [30.65, -96.34, 10] },
+    jeffersonla: { label: 'Jefferson Parish GIS — Pre-Katrina Greater New Orleans Historic Aerials (1995–2003)', badge: 'JLA', view: [29.88, -90.14, 10] },
+    qhrqueensland: { label: 'Queensland Heritage Register — Historic Queensland Places (1964–2004)', badge: 'QHR', view: [-23.50, 147.80, 5] },
+    chartrespostcards: { label: 'Chartres Métropole — Vintage Postcards of Chartres (1900s–1930s)', badge: 'CHR', view: [48.447, 1.489, 14] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -532,7 +548,15 @@
           this.album === 'ontariony' ||
           this.album === 'leonflaerials' ||
           this.album === 'nconemapaerials' ||
-          this.album === 'iowaaerials') &&
+          this.album === 'iowaaerials' ||
+          this.album === 'walloniaaerials' ||
+          this.album === 'montgomeryhp' ||
+          this.album === 'greenvillesc' ||
+          this.album === 'lincolnne' ||
+          this.album === 'brazostx' ||
+          this.album === 'jeffersonla' ||
+          this.album === 'qhrqueensland' ||
+          this.album === 'chartrespostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -899,6 +923,22 @@
         return 'NC OneMap Open GIS ↗';
       case 'iowaaerials':
         return 'Iowa State University GIS ↗';
+      case 'walloniaaerials':
+        return 'Géoportail de la Wallonie (SPW) ↗';
+      case 'montgomeryhp':
+        return 'Montgomery Planning Historic Preservation ↗';
+      case 'greenvillesc':
+        return 'Greenville County SC Open GIS ↗';
+      case 'lincolnne':
+        return 'Lincoln & Lancaster County GIS ↗';
+      case 'brazostx':
+        return 'City of Bryan & Brazos County GIS ↗';
+      case 'jeffersonla':
+        return 'Jefferson Parish Open GIS ↗';
+      case 'qhrqueensland':
+        return 'Queensland Heritage Register / Commons ↗';
+      case 'chartrespostcards':
+        return 'Chartres Métropole Archives ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1669,7 +1709,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 154 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 162 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3150,7 +3190,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202c');
+      const resp = await fetch('data/archives/manifest.json?v=20261202d');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3167,7 +3207,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202c`);
+            const r = await fetch(`${entry.file}?v=20261202d`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
