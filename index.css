@@ -1700,6 +1700,48 @@ body {
   border-color: hsla(14, 78%, 38%, 0.28);
 }
 
+.badge-album.montanaaerials {
+  background: hsla(28, 68%, 34%, 0.13);
+  color: hsl(28, 68%, 24%);
+  border-color: hsla(28, 68%, 34%, 0.28);
+}
+
+.badge-album.southlandnz {
+  background: hsla(168, 72%, 28%, 0.13);
+  color: hsl(168, 72%, 20%);
+  border-color: hsla(168, 72%, 28%, 0.28);
+}
+
+.badge-album.guilfordaerials {
+  background: hsla(352, 66%, 36%, 0.13);
+  color: hsl(352, 66%, 26%);
+  border-color: hsla(352, 66%, 36%, 0.28);
+}
+
+.badge-album.wisconsin1930s {
+  background: hsla(232, 60%, 38%, 0.13);
+  color: hsl(232, 60%, 28%);
+  border-color: hsla(232, 60%, 38%, 0.28);
+}
+
+.badge-album.laccanada {
+  background: hsla(4, 74%, 38%, 0.13);
+  color: hsl(4, 74%, 28%);
+  border-color: hsla(4, 74%, 38%, 0.28);
+}
+
+.badge-album.hawaiiaerials {
+  background: hsla(194, 80%, 34%, 0.13);
+  color: hsl(194, 80%, 24%);
+  border-color: hsla(194, 80%, 34%, 0.28);
+}
+
+.badge-album.nationaalarchief {
+  background: hsla(24, 84%, 38%, 0.13);
+  color: hsl(24, 84%, 28%);
+  border-color: hsla(24, 84%, 38%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -2021,6 +2063,34 @@ body {
 
 .photo-card-album-badge.fergussonindia {
   background: hsla(14, 78%, 36%, 0.92);
+}
+
+.photo-card-album-badge.montanaaerials {
+  background: hsla(28, 68%, 32%, 0.92);
+}
+
+.photo-card-album-badge.southlandnz {
+  background: hsla(168, 72%, 26%, 0.92);
+}
+
+.photo-card-album-badge.guilfordaerials {
+  background: hsla(352, 66%, 34%, 0.92);
+}
+
+.photo-card-album-badge.wisconsin1930s {
+  background: hsla(232, 60%, 36%, 0.92);
+}
+
+.photo-card-album-badge.laccanada {
+  background: hsla(4, 74%, 36%, 0.92);
+}
+
+.photo-card-album-badge.hawaiiaerials {
+  background: hsla(194, 80%, 32%, 0.92);
+}
+
+.photo-card-album-badge.nationaalarchief {
+  background: hsla(24, 84%, 36%, 0.92);
 }
 
 .inspector-scroll-content {

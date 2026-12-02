@@ -92,6 +92,13 @@
     'fairfaxaerials',
     'wishoreline',
     'fergussonindia',
+    'montanaaerials',
+    'southlandnz',
+    'guilfordaerials',
+    'wisconsin1930s',
+    'laccanada',
+    'hawaiiaerials',
+    'nationaalarchief',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -174,6 +181,13 @@
     fairfaxaerials: { label: 'Fairfax County GIS — Historic Aerial Photography (1937–2004)', badge: 'FFX', view: [38.84, -77.27, 10] },
     wishoreline: { label: 'Wisconsin Great Lakes Oblique Shoreline Photos (1976 & 1978)', badge: 'WI', view: [44.95, -89.2, 7] },
     fergussonindia: { label: 'Boston Public Library — Fergusson Indian Architecture (1850s–1880s)', badge: 'IND', view: [21.5, 78.5, 5] },
+    montanaaerials: { label: 'Montana DNRC — Water Resources Survey Aerials (1940s–1960s)', badge: 'MT', view: [46.85, -110.35, 6] },
+    southlandnz: { label: 'Environment Southland — Historic Aerial Photography (1964–2004)', badge: 'SLNZ', view: [-46.0, 168.1, 8] },
+    guilfordaerials: { label: 'Guilford County GIS — Historic Aerial Photography (1937–2002)', badge: 'GNC', view: [36.07, -79.79, 10] },
+    wisconsin1930s: { label: 'Wisconsin DNR / SCO — 1937–1941 Historic Aerials (WHAIFinder)', badge: 'WI37', view: [44.5, -89.8, 7] },
+    laccanada: { label: 'Library and Archives Canada — Historic Documentary Archive (1850–2004)', badge: 'LAC', view: [48.5, -86.0, 4] },
+    hawaiiaerials: { label: 'State of Hawaii GIS — Historic Aerial Photography (1950–2000)', badge: 'HI', view: [20.65, -157.3, 7] },
+    nationaalarchief: { label: 'Nationaal Archief (Netherlands) — Historic Documentary Archive (1860s–2004)', badge: 'NLNA', view: [52.15, 5.25, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -304,7 +318,14 @@
           this.album === 'canterburyflood' ||
           this.album === 'fairfaxaerials' ||
           this.album === 'wishoreline' ||
-          this.album === 'fergussonindia') &&
+          this.album === 'fergussonindia' ||
+          this.album === 'montanaaerials' ||
+          this.album === 'southlandnz' ||
+          this.album === 'guilfordaerials' ||
+          this.album === 'wisconsin1930s' ||
+          this.album === 'laccanada' ||
+          this.album === 'hawaiiaerials' ||
+          this.album === 'nationaalarchief') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -519,6 +540,20 @@
         return 'Wisconsin Shoreline Viewer ↗';
       case 'fergussonindia':
         return 'Boston Public Library / DC ↗';
+      case 'montanaaerials':
+        return 'Montana DNRC Imagery ↗';
+      case 'southlandnz':
+        return 'Environment Southland Maps ↗';
+      case 'guilfordaerials':
+        return 'Guilford County GIS ↗';
+      case 'wisconsin1930s':
+        return 'Wisconsin WHAIFinder ↗';
+      case 'laccanada':
+        return 'Library & Archives Canada ↗';
+      case 'hawaiiaerials':
+        return 'Hawaii Statewide GIS ↗';
+      case 'nationaalarchief':
+        return 'Nationaal Archief / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1289,7 +1324,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 78 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 85 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -2770,7 +2805,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261201l');
+      const resp = await fetch('data/archives/manifest.json?v=20261201m');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -2787,7 +2822,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261201l`);
+            const r = await fetch(`${entry.file}?v=20261201m`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
