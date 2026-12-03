@@ -2264,6 +2264,66 @@ body {
   border-color: hsla(204, 76%, 34%, 0.28);
 }
 
+.badge-album.ignfrance {
+  background: hsla(222, 76%, 36%, 0.13);
+  color: hsl(222, 76%, 24%);
+  border-color: hsla(222, 76%, 36%, 0.28);
+}
+
+.badge-album.spainpnoa {
+  background: hsla(10, 74%, 38%, 0.13);
+  color: hsl(10, 74%, 25%);
+  border-color: hsla(10, 74%, 38%, 0.28);
+}
+
+.badge-album.swisstopo46 {
+  background: hsla(354, 76%, 40%, 0.13);
+  color: hsl(354, 76%, 27%);
+  border-color: hsla(354, 76%, 40%, 0.28);
+}
+
+.badge-album.cataloniaicgc {
+  background: hsla(36, 82%, 34%, 0.13);
+  color: hsl(36, 82%, 22%);
+  border-color: hsla(36, 82%, 34%, 0.28);
+}
+
+.badge-album.kingcowa {
+  background: hsla(164, 72%, 28%, 0.13);
+  color: hsl(164, 72%, 19%);
+  border-color: hsla(164, 72%, 28%, 0.28);
+}
+
+.badge-album.njcoastal20 {
+  background: hsla(206, 72%, 34%, 0.13);
+  color: hsl(206, 72%, 23%);
+  border-color: hsla(206, 72%, 34%, 0.28);
+}
+
+.badge-album.pasdapa {
+  background: hsla(232, 68%, 36%, 0.13);
+  color: hsl(232, 68%, 24%);
+  border-color: hsla(232, 68%, 36%, 0.28);
+}
+
+.badge-album.boulderco {
+  background: hsla(22, 76%, 36%, 0.13);
+  color: hsl(22, 76%, 24%);
+  border-color: hsla(22, 76%, 36%, 0.28);
+}
+
+.badge-album.hillsb38 {
+  background: hsla(186, 78%, 30%, 0.13);
+  color: hsl(186, 78%, 20%);
+  border-color: hsla(186, 78%, 30%, 0.28);
+}
+
+.badge-album.powerhouseau {
+  background: hsla(268, 62%, 38%, 0.13);
+  color: hsl(268, 62%, 25%);
+  border-color: hsla(268, 62%, 38%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -2961,6 +3021,46 @@ body {
 
 .photo-card-album-badge.waterarchives {
   background: hsla(204, 76%, 32%, 0.92);
+}
+
+.photo-card-album-badge.ignfrance {
+  background: hsla(222, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.spainpnoa {
+  background: hsla(10, 74%, 35%, 0.92);
+}
+
+.photo-card-album-badge.swisstopo46 {
+  background: hsla(354, 76%, 37%, 0.92);
+}
+
+.photo-card-album-badge.cataloniaicgc {
+  background: hsla(36, 82%, 31%, 0.92);
+}
+
+.photo-card-album-badge.kingcowa {
+  background: hsla(164, 72%, 26%, 0.92);
+}
+
+.photo-card-album-badge.njcoastal20 {
+  background: hsla(206, 72%, 32%, 0.92);
+}
+
+.photo-card-album-badge.pasdapa {
+  background: hsla(232, 68%, 34%, 0.92);
+}
+
+.photo-card-album-badge.boulderco {
+  background: hsla(22, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.hillsb38 {
+  background: hsla(186, 78%, 28%, 0.92);
+}
+
+.photo-card-album-badge.powerhouseau {
+  background: hsla(268, 62%, 35%, 0.92);
 }
 
 .inspector-scroll-content {

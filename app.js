@@ -186,6 +186,16 @@
     'naumannpostcards',
     'eastridinguk',
     'waterarchives',
+    'ignfrance',
+    'spainpnoa',
+    'swisstopo46',
+    'cataloniaicgc',
+    'kingcowa',
+    'njcoastal20',
+    'pasdapa',
+    'boulderco',
+    'hillsb38',
+    'powerhouseau',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -362,6 +372,16 @@
     naumannpostcards: { label: 'Holger Naumann Collection — Pre-WWII Dresden & Saxony Postcards (1898–1944)', badge: 'DRES', view: [51.052, 13.742, 12] },
     eastridinguk: { label: 'East Riding Archives — Historic East Yorkshire Photography (1880s–1990s)', badge: 'ERY', view: [53.88, -0.45, 10] },
     waterarchives: { label: 'CSU Water Archives — Vintage Western U.S. Dams & Rivers Postcards (1900s–1960s)', badge: 'WATR', view: [42.50, -112.50, 6] },
+    ignfrance: { label: 'IGN France Géoplateforme — Nationwide Historic Orthophotos (1950–1980)', badge: 'IGNF', view: [46.60, 2.35, 6] },
+    spainpnoa: { label: 'IGN Spain (PNOA Histórico) — Nationwide Historic Aerials of Spain (1956–2004)', badge: 'ESP', view: [40.10, -3.70, 6] },
+    swisstopo46: { label: 'swisstopo — 1946 Historical Aerial Survey of Switzerland (SWISSIMAGE 1946)', badge: 'CH46', view: [46.82, 8.22, 8] },
+    cataloniaicgc: { label: 'ICGC Catalonia — Historic Aerial Orthophotos of Catalonia (1945–2004)', badge: 'ICGC', view: [41.55, 2.05, 8] },
+    kingcowa: { label: 'King County GIS — Seattle & King County Historic Aerials (1936–2002)', badge: 'KCWA', view: [47.56, -122.25, 10] },
+    njcoastal20: { label: 'New Jersey GIS — 1920 Coastal Historic B&W Aerials', badge: 'NJ', view: [39.65, -74.28, 9] },
+    pasdapa: { label: 'PASDA Penn State — Pennsylvania Historic Aerials (1990–2004)', badge: 'PA', view: [40.60, -77.60, 7] },
+    boulderco: { label: 'Boulder County GIS — Boulder & Front Range Historic Aerials (1977–2000)', badge: 'BOCO', view: [40.08, -105.28, 10] },
+    hillsb38: { label: 'Hillsborough County GIS — 1938 Tampa Bay Historic Aerials', badge: 'TPA', view: [27.94, -82.36, 10] },
+    powerhouseau: { label: 'Powerhouse Museum (MAAS) — Historic Sydney & NSW Photography (1870s–1940s)', badge: 'MAAS', view: [-33.868, 151.209, 12] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -586,7 +606,17 @@
           this.album === 'qldstatearchives' ||
           this.album === 'naumannpostcards' ||
           this.album === 'eastridinguk' ||
-          this.album === 'waterarchives') &&
+          this.album === 'waterarchives' ||
+          this.album === 'ignfrance' ||
+          this.album === 'spainpnoa' ||
+          this.album === 'swisstopo46' ||
+          this.album === 'cataloniaicgc' ||
+          this.album === 'kingcowa' ||
+          this.album === 'njcoastal20' ||
+          this.album === 'pasdapa' ||
+          this.album === 'boulderco' ||
+          this.album === 'hillsb38' ||
+          this.album === 'powerhouseau') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -989,6 +1019,26 @@
         return 'East Riding Archives / Commons ↗';
       case 'waterarchives':
         return 'CSU Water Archives / Commons ↗';
+      case 'ignfrance':
+        return 'IGN France Géoplateforme ↗';
+      case 'spainpnoa':
+        return 'IGN Spain (PNOA Histórico) ↗';
+      case 'swisstopo46':
+        return 'swisstopo (geo.admin.ch) ↗';
+      case 'cataloniaicgc':
+        return 'ICGC Catalonia Open GIS ↗';
+      case 'kingcowa':
+        return 'King County GIS Center ↗';
+      case 'njcoastal20':
+        return 'New Jersey Office of GIS (NJGIN) ↗';
+      case 'pasdapa':
+        return 'PASDA / Penn State Open GIS ↗';
+      case 'boulderco':
+        return 'Boulder County Open GIS ↗';
+      case 'hillsb38':
+        return 'Hillsborough County Open GIS ↗';
+      case 'powerhouseau':
+        return 'Powerhouse Museum (MAAS) / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1759,7 +1809,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 172 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 182 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3240,7 +3290,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202e');
+      const resp = await fetch('data/archives/manifest.json?v=20261202f');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3257,7 +3307,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202e`);
+            const r = await fetch(`${entry.file}?v=20261202f`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
