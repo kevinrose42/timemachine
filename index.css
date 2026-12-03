@@ -2504,6 +2504,66 @@ body {
   border-color: hsla(38, 74%, 34%, 0.28);
 }
 
+.badge-album.coronaatlas {
+  background: hsla(232, 72%, 38%, 0.13);
+  color: hsl(232, 72%, 26%);
+  border-color: hsla(232, 72%, 38%, 0.28);
+}
+
+.badge-album.cyprusaerials {
+  background: hsla(24, 78%, 38%, 0.13);
+  color: hsl(24, 78%, 26%);
+  border-color: hsla(24, 78%, 38%, 0.28);
+}
+
+.badge-album.sloveniaaerials {
+  background: hsla(152, 68%, 32%, 0.13);
+  color: hsl(152, 68%, 22%);
+  border-color: hsla(152, 68%, 32%, 0.28);
+}
+
+.badge-album.taiwancorona {
+  background: hsla(188, 76%, 34%, 0.13);
+  color: hsl(188, 76%, 22%);
+  border-color: hsla(188, 76%, 34%, 0.28);
+}
+
+.badge-album.lazioaerials {
+  background: hsla(352, 72%, 38%, 0.13);
+  color: hsl(352, 72%, 26%);
+  border-color: hsla(352, 72%, 38%, 0.28);
+}
+
+.badge-album.navarraaerials {
+  background: hsla(8, 72%, 40%, 0.13);
+  color: hsl(8, 72%, 28%);
+  border-color: hsla(8, 72%, 40%, 0.28);
+}
+
+.badge-album.balearicsaerials {
+  background: hsla(206, 78%, 38%, 0.13);
+  color: hsl(206, 78%, 26%);
+  border-color: hsla(206, 78%, 38%, 0.28);
+}
+
+.badge-album.portlandaerials {
+  background: hsla(136, 62%, 32%, 0.13);
+  color: hsl(136, 62%, 22%);
+  border-color: hsla(136, 62%, 32%, 0.28);
+}
+
+.badge-album.germanypostcards {
+  background: hsla(42, 78%, 34%, 0.13);
+  color: hsl(42, 78%, 22%);
+  border-color: hsla(42, 78%, 34%, 0.28);
+}
+
+.badge-album.slsaustralia {
+  background: hsla(286, 60%, 38%, 0.13);
+  color: hsl(286, 60%, 26%);
+  border-color: hsla(286, 60%, 38%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3361,6 +3421,46 @@ body {
 
 .photo-card-album-badge.bnfgallica {
   background: hsla(38, 74%, 32%, 0.92);
+}
+
+.photo-card-album-badge.coronaatlas {
+  background: hsla(232, 72%, 36%, 0.92);
+}
+
+.photo-card-album-badge.cyprusaerials {
+  background: hsla(24, 78%, 36%, 0.92);
+}
+
+.photo-card-album-badge.sloveniaaerials {
+  background: hsla(152, 68%, 30%, 0.92);
+}
+
+.photo-card-album-badge.taiwancorona {
+  background: hsla(188, 76%, 32%, 0.92);
+}
+
+.photo-card-album-badge.lazioaerials {
+  background: hsla(352, 72%, 36%, 0.92);
+}
+
+.photo-card-album-badge.navarraaerials {
+  background: hsla(8, 72%, 38%, 0.92);
+}
+
+.photo-card-album-badge.balearicsaerials {
+  background: hsla(206, 78%, 36%, 0.92);
+}
+
+.photo-card-album-badge.portlandaerials {
+  background: hsla(136, 62%, 30%, 0.92);
+}
+
+.photo-card-album-badge.germanypostcards {
+  background: hsla(42, 78%, 32%, 0.92);
+}
+
+.photo-card-album-badge.slsaustralia {
+  background: hsla(286, 60%, 36%, 0.92);
 }
 
 .inspector-scroll-content {

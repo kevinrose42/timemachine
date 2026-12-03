@@ -226,6 +226,16 @@
     'virginia2002',
     'ukpostcards',
     'bnfgallica',
+    'coronaatlas',
+    'cyprusaerials',
+    'sloveniaaerials',
+    'taiwancorona',
+    'lazioaerials',
+    'navarraaerials',
+    'balearicsaerials',
+    'portlandaerials',
+    'germanypostcards',
+    'slsaustralia',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -442,6 +452,16 @@
     virginia2002: { label: 'Virginia Geographic Information Network (VGIN) — 2002 Statewide VBMP Historic Orthophotos', badge: 'VA02', view: [37.55, -78.10, 7] },
     ukpostcards: { label: 'Historic Vintage Postcards of the United Kingdom (1890s–1970s)', badge: 'UKPC', view: [53.40, -2.20, 6] },
     bnfgallica: { label: 'Bibliothèque nationale de France (BnF / Gallica) — Historic Photography Archive (1850s–1950s)', badge: 'BNF', view: [48.856, 2.352, 7] },
+    coronaatlas: { label: 'CORONA Atlas of the Middle East & Eurasia — Cold War Spy Satellite Imagery (1963–1972)', badge: 'CRNA', view: [34.50, 44.50, 4] },
+    cyprusaerials: { label: 'Cyprus Department of Lands & Surveys (DLS) — Historic Aerial Orthophotos (1963 & 1993)', badge: 'CYPR', view: [35.02, 33.28, 9] },
+    sloveniaaerials: { label: 'Surveying and Mapping Authority of Slovenia (GURS) — Historic Aerial Orthophotos (1994–2004)', badge: 'SIAR', view: [46.12, 14.82, 8] },
+    taiwancorona: { label: 'Academia Sinica Taiwan — 1966 & 1969 CORONA Satellite Imagery Archive', badge: 'TWCR', view: [24.35, 120.95, 8] },
+    lazioaerials: { label: 'Regione Lazio & Rome — Historic Aerial Orthophotos (1954, 1998–1999 & 2002–2003)', badge: 'ROME', view: [41.89, 12.50, 9] },
+    navarraaerials: { label: 'Navarra IDENA / SITNA — Historic Aerial Orthophotos of Navarre, Spain (1929–2000)', badge: 'NAVR', view: [42.68, -1.66, 9] },
+    balearicsaerials: { label: 'Balearic Islands IDEIB — Historic Aerial Orthophotos (Mallorca, Menorca, Ibiza & Formentera, 1956–2002)', badge: 'BALE', view: [39.55, 2.85, 9] },
+    portlandaerials: { label: 'PortlandMaps / City of Portland, Oregon — Historic Aerial Photography (1936–2004)', badge: 'PDX', view: [45.532, -122.668, 12] },
+    germanypostcards: { label: 'Historic Vintage Postcards of Germany (1890s–1970s)', badge: 'DEPC', view: [51.16, 10.45, 6] },
+    slsaustralia: { label: 'State Library of South Australia — Historic Photography Archive (1860s–1970s)', badge: 'SLSA', view: [-34.92, 138.60, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -706,7 +726,17 @@
           this.album === 'minnesotaaerials' ||
           this.album === 'virginia2002' ||
           this.album === 'ukpostcards' ||
-          this.album === 'bnfgallica') &&
+          this.album === 'bnfgallica' ||
+          this.album === 'coronaatlas' ||
+          this.album === 'cyprusaerials' ||
+          this.album === 'sloveniaaerials' ||
+          this.album === 'taiwancorona' ||
+          this.album === 'lazioaerials' ||
+          this.album === 'navarraaerials' ||
+          this.album === 'balearicsaerials' ||
+          this.album === 'portlandaerials' ||
+          this.album === 'germanypostcards' ||
+          this.album === 'slsaustralia') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1189,6 +1219,26 @@
         return 'Wikimedia Commons Vintage Postcards ↗';
       case 'bnfgallica':
         return 'BnF / Gallica (Wikimedia Commons) ↗';
+      case 'coronaatlas':
+        return 'CORONA Atlas (CAST Univ. of Arkansas) ↗';
+      case 'cyprusaerials':
+        return 'Cyprus DLS Open Data Portal ↗';
+      case 'sloveniaaerials':
+        return 'Slovenia GURS e-Prostor ↗';
+      case 'taiwancorona':
+        return 'Academia Sinica Taiwan GIS ↗';
+      case 'lazioaerials':
+        return 'Regione Lazio Geoportale ↗';
+      case 'navarraaerials':
+        return 'Navarra IDENA / SITNA ↗';
+      case 'balearicsaerials':
+        return 'Balearic Islands IDEIB ↗';
+      case 'portlandaerials':
+        return 'PortlandMaps Open Data ↗';
+      case 'germanypostcards':
+        return 'Wikimedia Commons Vintage Postcards ↗';
+      case 'slsaustralia':
+        return 'State Library of South Australia (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1959,7 +2009,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 212 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 222 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3440,7 +3490,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202j');
+      const resp = await fetch('data/archives/manifest.json?v=20261202k');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3457,7 +3507,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202j`);
+            const r = await fetch(`${entry.file}?v=20261202k`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
