@@ -176,6 +176,16 @@
     'jeffersonla',
     'qhrqueensland',
     'chartrespostcards',
+    'rigisri',
+    'taipeiaerials',
+    'nashvilletn',
+    'capetownaerials',
+    'marlboroughnz',
+    'puertoricoaerials',
+    'qldstatearchives',
+    'naumannpostcards',
+    'eastridinguk',
+    'waterarchives',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -342,6 +352,16 @@
     jeffersonla: { label: 'Jefferson Parish GIS — Pre-Katrina Greater New Orleans Historic Aerials (1995–2003)', badge: 'JLA', view: [29.88, -90.14, 10] },
     qhrqueensland: { label: 'Queensland Heritage Register — Historic Queensland Places (1964–2004)', badge: 'QHR', view: [-23.50, 147.80, 5] },
     chartrespostcards: { label: 'Chartres Métropole — Vintage Postcards of Chartres (1900s–1930s)', badge: 'CHR', view: [48.447, 1.489, 14] },
+    rigisri: { label: 'Rhode Island GIS (RIGIS) — Statewide Historic Aerials (1939–2004)', badge: 'RI', view: [41.68, -71.50, 9] },
+    taipeiaerials: { label: 'Taipei City Government HistoryGIS — Historic Taipei Orthophotos (1973–2000)', badge: 'TPE', view: [25.055, 121.545, 12] },
+    nashvilletn: { label: 'Metro Nashville GIS — Davidson County Historic Aerials (1996–2004)', badge: 'NSH', view: [36.165, -86.78, 10] },
+    capetownaerials: { label: 'City of Cape Town — Historic Aerial Photography (1926–2004, South Africa)', badge: 'CPT', view: [-33.96, 18.49, 10] },
+    marlboroughnz: { label: 'Marlborough District Council — Historic Marlborough Aerials (1938–2004, NZ)', badge: 'MBNZ', view: [-41.48, 173.88, 9] },
+    puertoricoaerials: { label: 'USDA NRCS — Puerto Rico & U.S. Virgin Islands Historic Aerials (1963–2004)', badge: 'PR', view: [18.22, -66.20, 9] },
+    qldstatearchives: { label: 'Queensland State Archives — Historic Queensland Photography (1870s–2004)', badge: 'QSA', view: [-23.50, 147.80, 5] },
+    naumannpostcards: { label: 'Holger Naumann Collection — Pre-WWII Dresden & Saxony Postcards (1898–1944)', badge: 'DRES', view: [51.052, 13.742, 12] },
+    eastridinguk: { label: 'East Riding Archives — Historic East Yorkshire Photography (1880s–1990s)', badge: 'ERY', view: [53.88, -0.45, 10] },
+    waterarchives: { label: 'CSU Water Archives — Vintage Western U.S. Dams & Rivers Postcards (1900s–1960s)', badge: 'WATR', view: [42.50, -112.50, 6] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -556,7 +576,17 @@
           this.album === 'brazostx' ||
           this.album === 'jeffersonla' ||
           this.album === 'qhrqueensland' ||
-          this.album === 'chartrespostcards') &&
+          this.album === 'chartrespostcards' ||
+          this.album === 'rigisri' ||
+          this.album === 'taipeiaerials' ||
+          this.album === 'nashvilletn' ||
+          this.album === 'capetownaerials' ||
+          this.album === 'marlboroughnz' ||
+          this.album === 'puertoricoaerials' ||
+          this.album === 'qldstatearchives' ||
+          this.album === 'naumannpostcards' ||
+          this.album === 'eastridinguk' ||
+          this.album === 'waterarchives') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -939,6 +969,26 @@
         return 'Queensland Heritage Register / Commons ↗';
       case 'chartrespostcards':
         return 'Chartres Métropole Archives ↗';
+      case 'rigisri':
+        return 'Rhode Island GIS (RIGIS) ↗';
+      case 'taipeiaerials':
+        return 'Taipei City HistoryGIS ↗';
+      case 'nashvilletn':
+        return 'Metro Nashville Open GIS ↗';
+      case 'capetownaerials':
+        return 'City of Cape Town Corporate GIS ↗';
+      case 'marlboroughnz':
+        return 'Marlborough Smart Maps GIS ↗';
+      case 'puertoricoaerials':
+        return 'USDA NRCS Geospatial Gateway ↗';
+      case 'qldstatearchives':
+        return 'Queensland State Archives / Commons ↗';
+      case 'naumannpostcards':
+        return 'Holger Naumann Collection / Commons ↗';
+      case 'eastridinguk':
+        return 'East Riding Archives / Commons ↗';
+      case 'waterarchives':
+        return 'CSU Water Archives / Commons ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1709,7 +1759,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 162 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 172 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3190,7 +3240,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202d');
+      const resp = await fetch('data/archives/manifest.json?v=20261202e');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3207,7 +3257,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202d`);
+            const r = await fetch(`${entry.file}?v=20261202e`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
