@@ -196,6 +196,16 @@
     'boulderco',
     'hillsb38',
     'powerhouseau',
+    'warsawaerials',
+    'helsinkiaerials',
+    'berlin1928',
+    'czechia1950s',
+    'tuscany1954',
+    'luxembourg67',
+    'ohiolakeerie',
+    'saopaulo2004',
+    'italypcn',
+    'italypostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -382,6 +392,16 @@
     boulderco: { label: 'Boulder County GIS — Boulder & Front Range Historic Aerials (1977–2000)', badge: 'BOCO', view: [40.08, -105.28, 10] },
     hillsb38: { label: 'Hillsborough County GIS — 1938 Tampa Bay Historic Aerials', badge: 'TPA', view: [27.94, -82.36, 10] },
     powerhouseau: { label: 'Powerhouse Museum (MAAS) — Historic Sydney & NSW Photography (1870s–1940s)', badge: 'MAAS', view: [-33.868, 151.209, 12] },
+    warsawaerials: { label: 'City of Warsaw GIS — Historic Aerials of Warsaw (1935–2001)', badge: 'WAW', view: [52.23, 21.01, 12] },
+    helsinkiaerials: { label: 'City of Helsinki Open Data — Historic Orthophotos of Helsinki (1932–2004)', badge: 'HELA', view: [60.19, 24.96, 11] },
+    berlin1928: { label: 'Geoportal Berlin — 1928 Weimar & 1953 Postwar Divided Berlin Aerials', badge: 'BER', view: [52.52, 13.40, 11] },
+    czechia1950s: { label: 'CENIA Czechia — 1950s Nationwide Historical Orthophoto (1952–1954)', badge: 'CZ50', view: [49.80, 15.47, 7] },
+    tuscany1954: { label: 'Regione Toscana (Geoscopio) — Historic Orthophotos of Tuscany (1954–1996)', badge: 'TOSC', view: [43.55, 11.15, 8] },
+    luxembourg67: { label: 'Géoportail Luxembourg (ACT) — Nationwide Historic Orthophotos (1967–2004)', badge: 'LUX', view: [49.75, 6.13, 10] },
+    ohiolakeerie: { label: 'Ohio DNR Office of Coastal Management — Lake Erie Historic Aerials (1937–1980)', badge: 'OH', view: [41.60, -82.05, 9] },
+    saopaulo2004: { label: 'GeoSampa Prefeitura de São Paulo — 2004 Historic Orthophoto (MDC 2004)', badge: 'SP04', view: [-23.56, -46.64, 11] },
+    italypcn: { label: 'Geoportale Nazionale (Italy) — Nationwide Historic Orthophotos (1988–2000)', badge: 'IT88', view: [42.50, 12.50, 6] },
+    italypostcards: { label: 'Historic Vintage Postcards of Italy (1860s–1970s)', badge: 'ITPC', view: [43.00, 12.20, 6] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -616,7 +636,17 @@
           this.album === 'pasdapa' ||
           this.album === 'boulderco' ||
           this.album === 'hillsb38' ||
-          this.album === 'powerhouseau') &&
+          this.album === 'powerhouseau' ||
+          this.album === 'warsawaerials' ||
+          this.album === 'helsinkiaerials' ||
+          this.album === 'berlin1928' ||
+          this.album === 'czechia1950s' ||
+          this.album === 'tuscany1954' ||
+          this.album === 'luxembourg67' ||
+          this.album === 'ohiolakeerie' ||
+          this.album === 'saopaulo2004' ||
+          this.album === 'italypcn' ||
+          this.album === 'italypostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1039,6 +1069,26 @@
         return 'Hillsborough County Open GIS ↗';
       case 'powerhouseau':
         return 'Powerhouse Museum (MAAS) / Commons ↗';
+      case 'warsawaerials':
+        return 'City of Warsaw GIS (Urząd m.st. Warszawy) ↗';
+      case 'helsinkiaerials':
+        return 'City of Helsinki Open Data (kartta.hel.fi) ↗';
+      case 'berlin1928':
+        return 'Geoportal Berlin (FIS-Broker) ↗';
+      case 'czechia1950s':
+        return 'CENIA Czechia Historical Orthophoto ↗';
+      case 'tuscany1954':
+        return 'Regione Toscana (Geoscopio) ↗';
+      case 'luxembourg67':
+        return 'Géoportail Luxembourg (ACT) ↗';
+      case 'ohiolakeerie':
+        return 'Ohio DNR Coastal Management ↗';
+      case 'saopaulo2004':
+        return 'GeoSampa (Prefeitura de São Paulo) ↗';
+      case 'italypcn':
+        return 'Geoportale Nazionale (Italy) ↗';
+      case 'italypostcards':
+        return 'Wikimedia Commons Vintage Postcards ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1809,7 +1859,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 182 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 192 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3290,7 +3340,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202f');
+      const resp = await fetch('data/archives/manifest.json?v=20261202g');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3307,7 +3357,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202f`);
+            const r = await fetch(`${entry.file}?v=20261202g`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
