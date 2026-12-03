@@ -204,7 +204,7 @@
     'luxembourg67',
     'ohiolakeerie',
     'saopaulo2004',
-    'italypcn',
+    'lombardy1954',
     'italypostcards',
   ]);
 
@@ -400,7 +400,7 @@
     luxembourg67: { label: 'Géoportail Luxembourg (ACT) — Nationwide Historic Orthophotos (1967–2004)', badge: 'LUX', view: [49.75, 6.13, 10] },
     ohiolakeerie: { label: 'Ohio DNR Office of Coastal Management — Lake Erie Historic Aerials (1937–1980)', badge: 'OH', view: [41.60, -82.05, 9] },
     saopaulo2004: { label: 'GeoSampa Prefeitura de São Paulo — 2004 Historic Orthophoto (MDC 2004)', badge: 'SP04', view: [-23.56, -46.64, 11] },
-    italypcn: { label: 'Geoportale Nazionale (Italy) — Nationwide Historic Orthophotos (1988–2000)', badge: 'IT88', view: [42.50, 12.50, 6] },
+    lombardy1954: { label: 'Regione Lombardia (Geoportale) — Historic Orthophotos of Lombardy (1954–2003)', badge: 'LOMB', view: [45.55, 9.65, 9] },
     italypostcards: { label: 'Historic Vintage Postcards of Italy (1860s–1970s)', badge: 'ITPC', view: [43.00, 12.20, 6] },
   };
 
@@ -645,7 +645,7 @@
           this.album === 'luxembourg67' ||
           this.album === 'ohiolakeerie' ||
           this.album === 'saopaulo2004' ||
-          this.album === 'italypcn' ||
+          this.album === 'lombardy1954' ||
           this.album === 'italypostcards') &&
         this.notes
       ) {
@@ -1085,8 +1085,8 @@
         return 'Ohio DNR Coastal Management ↗';
       case 'saopaulo2004':
         return 'GeoSampa (Prefeitura de São Paulo) ↗';
-      case 'italypcn':
-        return 'Geoportale Nazionale (Italy) ↗';
+      case 'lombardy1954':
+        return 'Regione Lombardia (Geoportale) ↗';
       case 'italypostcards':
         return 'Wikimedia Commons Vintage Postcards ↗';
       default:
@@ -3340,7 +3340,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202g');
+      const resp = await fetch('data/archives/manifest.json?v=20261202h');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3357,7 +3357,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202g`);
+            const r = await fetch(`${entry.file}?v=20261202h`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
