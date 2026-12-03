@@ -216,6 +216,16 @@
     'nysgisaerials',
     'francepostcards',
     'belgiumpostcards',
+    'gsijapanaerials',
+    'viennaaerials',
+    'sydney1943',
+    'portugal1995',
+    'torontoaerials',
+    'southtyrolaerials',
+    'minnesotaaerials',
+    'virginia2002',
+    'ukpostcards',
+    'bnfgallica',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -422,6 +432,16 @@
     nysgisaerials: { label: 'New York State ITS GIS — Statewide Historic Orthophotos of New York (1994–2004)', badge: 'NYS', view: [42.65, -75.60, 7] },
     francepostcards: { label: 'Historic Vintage Postcards of France (1880s–1970s)', badge: 'FRPC', view: [46.85, 2.35, 6] },
     belgiumpostcards: { label: 'Historic Vintage Postcards of Belgium (1890s–1970s)', badge: 'BEPC', view: [50.65, 4.45, 8] },
+    gsijapanaerials: { label: 'Geospatial Information Authority of Japan (GSI) — Nationwide Historic Aerials (1945–1990)', badge: 'GSI', view: [35.68, 137.50, 6] },
+    viennaaerials: { label: 'City of Vienna (Stadt Wien Open Data) — Historic Aerials of Vienna, Austria (1938–1992)', badge: 'VIE', view: [48.208, 16.374, 12] },
+    sydney1943: { label: 'NSW Spatial Services (SIX Maps) — 1943 WWII Historic Aerial Survey of Sydney, Australia', badge: 'SYD43', view: [-33.868, 151.209, 12] },
+    portugal1995: { label: 'Direção-Geral do Território (DGT) — 1995 Nationwide Historic Orthophotos of Portugal', badge: 'PT95', view: [39.55, -8.35, 7] },
+    torontoaerials: { label: 'City of Toronto Open Data — Historic Aerials of Toronto, Canada (1931–2003)', badge: 'TOR', view: [43.662, -79.385, 12] },
+    southtyrolaerials: { label: 'Autonomous Province of Bolzano – South Tyrol — Historic Alpine Orthophotos (1982–2003)', badge: 'BZIT', view: [46.63, 11.42, 9] },
+    minnesotaaerials: { label: 'Minnesota Geospatial Information Office (MnGeo) — Statewide Historic Aerials (1938–2004)', badge: 'MNG', view: [45.25, -93.80, 7] },
+    virginia2002: { label: 'Virginia Geographic Information Network (VGIN) — 2002 Statewide VBMP Historic Orthophotos', badge: 'VA02', view: [37.55, -78.10, 7] },
+    ukpostcards: { label: 'Historic Vintage Postcards of the United Kingdom (1890s–1970s)', badge: 'UKPC', view: [53.40, -2.20, 6] },
+    bnfgallica: { label: 'Bibliothèque nationale de France (BnF / Gallica) — Historic Photography Archive (1850s–1950s)', badge: 'BNF', view: [48.856, 2.352, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -676,7 +696,17 @@
           this.album === 'vermontaerials' ||
           this.album === 'nysgisaerials' ||
           this.album === 'francepostcards' ||
-          this.album === 'belgiumpostcards') &&
+          this.album === 'belgiumpostcards' ||
+          this.album === 'gsijapanaerials' ||
+          this.album === 'viennaaerials' ||
+          this.album === 'sydney1943' ||
+          this.album === 'portugal1995' ||
+          this.album === 'torontoaerials' ||
+          this.album === 'southtyrolaerials' ||
+          this.album === 'minnesotaaerials' ||
+          this.album === 'virginia2002' ||
+          this.album === 'ukpostcards' ||
+          this.album === 'bnfgallica') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1139,6 +1169,26 @@
         return 'Wikimedia Commons Vintage Postcards ↗';
       case 'belgiumpostcards':
         return 'Wikimedia Commons Vintage Postcards ↗';
+      case 'gsijapanaerials':
+        return 'GSI Japan Open Maps ↗';
+      case 'viennaaerials':
+        return 'City of Vienna Open Data ↗';
+      case 'sydney1943':
+        return 'NSW Spatial Services SIX Maps ↗';
+      case 'portugal1995':
+        return 'DGT Portugal Open Data ↗';
+      case 'torontoaerials':
+        return 'City of Toronto Open Data ↗';
+      case 'southtyrolaerials':
+        return 'South Tyrol Geoportal ↗';
+      case 'minnesotaaerials':
+        return 'Minnesota MnGeo WMS ↗';
+      case 'virginia2002':
+        return 'Virginia VGIN Open GIS ↗';
+      case 'ukpostcards':
+        return 'Wikimedia Commons Vintage Postcards ↗';
+      case 'bnfgallica':
+        return 'BnF / Gallica (Wikimedia Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1909,7 +1959,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 202 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 212 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3390,7 +3440,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202i');
+      const resp = await fetch('data/archives/manifest.json?v=20261202j');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3407,7 +3457,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202i`);
+            const r = await fetch(`${entry.file}?v=20261202j`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);

@@ -2444,6 +2444,66 @@ body {
   border-color: hsla(28, 76%, 36%, 0.28);
 }
 
+.badge-album.gsijapanaerials {
+  background: hsla(348, 74%, 38%, 0.13);
+  color: hsl(348, 74%, 26%);
+  border-color: hsla(348, 74%, 38%, 0.28);
+}
+
+.badge-album.viennaaerials {
+  background: hsla(356, 72%, 40%, 0.13);
+  color: hsl(356, 72%, 28%);
+  border-color: hsla(356, 72%, 40%, 0.28);
+}
+
+.badge-album.sydney1943 {
+  background: hsla(198, 76%, 34%, 0.13);
+  color: hsl(198, 76%, 22%);
+  border-color: hsla(198, 76%, 34%, 0.28);
+}
+
+.badge-album.portugal1995 {
+  background: hsla(148, 70%, 30%, 0.13);
+  color: hsl(148, 70%, 20%);
+  border-color: hsla(148, 70%, 30%, 0.28);
+}
+
+.badge-album.torontoaerials {
+  background: hsla(214, 76%, 36%, 0.13);
+  color: hsl(214, 76%, 24%);
+  border-color: hsla(214, 76%, 36%, 0.28);
+}
+
+.badge-album.southtyrolaerials {
+  background: hsla(172, 68%, 30%, 0.13);
+  color: hsl(172, 68%, 20%);
+  border-color: hsla(172, 68%, 30%, 0.28);
+}
+
+.badge-album.minnesotaaerials {
+  background: hsla(224, 68%, 38%, 0.13);
+  color: hsl(224, 68%, 26%);
+  border-color: hsla(224, 68%, 38%, 0.28);
+}
+
+.badge-album.virginia2002 {
+  background: hsla(262, 62%, 40%, 0.13);
+  color: hsl(262, 62%, 28%);
+  border-color: hsla(262, 62%, 40%, 0.28);
+}
+
+.badge-album.ukpostcards {
+  background: hsla(332, 68%, 38%, 0.13);
+  color: hsl(332, 68%, 26%);
+  border-color: hsla(332, 68%, 38%, 0.28);
+}
+
+.badge-album.bnfgallica {
+  background: hsla(38, 74%, 34%, 0.13);
+  color: hsl(38, 74%, 22%);
+  border-color: hsla(38, 74%, 34%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3261,6 +3321,46 @@ body {
 
 .photo-card-album-badge.belgiumpostcards {
   background: hsla(28, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.gsijapanaerials {
+  background: hsla(348, 74%, 36%, 0.92);
+}
+
+.photo-card-album-badge.viennaaerials {
+  background: hsla(356, 72%, 38%, 0.92);
+}
+
+.photo-card-album-badge.sydney1943 {
+  background: hsla(198, 76%, 32%, 0.92);
+}
+
+.photo-card-album-badge.portugal1995 {
+  background: hsla(148, 70%, 28%, 0.92);
+}
+
+.photo-card-album-badge.torontoaerials {
+  background: hsla(214, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.southtyrolaerials {
+  background: hsla(172, 68%, 28%, 0.92);
+}
+
+.photo-card-album-badge.minnesotaaerials {
+  background: hsla(224, 68%, 36%, 0.92);
+}
+
+.photo-card-album-badge.virginia2002 {
+  background: hsla(262, 62%, 38%, 0.92);
+}
+
+.photo-card-album-badge.ukpostcards {
+  background: hsla(332, 68%, 36%, 0.92);
+}
+
+.photo-card-album-badge.bnfgallica {
+  background: hsla(38, 74%, 32%, 0.92);
 }
 
 .inspector-scroll-content {
