@@ -2384,6 +2384,66 @@ body {
   border-color: hsla(328, 64%, 36%, 0.28);
 }
 
+.badge-album.vorarlbergaerials {
+  background: hsla(354, 72%, 38%, 0.13);
+  color: hsl(354, 72%, 26%);
+  border-color: hsla(354, 72%, 38%, 0.28);
+}
+
+.badge-album.nrwaerials {
+  background: hsla(212, 74%, 34%, 0.13);
+  color: hsl(212, 74%, 22%);
+  border-color: hsla(212, 74%, 34%, 0.28);
+}
+
+.badge-album.emiliaaerials {
+  background: hsla(16, 76%, 36%, 0.13);
+  color: hsl(16, 76%, 24%);
+  border-color: hsla(16, 76%, 36%, 0.28);
+}
+
+.badge-album.ottawaaerials {
+  background: hsla(346, 74%, 36%, 0.13);
+  color: hsl(346, 74%, 24%);
+  border-color: hsla(346, 74%, 36%, 0.28);
+}
+
+.badge-album.bogotaaerials {
+  background: hsla(42, 82%, 34%, 0.13);
+  color: hsl(42, 82%, 22%);
+  border-color: hsla(42, 82%, 34%, 0.28);
+}
+
+.badge-album.bavariaaerials {
+  background: hsla(198, 78%, 34%, 0.13);
+  color: hsl(198, 78%, 22%);
+  border-color: hsla(198, 78%, 34%, 0.28);
+}
+
+.badge-album.vermontaerials {
+  background: hsla(142, 68%, 28%, 0.13);
+  color: hsl(142, 68%, 18%);
+  border-color: hsla(142, 68%, 28%, 0.28);
+}
+
+.badge-album.nysgisaerials {
+  background: hsla(228, 72%, 36%, 0.13);
+  color: hsl(228, 72%, 24%);
+  border-color: hsla(228, 72%, 36%, 0.28);
+}
+
+.badge-album.francepostcards {
+  background: hsla(246, 62%, 40%, 0.13);
+  color: hsl(246, 62%, 28%);
+  border-color: hsla(246, 62%, 40%, 0.28);
+}
+
+.badge-album.belgiumpostcards {
+  background: hsla(28, 76%, 36%, 0.13);
+  color: hsl(28, 76%, 24%);
+  border-color: hsla(28, 76%, 36%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3161,6 +3221,46 @@ body {
 
 .photo-card-album-badge.italypostcards {
   background: hsla(328, 64%, 34%, 0.92);
+}
+
+.photo-card-album-badge.vorarlbergaerials {
+  background: hsla(354, 72%, 34%, 0.92);
+}
+
+.photo-card-album-badge.nrwaerials {
+  background: hsla(212, 74%, 32%, 0.92);
+}
+
+.photo-card-album-badge.emiliaaerials {
+  background: hsla(16, 76%, 34%, 0.92);
+}
+
+.photo-card-album-badge.ottawaaerials {
+  background: hsla(346, 74%, 34%, 0.92);
+}
+
+.photo-card-album-badge.bogotaaerials {
+  background: hsla(42, 82%, 30%, 0.92);
+}
+
+.photo-card-album-badge.bavariaaerials {
+  background: hsla(198, 78%, 32%, 0.92);
+}
+
+.photo-card-album-badge.vermontaerials {
+  background: hsla(142, 68%, 26%, 0.92);
+}
+
+.photo-card-album-badge.nysgisaerials {
+  background: hsla(228, 72%, 34%, 0.92);
+}
+
+.photo-card-album-badge.francepostcards {
+  background: hsla(246, 62%, 38%, 0.92);
+}
+
+.photo-card-album-badge.belgiumpostcards {
+  background: hsla(28, 76%, 34%, 0.92);
 }
 
 .inspector-scroll-content {

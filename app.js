@@ -206,6 +206,16 @@
     'saopaulo2004',
     'lombardy1954',
     'italypostcards',
+    'vorarlbergaerials',
+    'nrwaerials',
+    'emiliaaerials',
+    'ottawaaerials',
+    'bogotaaerials',
+    'bavariaaerials',
+    'vermontaerials',
+    'nysgisaerials',
+    'francepostcards',
+    'belgiumpostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -402,6 +412,16 @@
     saopaulo2004: { label: 'GeoSampa Prefeitura de São Paulo — 2004 Historic Orthophoto (MDC 2004)', badge: 'SP04', view: [-23.56, -46.64, 11] },
     lombardy1954: { label: 'Regione Lombardia (Geoportale) — Historic Orthophotos of Lombardy (1954–2003)', badge: 'LOMB', view: [45.55, 9.65, 9] },
     italypostcards: { label: 'Historic Vintage Postcards of Italy (1860s–1970s)', badge: 'ITPC', view: [43.00, 12.20, 6] },
+    vorarlbergaerials: { label: 'Land Vorarlberg (VoGIS) — Historic Aerials of Vorarlberg, Austria (1930s–2001)', badge: 'VOGI', view: [47.34, 9.78, 10] },
+    nrwaerials: { label: 'Geobasis NRW — Historic Aerial Orthophotos of North Rhine-Westphalia, Germany (1951–2003)', badge: 'NRW', view: [51.35, 7.18, 9] },
+    emiliaaerials: { label: 'Regione Emilia-Romagna — Historic Aerials of Emilia-Romagna (1936–1992)', badge: 'RER', view: [44.52, 11.45, 9] },
+    ottawaaerials: { label: 'City of Ottawa (GeoOttawa) — Historic Aerials of Ottawa, Canada (1928–2002)', badge: 'OTT', view: [45.415, -75.695, 12] },
+    bogotaaerials: { label: 'IDECA Catastro Bogotá — Historic Orthophotos of Bogotá, Colombia (1998–2004)', badge: 'BOG', view: [4.635, -74.095, 12] },
+    bavariaaerials: { label: 'Bavaria Open Data (LDBV) — Historic Orthophotos of Bavaria, Germany (2003–2004)', badge: 'BYOD', view: [48.28, 11.65, 8] },
+    vermontaerials: { label: 'Vermont Center for Geographic Information (VCGI) — Statewide Historic B&W Orthophotos (1974–2000)', badge: 'VCGI', view: [44.05, -72.72, 8] },
+    nysgisaerials: { label: 'New York State ITS GIS — Statewide Historic Orthophotos of New York (1994–2004)', badge: 'NYS', view: [42.65, -75.60, 7] },
+    francepostcards: { label: 'Historic Vintage Postcards of France (1880s–1970s)', badge: 'FRPC', view: [46.85, 2.35, 6] },
+    belgiumpostcards: { label: 'Historic Vintage Postcards of Belgium (1890s–1970s)', badge: 'BEPC', view: [50.65, 4.45, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -646,7 +666,17 @@
           this.album === 'ohiolakeerie' ||
           this.album === 'saopaulo2004' ||
           this.album === 'lombardy1954' ||
-          this.album === 'italypostcards') &&
+          this.album === 'italypostcards' ||
+          this.album === 'vorarlbergaerials' ||
+          this.album === 'nrwaerials' ||
+          this.album === 'emiliaaerials' ||
+          this.album === 'ottawaaerials' ||
+          this.album === 'bogotaaerials' ||
+          this.album === 'bavariaaerials' ||
+          this.album === 'vermontaerials' ||
+          this.album === 'nysgisaerials' ||
+          this.album === 'francepostcards' ||
+          this.album === 'belgiumpostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1088,6 +1118,26 @@
       case 'lombardy1954':
         return 'Regione Lombardia (Geoportale) ↗';
       case 'italypostcards':
+        return 'Wikimedia Commons Vintage Postcards ↗';
+      case 'vorarlbergaerials':
+        return 'Land Vorarlberg VoGIS ↗';
+      case 'nrwaerials':
+        return 'Geobasis NRW OpenGeodata ↗';
+      case 'emiliaaerials':
+        return 'Regione Emilia-Romagna Geoportale ↗';
+      case 'ottawaaerials':
+        return 'City of Ottawa (GeoOttawa) ↗';
+      case 'bogotaaerials':
+        return 'IDECA Catastro Bogotá ↗';
+      case 'bavariaaerials':
+        return 'Bavaria Open Data (LDBV) ↗';
+      case 'vermontaerials':
+        return 'Vermont VCGI Open Geodata ↗';
+      case 'nysgisaerials':
+        return 'New York State ITS GIS ↗';
+      case 'francepostcards':
+        return 'Wikimedia Commons Vintage Postcards ↗';
+      case 'belgiumpostcards':
         return 'Wikimedia Commons Vintage Postcards ↗';
       default:
         return 'Archive Catalog Record ↗';
@@ -1859,7 +1909,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 192 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 202 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
@@ -3340,7 +3390,7 @@
     };
 
     try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202h');
+      const resp = await fetch('data/archives/manifest.json?v=20261202i');
       if (!resp.ok) return;
       const manifest = await resp.json();
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
@@ -3357,7 +3407,7 @@
         while (nextIdx < entries.length) {
           const entry = entries[nextIdx++];
           try {
-            const r = await fetch(`${entry.file}?v=20261202h`);
+            const r = await fetch(`${entry.file}?v=20261202i`);
             if (!r.ok) continue;
             const arc = await r.json();
             const added = hydrateExternalArchive(arc);
