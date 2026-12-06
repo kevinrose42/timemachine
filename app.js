@@ -236,6 +236,16 @@
     'portlandaerials',
     'germanypostcards',
     'slsaustralia',
+    'leodis',
+    'britainfromabove',
+    'tuckdbpostcards',
+    'whatwashere',
+    'kypworcester',
+    'hongkongaerials',
+    'flandersortho',
+    'brandenburg1953',
+    'polandgeoportal',
+    'massgis',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -462,6 +472,16 @@
     portlandaerials: { label: 'PortlandMaps / City of Portland, Oregon — Historic Aerial Photography (1936–2004)', badge: 'PDX', view: [45.532, -122.668, 12] },
     germanypostcards: { label: 'Historic Vintage Postcards of Germany (1890s–1970s)', badge: 'DEPC', view: [51.16, 10.45, 6] },
     slsaustralia: { label: 'State Library of South Australia — Historic Photography Archive (1860s–1970s)', badge: 'SLSA', view: [-34.92, 138.60, 7] },
+    leodis: { label: 'Leodis — Leeds Libraries & Wetherby Historical Trust Photographic Archive (1860s–2004)', badge: 'LEOD', view: [53.91, -1.42, 11] },
+    britainfromabove: { label: 'Britain From Above — Aerofilms Historic Oblique Aerials (1919–1953)', badge: 'BFA', view: [53.93, -1.39, 6] },
+    tuckdbpostcards: { label: 'TuckDB Postcards — Raphael Tuck & Sons Real Photograph Postcards (Yorkshire & Northern England, 1905–1955)', badge: 'TUCK', view: [53.93, -1.39, 8] },
+    whatwashere: { label: 'What Was Here? — East Riding Archives & York Historic Street Views (1880s–1990s)', badge: 'WWH', view: [53.95, -0.70, 9] },
+    kypworcester: { label: 'Know Your Place — Worcester City Historic Archives (1865–2004)', badge: 'WORC', view: [52.192, -2.221, 13] },
+    hongkongaerials: { label: 'Hong Kong Lands Department — Historic Aerial Orthophotos (1963, 1976 & 1982)', badge: 'HKA', view: [22.305, 114.175, 12] },
+    flandersortho: { label: 'Digitaal Vlaanderen — Flanders & Brussels Historic Aerial Orthophotos (1971, 1979–1990 & 2000–2003)', badge: 'FLAN', view: [51.05, 4.15, 9] },
+    brandenburg1953: { label: 'GeoBasis-BB — Brandenburg 1953 Postwar Historic Aerial Survey', badge: 'BB53', view: [52.39, 13.55, 8] },
+    polandgeoportal: { label: 'Poland Geoportal (GUGiK) — Nationwide Archival Orthophotos (1995–2004)', badge: 'PLOR', view: [52.00, 19.30, 6] },
+    massgis: { label: 'MassGIS — Massachusetts Statewide Historic Aerials (1990s B&W & 2001 Color)', badge: 'MAGI', view: [42.26, -71.35, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -736,7 +756,17 @@
           this.album === 'balearicsaerials' ||
           this.album === 'portlandaerials' ||
           this.album === 'germanypostcards' ||
-          this.album === 'slsaustralia') &&
+          this.album === 'slsaustralia' ||
+          this.album === 'leodis' ||
+          this.album === 'britainfromabove' ||
+          this.album === 'tuckdbpostcards' ||
+          this.album === 'whatwashere' ||
+          this.album === 'kypworcester' ||
+          this.album === 'hongkongaerials' ||
+          this.album === 'flandersortho' ||
+          this.album === 'brandenburg1953' ||
+          this.album === 'polandgeoportal' ||
+          this.album === 'massgis') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1239,6 +1269,26 @@
         return 'Wikimedia Commons Vintage Postcards ↗';
       case 'slsaustralia':
         return 'State Library of South Australia (Commons) ↗';
+      case 'leodis':
+        return 'Leodis (Leeds Libraries / Wetherby) ↗';
+      case 'britainfromabove':
+        return 'Britain From Above (Aerofilms) ↗';
+      case 'tuckdbpostcards':
+        return 'TuckDB Postcards (Raphael Tuck) ↗';
+      case 'whatwashere':
+        return 'What Was Here? (East Riding & York) ↗';
+      case 'kypworcester':
+        return 'Know Your Place (Worcester) ↗';
+      case 'hongkongaerials':
+        return 'HK GeoTiles (Lands Dept.) ↗';
+      case 'flandersortho':
+        return 'Digitaal Vlaanderen (Geopunt) ↗';
+      case 'brandenburg1953':
+        return 'GeoBasis-BB (LGB Brandenburg) ↗';
+      case 'polandgeoportal':
+        return 'Poland Geoportal (GUGiK) ↗';
+      case 'massgis':
+        return 'MassGIS Open Data ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1469,7 +1519,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  const ARCHIVE_CACHE_VERSION = '20261206a';
+  const ARCHIVE_CACHE_VERSION = '20261206b';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2151,7 +2201,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 222 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 232 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
