@@ -1458,12 +1458,33 @@
     allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
   }
 
-  // Lazy cached location index (incrementally maintained as external archives stream in)
-  let allLocationsCache = null;
+  // Base (built-in SF & Bay Area) collections stay resident in memory (~52k items, incl. all 116 aligned landmarks)
+  const basePhotos = allPhotos;
+  const ERA_INDEX_MAP = {
+    '1800s': 0,
+    '1900s': 1,
+    '1920s': 2,
+    '1940s': 3,
+    '1960s': 4,
+    '1980s': 5,
+    unknown: 6,
+  };
+  const ARCHIVE_CACHE_VERSION = '20261206a';
+  const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
+  const LAZY_LOAD_MIN_ZOOM = 8;
+
   const albumPhotoCounts = new Map();
-  for (let i = 0; i < allPhotos.length; i++) {
-    const alb = allPhotos[i].album;
-    albumPhotoCounts.set(alb, (albumPhotoCounts.get(alb) || 0) + 1);
+  const baseEraCounts = [0, 0, 0, 0, 0, 0, 0];
+  const baseEraCountsByAlbum = new Map();
+
+  function getEraIndexForYear(year) {
+    if (!year) return 6;
+    if (year < 1900) return 0;
+    if (year < 1920) return 1;
+    if (year < 1940) return 2;
+    if (year < 1960) return 3;
+    if (year < 1980) return 4;
+    return 5;
   }
 
   function makeLocationBucket(lat, lng) {
@@ -1503,34 +1524,145 @@
     }
   }
 
+  const baseByCoord = new Map();
+  const baseLocations = [];
+  for (let i = 0; i < basePhotos.length; i++) {
+    const p = basePhotos[i];
+    const alb = p.album;
+    albumPhotoCounts.set(alb, (albumPhotoCounts.get(alb) || 0) + 1);
+    const ei = getEraIndexForYear(p.year);
+    baseEraCounts[ei]++;
+    let albEras = baseEraCountsByAlbum.get(alb);
+    if (!albEras) {
+      albEras = [0, 0, 0, 0, 0, 0, 0];
+      baseEraCountsByAlbum.set(alb, albEras);
+    }
+    albEras[ei]++;
+    addPhotoToLocationIndex(baseByCoord, baseLocations, p);
+  }
+
+  // Lazy / on-demand external archive & spatial shard registry
+  const manifestBySlug = new Map();
+  const unitsBySlug = new Map(); // slug -> unitMeta[]
+  const unitMetaById = new Map(); // unitId -> { id, slug, file, bbox, count, locs, sizeBytes, minYear, maxYear, eraCounts }
+  const loadedUnits = new Map(); // unitId -> { id, slug, photos, locations, byCoord, photoCount, lastUsedAt }
+  const loadingUnits = new Set(); // unitId currently in flight
+  const failedUnits = new Set();
+  const pendingUnitQueue = [];
+  const pendingUnitSet = new Set();
+  let overviewCells = []; // [{ unitId, slug, lat, lng, wx, wy, count, locs, minLat, minLng, maxLat, maxLng, minYear, maxYear, eraCounts }]
+  let manifestTotalPhotos = 0;
+  let manifestTotalLocations = 0;
+  let manifestEraCounts = [0, 0, 0, 0, 0, 0, 0];
+  let manifestLoaded = false;
+  let totalLoadedExternalPhotos = 0;
+  let activeFetchWorkers = 0;
+  let lazyLoadTimer = null;
+  let lazyRefreshTimer = null;
+
+  function bboxIntersects(bbox, south, west, north, east, spansWorld) {
+    if (!bbox) return true;
+    if (bbox[2] < south || bbox[0] > north) return false;
+    if (spansWorld) return true;
+    return bbox[3] >= west && bbox[1] <= east;
+  }
+
+  function getCurrentPaddedBounds(pad = 0.2) {
+    if (!map) return null;
+    const b = map.getBounds().pad(pad);
+    const south = b.getSouth();
+    const north = b.getNorth();
+    const west = b.getWest();
+    const east = b.getEast();
+    return {
+      south,
+      north,
+      west,
+      east,
+      spansWorld: east - west >= 350,
+    };
+  }
+
   function getColocatedPhotos(photo) {
     const key = `${photo.lat},${photo.lng}`;
-    if (allLocationsCache) {
-      const b = allLocationsCache.byCoord.get(key);
-      if (b && b.photos.length) return b.photos;
-    }
     const fb = state.filteredByCoord.get(key);
     if (fb && fb.photos.length) return fb.photos;
+    const bb = baseByCoord.get(key);
+    if (bb && bb.photos.length) return bb.photos;
+    const slugUnits = unitsBySlug.get(photo.album);
+    if (slugUnits) {
+      for (let i = 0; i < slugUnits.length; i++) {
+        const u = loadedUnits.get(slugUnits[i].id);
+        if (u) {
+          const ub = u.byCoord.get(key);
+          if (ub && ub.photos.length) return ub.photos;
+        }
+      }
+    }
     return [photo];
   }
 
-  function hydrateExternalArchive(arc) {
+  function evictLruUnitsIfNeeded() {
+    if (totalLoadedExternalPhotos <= MAX_LOADED_EXTERNAL_PHOTOS) return;
+    const vb = getCurrentPaddedBounds(0.35);
+    const activeSearch = state.searchQuery.trim().length >= 2;
+
+    while (totalLoadedExternalPhotos > MAX_LOADED_EXTERNAL_PHOTOS && loadedUnits.size > 1) {
+      let oldestOffscreen = null;
+      let oldestAny = null;
+
+      loadedUnits.forEach((u) => {
+        const isSelectedArchive = state.selectedAlbum !== 'all' && u.slug === state.selectedAlbum;
+        // Keep all shards of the explicitly selected archive during an active text search
+        if (isSelectedArchive && activeSearch) return;
+        const meta = unitMetaById.get(u.id);
+        const inView =
+          vb && meta && meta.bbox
+            ? bboxIntersects(meta.bbox, vb.south, vb.west, vb.north, vb.east, vb.spansWorld)
+            : false;
+
+        if (!inView && !isSelectedArchive) {
+          if (!oldestOffscreen || u.lastUsedAt < oldestOffscreen.lastUsedAt) {
+            oldestOffscreen = u;
+          }
+        } else if (!inView) {
+          if (!oldestAny || u.lastUsedAt < oldestAny.lastUsedAt) {
+            oldestAny = u;
+          }
+        }
+      });
+
+      const victim = oldestOffscreen || oldestAny;
+      if (!victim) break;
+      loadedUnits.delete(victim.id);
+      totalLoadedExternalPhotos = Math.max(0, totalLoadedExternalPhotos - victim.photoCount);
+    }
+  }
+
+  function hydrateArchiveUnit(unitId, arc) {
     if (!arc || !arc.slug || !Array.isArray(arc.locations)) return 0;
+    if (loadedUnits.has(unitId)) {
+      loadedUnits.get(unitId).lastUsedAt = Date.now();
+      return 0;
+    }
     const slug = arc.slug;
-    if (loadedArchiveSlugs.has(slug)) return 0;
     loadedArchiveSlugs.add(slug);
     const rawLocations = arc.locations;
     const { locations: _dropLocations, ...arcMeta } = arc;
-    externalArchiveMeta.set(slug, arcMeta);
-    albumBySlug.set(slug, {
-      slug,
-      title: arcMeta.title || slug,
-      shortTitle: arcMeta.shortTitle || slug,
-      shortUrl: arcMeta.sourceUrl || '',
-      center: arcMeta.center || [22.0, 5.0],
-      zoom: arcMeta.zoom || 12,
-      geolocatedCount: arcMeta.geolocatedCount || 0,
-    });
+    if (!externalArchiveMeta.has(slug)) {
+      externalArchiveMeta.set(slug, arcMeta);
+    }
+    if (!albumBySlug.has(slug)) {
+      albumBySlug.set(slug, {
+        slug,
+        title: arcMeta.title || slug,
+        shortTitle: arcMeta.shortTitle || slug,
+        shortUrl: arcMeta.sourceUrl || '',
+        center: arcMeta.center || [22.0, 5.0],
+        zoom: arcMeta.zoom || 12,
+        geolocatedCount: arcMeta.geolocatedCount || 0,
+      });
+    }
     if (!ARCHIVE_OPTIONS_META[slug]) {
       ARCHIVE_OPTIONS_META[slug] = {
         label: arcMeta.title || arcMeta.shortTitle || slug,
@@ -1539,10 +1671,10 @@
       };
     }
 
-    let added = 0;
-    const seenInArchive = new Set();
-    const cacheByCoord = allLocationsCache ? allLocationsCache.byCoord : null;
-    const cacheLocations = allLocationsCache ? allLocationsCache.locations : null;
+    const photos = [];
+    const byCoord = new Map();
+    const locations = [];
+    const seenInUnit = new Set();
 
     for (let locIdx = 0; locIdx < rawLocations.length; locIdx++) {
       const loc = rawLocations[locIdx];
@@ -1557,8 +1689,8 @@
       for (let i = 0; i < n; i++) {
         const row = items[i];
         const pid = String(row[0]);
-        if (seenInArchive.has(pid)) continue;
-        seenInArchive.add(pid);
+        if (seenInUnit.has(pid)) continue;
+        seenInUnit.add(pid);
 
         const title = row[1] || pid;
         const yearLabel = row[2] || 'Undated';
@@ -1599,18 +1731,25 @@
           pageToken
         );
 
-        allPhotos.push(photo);
-        if (cacheByCoord) {
-          addPhotoToLocationIndex(cacheByCoord, cacheLocations, photo);
-        }
-        added++;
+        photos.push(photo);
+        addPhotoToLocationIndex(byCoord, locations, photo);
       }
     }
 
-    if (added > 0) {
-      albumPhotoCounts.set(slug, (albumPhotoCounts.get(slug) || 0) + added);
-    }
-    return added;
+    photos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+
+    loadedUnits.set(unitId, {
+      id: unitId,
+      slug,
+      photos,
+      locations,
+      byCoord,
+      photoCount: photos.length,
+      lastUsedAt: Date.now(),
+    });
+    totalLoadedExternalPhotos += photos.length;
+    evictLruUnitsIfNeeded();
+    return photos.length;
   }
 
   function getPhotoInfo(photo) {
@@ -1662,7 +1801,7 @@
     );
   }
 
-  const alignedPhotos = allPhotos.filter((p) => Boolean(p._alignment));
+  const alignedPhotos = basePhotos.filter((p) => Boolean(p._alignment));
 
   const FEED_PAGE_SIZE = 24;
   let archivesStillLoading = 0;
@@ -1675,7 +1814,7 @@
     selectedEra: 'all',
     alignedOnly: false,
     searchQuery: '',
-    filteredPhotos: [...allPhotos],
+    filteredPhotos: [...basePhotos],
     filteredLocations: [],
     filteredByCoord: new Map(),
     feedRenderLimit: FEED_PAGE_SIZE,
@@ -1996,7 +2135,10 @@
     leaderLineLayer = L.layerGroup().addTo(map);
     markersLayerGroup = L.layerGroup().addTo(map);
 
-    map.on('moveend zoomend', scheduleMapRender);
+    map.on('moveend zoomend', () => {
+      scheduleMapRender();
+      scheduleLazyLoadForView(130);
+    });
   }
 
   function setGoogleTileLayer(lyrsCode) {
@@ -2018,13 +2160,23 @@
     });
   }
 
+  function getAtlasTotalPhotos() {
+    return basePhotos.length + manifestTotalPhotos;
+  }
+
+  function getAtlasTotalLocations() {
+    return baseLocations.length + manifestTotalLocations;
+  }
+
   function updateHeaderSummary() {
     if (!dom.headerSummaryText) return;
-    const total = allPhotos.length.toLocaleString();
-    if (archivesStillLoading > 0) {
-      dom.headerSummaryText.textContent = `${total} Geolocated Items · Loading ${archivesStillLoading} more archive${archivesStillLoading === 1 ? '' : 's'}…`;
+    const total = getAtlasTotalPhotos().toLocaleString();
+    const archiveCount = albumBySlug.size;
+    if (!manifestLoaded && archivesStillLoading > 0) {
+      dom.headerSummaryText.textContent = `${total} Photos · Loading archive index…`;
+    } else if (loadingUnits.size > 0) {
+      dom.headerSummaryText.textContent = `${total} Photos · ${archiveCount} Open Archives · Loading ${loadingUnits.size}…`;
     } else {
-      const archiveCount = albumBySlug.size;
       dom.headerSummaryText.textContent = `${total} Photos · ${archiveCount} Open Archives`;
     }
   }
@@ -2042,7 +2194,7 @@
       }
     } else {
       counts = albumPhotoCounts;
-      poolLen = allPhotos.length;
+      poolLen = getAtlasTotalPhotos();
     }
 
     const opts = dom.albumFilterSelect.options;
@@ -2052,11 +2204,11 @@
       const meta = ARCHIVE_OPTIONS_META[slug];
       const baseLabel = (meta && meta.label) || slug;
       if (slug === 'all') {
-        const suffix = archivesStillLoading > 0 ? '…' : '';
+        const suffix = !manifestLoaded && archivesStillLoading > 0 ? '…' : '';
         opt.textContent = `${baseLabel} (${poolLen.toLocaleString()}${suffix})`;
       } else {
         const c = counts.get(slug) || 0;
-        if (c === 0 && archivesStillLoading > 0 && EXTERNAL_ARCHIVE_SLUGS.has(slug) && !state.alignedOnly) {
+        if (c === 0 && !manifestLoaded && EXTERNAL_ARCHIVE_SLUGS.has(slug) && !state.alignedOnly) {
           opt.textContent = `${baseLabel} (loading…)`;
         } else {
           opt.textContent = `${baseLabel} (${c.toLocaleString()})`;
@@ -2080,6 +2232,37 @@
     }
   }
 
+  function getAtlasFilteredCounts(album, era, alignedOnly, q, loadedPhotoCount, loadedLocCount) {
+    if (alignedOnly || q) {
+      return { photos: loadedPhotoCount, locs: loadedLocCount };
+    }
+    const eraIdx = era !== 'all' ? ERA_INDEX_MAP[era] : -1;
+    if (album === 'all') {
+      if (eraIdx >= 0) {
+        return {
+          photos: (baseEraCounts[eraIdx] || 0) + (manifestEraCounts[eraIdx] || 0),
+          locs: loadedLocCount,
+        };
+      }
+      return {
+        photos: getAtlasTotalPhotos(),
+        locs: getAtlasTotalLocations(),
+      };
+    }
+    const mEntry = manifestBySlug.get(album);
+    if (mEntry) {
+      if (eraIdx >= 0) {
+        const ec = Array.isArray(mEntry.eraCounts) ? mEntry.eraCounts[eraIdx] || 0 : loadedPhotoCount;
+        return { photos: ec, locs: loadedLocCount };
+      }
+      return {
+        photos: mEntry.geolocatedCount || loadedPhotoCount,
+        locs: mEntry.uniqueLocationCount || loadedLocCount,
+      };
+    }
+    return { photos: loadedPhotoCount, locs: loadedLocCount };
+  }
+
   // Filter Photos based on Album, Search Query, Era & Then-and-Now Selection
   function applyFilters() {
     const q = state.searchQuery.trim().toLowerCase();
@@ -2087,35 +2270,98 @@
     const album = state.selectedAlbum;
     const alignedOnly = state.alignedOnly;
     const isUnfiltered = !alignedOnly && album === 'all' && era === 'all' && !q;
+    const isSingleUnfiltered = !alignedOnly && album !== 'all' && era === 'all' && !q;
 
-    let filtered;
-    let byCoord;
-    let locations;
+    let filtered = [];
+    let byCoord = new Map();
+    let locations = [];
 
-    if (isUnfiltered && allLocationsCache) {
-      filtered = allPhotos;
-      byCoord = allLocationsCache.byCoord;
-      locations = allLocationsCache.locations;
+    if (isUnfiltered) {
+      // Fast path: reuse pre-indexed baseLocations + loaded external unit locations without re-bucketing
+      const vb = map && map.getZoom() >= LAZY_LOAD_MIN_ZOOM ? getCurrentPaddedBounds(0.1) : null;
+      const inViewPhotos = [];
+      const otherExternalPhotos = [];
+
+      locations = baseLocations.slice();
+      loadedUnits.forEach((u) => {
+        for (let i = 0; i < u.locations.length; i++) {
+          locations.push(u.locations[i]);
+        }
+        if (vb) {
+          for (let i = 0; i < u.photos.length; i++) {
+            const p = u.photos[i];
+            if (
+              p.lat >= vb.south &&
+              p.lat <= vb.north &&
+              (vb.spansWorld || (p.lng >= vb.west && p.lng <= vb.east))
+            ) {
+              inViewPhotos.push(p);
+            } else {
+              otherExternalPhotos.push(p);
+            }
+          }
+        } else {
+          for (let i = 0; i < u.photos.length; i++) {
+            otherExternalPhotos.push(u.photos[i]);
+          }
+        }
+      });
+
+      if (vb && inViewPhotos.length > 0) {
+        inViewPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+        // Show viewport-visible photos first in the sidebar feed, then base/other loaded photos
+        filtered = inViewPhotos.concat(basePhotos, otherExternalPhotos);
+      } else if (otherExternalPhotos.length > 0) {
+        filtered = basePhotos.concat(otherExternalPhotos);
+      } else {
+        filtered = basePhotos;
+      }
+      byCoord = baseByCoord;
+    } else if (isSingleUnfiltered && manifestBySlug.has(album)) {
+      // Fast path for a single selected external archive: scan only its loaded shard(s)
+      const slugUnits = unitsBySlug.get(album) || [];
+      for (let ui = 0; ui < slugUnits.length; ui++) {
+        const u = loadedUnits.get(slugUnits[ui].id);
+        if (!u) continue;
+        for (let i = 0; i < u.photos.length; i++) filtered.push(u.photos[i]);
+        for (let i = 0; i < u.locations.length; i++) {
+          const loc = u.locations[i];
+          locations.push(loc);
+          byCoord.set(loc.key, loc);
+        }
+      }
+      if (slugUnits.length > 1 && filtered.length > 1) {
+        filtered.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+      }
     } else {
-      filtered = isUnfiltered ? allPhotos : [];
-      byCoord = new Map();
-      locations = [];
-
-      for (let i = 0; i < allPhotos.length; i++) {
-        const p = allPhotos[i];
-        if (!isUnfiltered) {
+      // Filtered scan across basePhotos + relevant loadedUnits
+      const shouldScanBase = album === 'all' || !EXTERNAL_ARCHIVE_SLUGS.has(album);
+      if (shouldScanBase) {
+        for (let i = 0; i < basePhotos.length; i++) {
+          const p = basePhotos[i];
           if (alignedOnly && !p._alignment) continue;
           if (album !== 'all' && p.album !== album) continue;
           if (era !== 'all' && getEraKey(p.year) !== era) continue;
           if (q && !getSearchText(p).includes(q)) continue;
           filtered.push(p);
+          addPhotoToLocationIndex(byCoord, locations, p);
         }
-
-        addPhotoToLocationIndex(byCoord, locations, p);
       }
-
-      if (isUnfiltered) {
-        allLocationsCache = { byCoord, locations };
+      if (!alignedOnly) {
+        loadedUnits.forEach((u) => {
+          if (album !== 'all' && u.slug !== album) return;
+          const uPhotos = u.photos;
+          for (let i = 0; i < uPhotos.length; i++) {
+            const p = uPhotos[i];
+            if (era !== 'all' && getEraKey(p.year) !== era) continue;
+            if (q && !getSearchText(p).includes(q)) continue;
+            filtered.push(p);
+            addPhotoToLocationIndex(byCoord, locations, p);
+          }
+        });
+      }
+      if (filtered.length > 1) {
+        filtered.sort((a, b) => (a.year || 9999) - (b.year || 9999));
       }
     }
 
@@ -2127,9 +2373,18 @@
     updateHeaderSummary();
     updateAlbumCountBadges();
 
-    dom.allPinsCount.textContent = filtered.length.toLocaleString();
-    dom.landmarkPinsCount.textContent = state.filteredLocations.length.toLocaleString();
-    dom.visiblePhotoCount.textContent = filtered.length.toLocaleString();
+    const displayCounts = getAtlasFilteredCounts(
+      album,
+      era,
+      alignedOnly,
+      q,
+      filtered.length,
+      locations.length
+    );
+
+    dom.allPinsCount.textContent = displayCounts.photos.toLocaleString();
+    dom.landmarkPinsCount.textContent = displayCounts.locs.toLocaleString();
+    dom.visiblePhotoCount.textContent = displayCounts.photos.toLocaleString();
     updateSidebarToggleLabel();
 
     renderMapPins();
@@ -2156,8 +2411,7 @@
     }
 
     marker.on('click', () => {
-      const loc = state.filteredByCoord.get(`${photo.lat},${photo.lng}`);
-      const colocated = loc ? loc.photos : [photo];
+      const colocated = getColocatedPhotos(photo);
       openPhotoModal(photo, colocated.length > 1 ? colocated : state.filteredPhotos);
     });
 
@@ -2211,16 +2465,13 @@
     }
   }
 
-  // Render Viewport-Culled & Spatially Clustered Google Maps Pins (60 FPS for 200k+ items)
+  // Render Viewport-Culled & Spatially Clustered Pins (merging loaded photos + unloaded overview cells)
   function renderMapPins() {
     if (!map || !markersLayerGroup) return;
 
     markersLayerGroup.clearLayers();
     leaderLineLayer.clearLayers();
     markerByPhotoId.clear();
-
-    const locations = state.filteredLocations;
-    if (!locations || locations.length === 0) return;
 
     const bounds = map.getBounds().pad(0.25);
     const south = bounds.getSouth();
@@ -2230,6 +2481,7 @@
     const spansWorld = east - west >= 350;
     const zoom = map.getZoom();
 
+    const locations = state.filteredLocations || [];
     const visibleLocs = [];
     let visiblePhotoCount = 0;
     for (let i = 0; i < locations.length; i++) {
@@ -2244,13 +2496,31 @@
       }
     }
 
-    if (visibleLocs.length === 0) return;
+    // Collect pre-aggregated overview summary cells for unloaded archives/shards
+    const visibleOverview = [];
+    const useOverview = !state.alignedOnly && !state.searchQuery.trim() && overviewCells.length > 0;
+    if (useOverview) {
+      const selAlbum = state.selectedAlbum;
+      const eraIdx = state.selectedEra !== 'all' ? ERA_INDEX_MAP[state.selectedEra] : -1;
+      for (let i = 0; i < overviewCells.length; i++) {
+        const oc = overviewCells[i];
+        if (loadedUnits.has(oc.unitId)) continue;
+        if (selAlbum !== 'all' && oc.slug !== selAlbum) continue;
+        if (oc.maxLat < south || oc.minLat > north) continue;
+        if (!spansWorld && (oc.maxLng < west || oc.minLng > east)) continue;
+        const cnt = eraIdx >= 0 ? oc.eraCounts[eraIdx] : oc.count;
+        if (cnt <= 0) continue;
+        visibleOverview.push({ oc, cnt });
+      }
+    }
+
+    if (visibleLocs.length === 0 && visibleOverview.length === 0) return;
 
     const MAX_INDIVIDUAL_PINS = 240;
     const MAX_LANDMARK_PINS = 260;
 
-    // 1. Individual photo pins when in 'all' mode and viewport is zoomed in / light enough
-    if (state.pinMode === 'all' && visiblePhotoCount <= MAX_INDIVIDUAL_PINS) {
+    // 1. Individual photo pins when no unloaded overview cells overlap and viewport is light enough
+    if (visibleOverview.length === 0 && state.pinMode === 'all' && visiblePhotoCount <= MAX_INDIVIDUAL_PINS) {
       for (let i = 0; i < visibleLocs.length; i++) {
         const photos = visibleLocs[i].photos;
         for (let j = 0; j < photos.length; j++) {
@@ -2260,15 +2530,15 @@
       return;
     }
 
-    // 2. Landmark pins when viewport has <= MAX_LANDMARK_PINS locations (or maxed zoom >= 17)
-    if (visibleLocs.length <= MAX_LANDMARK_PINS || zoom >= 17) {
+    // 2. Landmark pins when no unloaded overview cells overlap and viewport has <= MAX_LANDMARK_PINS (or maxed zoom)
+    if (visibleOverview.length === 0 && (visibleLocs.length <= MAX_LANDMARK_PINS || zoom >= 17)) {
       for (let i = 0; i < visibleLocs.length; i++) {
         addLandmarkMarker(visibleLocs[i]);
       }
       return;
     }
 
-    // 3. Fast Web Mercator grid clustering for dense zoomed-out viewports (zero Leaflet projection overhead)
+    // 3. Fast Web Mercator grid clustering combining loaded locations + unloaded overview summary cells
     const CELL_PX = 62;
     const scale = Math.pow(2, zoom);
     const cells = new Map();
@@ -2283,6 +2553,8 @@
       if (!cell) {
         cell = {
           locs: [],
+          overviewCount: 0,
+          locTotal: 0,
           photoCount: 0,
           sumLat: 0,
           sumLng: 0,
@@ -2299,6 +2571,7 @@
 
       const w = loc.photos.length;
       cell.locs.push(loc);
+      cell.locTotal += 1;
       cell.photoCount += w;
       cell.sumLat += loc.lat * w;
       cell.sumLng += loc.lng * w;
@@ -2315,8 +2588,51 @@
       }
     }
 
+    for (let i = 0; i < visibleOverview.length; i++) {
+      const { oc, cnt } = visibleOverview[i];
+      const cx = Math.floor((oc.wx * scale) / CELL_PX);
+      const cy = Math.floor((oc.wy * scale) / CELL_PX);
+      const cellKey = `${cx}:${cy}`;
+
+      let cell = cells.get(cellKey);
+      if (!cell) {
+        cell = {
+          locs: [],
+          overviewCount: 0,
+          locTotal: 0,
+          photoCount: 0,
+          sumLat: 0,
+          sumLng: 0,
+          minLat: oc.minLat,
+          maxLat: oc.maxLat,
+          minLng: oc.minLng,
+          maxLng: oc.maxLng,
+          hasAlignment: false,
+          minYear: null,
+          maxYear: null,
+        };
+        cells.set(cellKey, cell);
+      }
+
+      cell.overviewCount += 1;
+      cell.locTotal += oc.locs;
+      cell.photoCount += cnt;
+      cell.sumLat += oc.lat * cnt;
+      cell.sumLng += oc.lng * cnt;
+      if (oc.minLat < cell.minLat) cell.minLat = oc.minLat;
+      if (oc.maxLat > cell.maxLat) cell.maxLat = oc.maxLat;
+      if (oc.minLng < cell.minLng) cell.minLng = oc.minLng;
+      if (oc.maxLng > cell.maxLng) cell.maxLng = oc.maxLng;
+      if (oc.minYear !== null && (cell.minYear === null || oc.minYear < cell.minYear)) {
+        cell.minYear = oc.minYear;
+      }
+      if (oc.maxYear !== null && (cell.maxYear === null || oc.maxYear > cell.maxYear)) {
+        cell.maxYear = oc.maxYear;
+      }
+    }
+
     cells.forEach((cell) => {
-      if (cell.locs.length === 1) {
+      if (cell.overviewCount === 0 && cell.locs.length === 1) {
         const onlyLoc = cell.locs[0];
         if (state.pinMode === 'all' && onlyLoc.photos.length === 1) {
           addSinglePhotoMarker(onlyLoc.photos[0]);
@@ -2330,7 +2646,9 @@
       const centerLng = cell.sumLng / cell.photoCount;
       const clusterMarker = L.marker([centerLat, centerLng], {
         icon: createClusterIcon(cell.photoCount, cell.hasAlignment),
-        zIndexOffset: (cell.hasAlignment ? 500 : 100) + Math.min(Math.round(Math.log10(cell.photoCount + 1) * 40), 200),
+        zIndexOffset:
+          (cell.hasAlignment ? 500 : 100) +
+          Math.min(Math.round(Math.log10(cell.photoCount + 1) * 40), 200),
       });
 
       if (hasHoverSupport) {
@@ -2338,7 +2656,7 @@
           () =>
             createClusterTooltipHtml(
               cell.photoCount,
-              cell.locs.length,
+              cell.locTotal,
               cell.minYear,
               cell.maxYear,
               cell.hasAlignment
@@ -2354,8 +2672,12 @@
       clusterMarker.on('click', () => {
         const spanLat = cell.maxLat - cell.minLat;
         const spanLng = cell.maxLng - cell.minLng;
-        if (spanLat < 0.0002 && spanLng < 0.0002) {
-          map.flyTo([centerLat, centerLng], Math.min(18, map.getZoom() + 2), { duration: 0.45 });
+        const targetZoom =
+          cell.overviewCount > 0
+            ? Math.min(18, Math.max(map.getZoom() + 3, 11))
+            : Math.min(18, map.getZoom() + 2);
+        if (spanLat < 0.002 && spanLng < 0.002) {
+          map.flyTo([centerLat, centerLng], targetZoom, { duration: 0.45 });
         } else {
           map.flyToBounds(
             [
@@ -2421,9 +2743,16 @@
     }
 
     if (state.filteredPhotos.length === 0) {
+      const isFetchingSelected =
+        loadingUnits.size > 0 ||
+        pendingUnitQueue.length > 0 ||
+        (!manifestLoaded && state.selectedAlbum !== 'all' && EXTERNAL_ARCHIVE_SLUGS.has(state.selectedAlbum));
+      const msg = isFetchingSelected
+        ? 'Loading historical archive photos…'
+        : 'No geolocated photos match your current filter.';
       dom.photoFeed.innerHTML = `
         <div style="padding: 32px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
-          No geolocated photos match your current filter.
+          ${msg}
         </div>
       `;
       return;
@@ -3127,6 +3456,7 @@
         applyFilters();
         if (dom.photoFeed) dom.photoFeed.scrollTop = 0;
         flyToArchive(albumSlug, 0.85);
+        ensureArchivesForCurrentView();
       });
     }
 
@@ -3323,7 +3653,7 @@
 
     // Random Photo Button
     dom.randomPhotoBtn.addEventListener('click', () => {
-      const pool = state.filteredPhotos.length > 0 ? state.filteredPhotos : allPhotos;
+      const pool = state.filteredPhotos.length > 0 ? state.filteredPhotos : basePhotos;
       if (pool.length === 0) return;
       const randomPhoto = pool[Math.floor(Math.random() * pool.length)];
       focusPhotoOnMapAndOpen(randomPhoto);
@@ -3355,7 +3685,7 @@
       }
     });
 
-    // Search Input (debounced for silky-smooth typing across 52,000+ items)
+    // Search Input (debounced; also auto-loads matching unloaded archives on demand)
     dom.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       dom.clearSearchBtn.classList.toggle('visible', state.searchQuery.length > 0);
@@ -3363,6 +3693,7 @@
       searchDebounceTimer = setTimeout(() => {
         searchDebounceTimer = null;
         applyFilters();
+        ensureArchivesForCurrentView();
       }, 140);
     });
 
@@ -3375,6 +3706,7 @@
       dom.searchInput.value = '';
       dom.clearSearchBtn.classList.remove('visible');
       applyFilters();
+      scheduleLazyLoadForView(100);
     });
 
     // Era Filter Pills
@@ -3386,6 +3718,7 @@
         p.classList.toggle('active', p === pill);
       });
       applyFilters();
+      scheduleLazyLoadForView(100);
     });
 
     // Region Quick Jumps (auto-close sidebar drawer on mobile so map flyTo is visible)
@@ -3478,63 +3811,362 @@
     });
   }
 
-  // Progressively fetch external historical photo archives across 6 continents
-  async function loadExternalArchives() {
-    let refreshTimer = null;
-    const scheduleRefresh = () => {
-      if (refreshTimer !== null) return;
-      refreshTimer = setTimeout(() => {
-        refreshTimer = null;
-        applyFilters();
-      }, 450);
-    };
+  function scheduleLazyRefresh() {
+    if (lazyRefreshTimer !== null) return;
+    lazyRefreshTimer = setTimeout(() => {
+      lazyRefreshTimer = null;
+      applyFilters();
+    }, 120);
+  }
 
-    try {
-      const resp = await fetch('data/archives/manifest.json?v=20261202k');
-      if (!resp.ok) return;
-      const manifest = await resp.json();
-      const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
-      if (entries.length === 0) return;
+  function scheduleLazyLoadForView(delayMs = 130) {
+    if (lazyLoadTimer !== null) clearTimeout(lazyLoadTimer);
+    lazyLoadTimer = setTimeout(() => {
+      lazyLoadTimer = null;
+      ensureArchivesForCurrentView();
+    }, delayMs);
+  }
 
-      archivesStillLoading = entries.length;
+  function enqueueUnits(unitIds, prioritize = false) {
+    let addedAny = false;
+    for (let i = 0; i < unitIds.length; i++) {
+      const uid = unitIds[i];
+      if (!unitMetaById.has(uid)) continue;
+      if (loadedUnits.has(uid)) {
+        loadedUnits.get(uid).lastUsedAt = Date.now();
+        continue;
+      }
+      if (loadingUnits.has(uid) || failedUnits.has(uid)) continue;
+      if (pendingUnitSet.has(uid)) {
+        if (prioritize) {
+          const idx = pendingUnitQueue.indexOf(uid);
+          if (idx > 0) {
+            pendingUnitQueue.splice(idx, 1);
+            pendingUnitQueue.unshift(uid);
+          }
+        }
+        continue;
+      }
+      pendingUnitSet.add(uid);
+      if (prioritize) {
+        pendingUnitQueue.unshift(uid);
+      } else {
+        pendingUnitQueue.push(uid);
+      }
+      addedAny = true;
+    }
+    if (addedAny) {
+      drainUnitQueue();
+    }
+  }
+
+  function drainUnitQueue() {
+    const MAX_CONCURRENCY = 4;
+    while (activeFetchWorkers < MAX_CONCURRENCY && pendingUnitQueue.length > 0) {
+      const uid = pendingUnitQueue.shift();
+      pendingUnitSet.delete(uid);
+      if (loadedUnits.has(uid) || loadingUnits.has(uid) || failedUnits.has(uid)) continue;
+      const meta = unitMetaById.get(uid);
+      if (!meta || !meta.file) continue;
+
+      activeFetchWorkers++;
+      loadingUnits.add(uid);
       updateHeaderSummary();
-      updateAlbumCountBadges();
 
-      let totalAdded = 0;
-      let nextIdx = 0;
-      const CONCURRENCY = 8;
-      const worker = async () => {
-        while (nextIdx < entries.length) {
-          const entry = entries[nextIdx++];
-          try {
-            const r = await fetch(`${entry.file}?v=20261202k`);
-            if (!r.ok) continue;
-            const arc = await r.json();
-            const added = hydrateExternalArchive(arc);
-            totalAdded += added;
-          } catch (err) {
-            console.warn(`Archive ${entry.slug} failed to load:`, err);
-          } finally {
-            archivesStillLoading = Math.max(0, archivesStillLoading - 1);
-            updateHeaderSummary();
-            if (archivesStillLoading > 0) {
-              scheduleRefresh();
+      fetch(`${meta.file}?v=${ARCHIVE_CACHE_VERSION}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then((arc) => {
+          hydrateArchiveUnit(uid, arc);
+          scheduleLazyRefresh();
+        })
+        .catch((err) => {
+          failedUnits.add(uid);
+          console.warn(`Archive unit ${uid} failed to load:`, err);
+        })
+        .finally(() => {
+          loadingUnits.delete(uid);
+          activeFetchWorkers--;
+          updateHeaderSummary();
+          if (pendingUnitQueue.length > 0) {
+            drainUnitQueue();
+          } else if (loadingUnits.size === 0) {
+            scheduleLazyRefresh();
+          }
+        });
+    }
+  }
+
+  function ensureArchivesForCurrentView() {
+    if (!manifestLoaded) return;
+    const now = Date.now();
+    const vb = getCurrentPaddedBounds(0.18);
+    const zoom = map ? map.getZoom() : 2;
+    const q = state.searchQuery.trim().toLowerCase();
+    const album = state.selectedAlbum;
+
+    // Touch LRU timestamp for already-loaded units visible in the current viewport or selected archive
+    loadedUnits.forEach((u) => {
+      if (album !== 'all' && u.slug === album) {
+        u.lastUsedAt = now;
+        return;
+      }
+      const meta = unitMetaById.get(u.id);
+      if (vb && meta && meta.bbox && bboxIntersects(meta.bbox, vb.south, vb.west, vb.north, vb.east, vb.spansWorld)) {
+        u.lastUsedAt = now;
+      }
+    });
+
+    if (state.alignedOnly) return;
+
+    // 1. Explicitly selected external archive
+    if (album !== 'all' && unitsBySlug.has(album)) {
+      const slugUnits = unitsBySlug.get(album);
+      if (slugUnits.length === 1) {
+        enqueueUnits([slugUnits[0].id], true);
+        return;
+      }
+      // Sharded archive: if searching, load all shards so search covers 100% of the archive
+      if (q.length >= 2) {
+        enqueueUnits(
+          slugUnits.map((u) => u.id),
+          true
+        );
+        return;
+      }
+      // Otherwise load shards intersecting the viewport (or lead shard if zoomed out)
+      const inViewIds = [];
+      for (let i = 0; i < slugUnits.length; i++) {
+        const u = slugUnits[i];
+        if (!vb || bboxIntersects(u.bbox, vb.south, vb.west, vb.north, vb.east, vb.spansWorld)) {
+          inViewIds.push(u.id);
+        }
+      }
+      if (inViewIds.length > 0 && inViewIds.length <= 8) {
+        enqueueUnits(inViewIds, true);
+      } else if (inViewIds.length > 8) {
+        // Zoomed out on a global/continental sharded archive (e.g. PastVu): load top 2 densest shards for sidebar feed while overview clusters render the globe
+        const hasAnyLoaded = slugUnits.some((u) => loadedUnits.has(u.id));
+        if (!hasAnyLoaded) {
+          const sorted = slugUnits.slice().sort((a, b) => (b.count || 0) - (a.count || 0));
+          enqueueUnits(
+            sorted.slice(0, 2).map((u) => u.id),
+            true
+          );
+        }
+      } else {
+        // Still flying to archive region: load closest shard to archive center immediately
+        const hasAnyLoaded = slugUnits.some((u) => loadedUnits.has(u.id));
+        if (!hasAnyLoaded) {
+          const mEntry = manifestBySlug.get(album);
+          const cLat = mEntry && mEntry.center ? mEntry.center[0] : 0;
+          const cLng = mEntry && mEntry.center ? mEntry.center[1] : 0;
+          const sorted = slugUnits.slice().sort((a, b) => {
+            const da = Math.hypot(((a.bbox[0] + a.bbox[2]) / 2) - cLat, ((a.bbox[1] + a.bbox[3]) / 2) - cLng);
+            const db = Math.hypot(((b.bbox[0] + b.bbox[2]) / 2) - cLat, ((b.bbox[1] + b.bbox[3]) / 2) - cLng);
+            return da - db;
+          });
+          enqueueUnits(
+            sorted.slice(0, 2).map((u) => u.id),
+            true
+          );
+        }
+      }
+      return;
+    }
+
+    // 2. Global search across unloaded archives whose title/city/slug/badge matches query
+    if (album === 'all' && q.length >= 2) {
+      const matchedUnits = [];
+      let matchedArchives = 0;
+      manifestBySlug.forEach((entry, slug) => {
+        if (matchedArchives >= 4 || matchedUnits.length >= 12) return;
+        const hay = `${slug} ${entry.title || ''} ${entry.shortTitle || ''} ${entry.city || ''} ${entry.badge || ''}`.toLowerCase();
+        if (hay.includes(q)) {
+          const su = unitsBySlug.get(slug) || [];
+          const unloaded = su.filter((u) => !loadedUnits.has(u.id));
+          if (unloaded.length > 0 && unloaded.length <= 8) {
+            matchedArchives++;
+            for (let i = 0; i < unloaded.length && matchedUnits.length < 12; i++) {
+              matchedUnits.push(unloaded[i].id);
             }
           }
         }
-      };
+      });
+      if (matchedUnits.length > 0) {
+        enqueueUnits(matchedUnits, true);
+      }
+    }
 
-      await Promise.all(
-        Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker())
-      );
-      if (refreshTimer !== null) {
-        clearTimeout(refreshTimer);
-        refreshTimer = null;
+    // 3. Viewport-driven lazy loading in "All Archives" mode when zoomed in to regional/city level
+    if (album === 'all' && vb && zoom >= LAZY_LOAD_MIN_ZOOM && overviewCells.length > 0) {
+      const eraIdx = state.selectedEra !== 'all' ? ERA_INDEX_MAP[state.selectedEra] : -1;
+      const candidateCounts = new Map();
+
+      for (let i = 0; i < overviewCells.length; i++) {
+        const oc = overviewCells[i];
+        if (loadedUnits.has(oc.unitId) || loadingUnits.has(oc.unitId) || failedUnits.has(oc.unitId)) {
+          continue;
+        }
+        if (oc.maxLat < vb.south || oc.minLat > vb.north) continue;
+        if (!vb.spansWorld && (oc.maxLng < vb.west || oc.minLng > vb.east)) continue;
+        const cnt = eraIdx >= 0 ? oc.eraCounts[eraIdx] : oc.count;
+        if (cnt <= 0) continue;
+        candidateCounts.set(oc.unitId, (candidateCounts.get(oc.unitId) || 0) + cnt);
       }
-      if (totalAdded > 0) {
-        allPhotos.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+
+      if (candidateCounts.size > 0) {
+        const ranked = Array.from(candidateCounts.entries()).sort((a, b) => b[1] - a[1]);
+        const minCount = zoom >= 12 ? 1 : zoom >= 10 ? 5 : 20;
+        const maxBurst = zoom >= 12 ? 18 : zoom >= 10 ? 10 : 6;
+        const toLoad = [];
+        for (let i = 0; i < ranked.length && toLoad.length < maxBurst; i++) {
+          const [uid, visCnt] = ranked[i];
+          const meta = unitMetaById.get(uid);
+          if (visCnt >= minCount || (zoom >= 10 && meta && meta.sizeBytes <= 1500000)) {
+            toLoad.push(uid);
+          }
+        }
+        if (toLoad.length > 0) {
+          enqueueUnits(toLoad, false);
+        }
       }
+    }
+  }
+
+  // Load lightweight spatial manifest + overview cluster index (< 1.2 MB raw, ~320 KB gzipped)
+  // Full archive/shard JSONs load lazily on demand as the user zooms into regions or selects archives.
+  async function loadExternalArchives() {
+    archivesStillLoading = 1;
+    updateHeaderSummary();
+    updateAlbumCountBadges();
+
+    try {
+      const [mResp, ovResp] = await Promise.all([
+        fetch(`data/archives/manifest.json?v=${ARCHIVE_CACHE_VERSION}`),
+        fetch(`data/archives/overview.json?v=${ARCHIVE_CACHE_VERSION}`).catch(() => null),
+      ]);
+      if (!mResp.ok) {
+        archivesStillLoading = 0;
+        updateHeaderSummary();
+        return;
+      }
+      const manifest = await mResp.json();
+      const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
+
+      manifestTotalPhotos = 0;
+      manifestTotalLocations = 0;
+      manifestEraCounts = [0, 0, 0, 0, 0, 0, 0];
+
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const slug = entry.slug;
+        if (!slug) continue;
+        manifestBySlug.set(slug, entry);
+        manifestTotalPhotos += entry.geolocatedCount || 0;
+        manifestTotalLocations += entry.uniqueLocationCount || 0;
+        if (Array.isArray(entry.eraCounts)) {
+          for (let ei = 0; ei < 7; ei++) {
+            manifestEraCounts[ei] += entry.eraCounts[ei] || 0;
+          }
+        }
+
+        albumPhotoCounts.set(slug, entry.geolocatedCount || 0);
+        albumBySlug.set(slug, {
+          slug,
+          title: entry.title || slug,
+          shortTitle: entry.shortTitle || slug,
+          shortUrl: entry.sourceUrl || '',
+          center: entry.center || [22.0, 5.0],
+          zoom: entry.zoom || 12,
+          geolocatedCount: entry.geolocatedCount || 0,
+        });
+        if (!ARCHIVE_OPTIONS_META[slug]) {
+          ARCHIVE_OPTIONS_META[slug] = {
+            label: entry.title || entry.shortTitle || slug,
+            badge: entry.badge || slug.toUpperCase(),
+            view: entry.center ? [entry.center[0], entry.center[1], entry.zoom || 12] : [22.0, 5.0, 2],
+          };
+        }
+
+        const slugUnits = [];
+        if (entry.sharded && Array.isArray(entry.shards) && entry.shards.length > 0) {
+          for (let si = 0; si < entry.shards.length; si++) {
+            const s = entry.shards[si];
+            const uMeta = {
+              id: s.id,
+              slug,
+              file: s.file,
+              bbox: s.bbox || entry.bbox,
+              count: s.count || 0,
+              locs: s.locs || 0,
+              sizeBytes: s.sizeBytes || 0,
+              minYear: s.minYear != null ? s.minYear : null,
+              maxYear: s.maxYear != null ? s.maxYear : null,
+              eraCounts: s.eraCounts || [0, 0, 0, 0, 0, 0, 0],
+            };
+            slugUnits.push(uMeta);
+            unitMetaById.set(uMeta.id, uMeta);
+          }
+        } else if (entry.file) {
+          const uMeta = {
+            id: slug,
+            slug,
+            file: entry.file,
+            bbox: entry.bbox,
+            count: entry.geolocatedCount || 0,
+            locs: entry.uniqueLocationCount || 0,
+            sizeBytes: entry.sizeBytes || 0,
+            minYear: entry.minYear != null ? entry.minYear : null,
+            maxYear: entry.maxYear != null ? entry.maxYear : null,
+            eraCounts: entry.eraCounts || [0, 0, 0, 0, 0, 0, 0],
+          };
+          slugUnits.push(uMeta);
+          unitMetaById.set(uMeta.id, uMeta);
+        }
+        unitsBySlug.set(slug, slugUnits);
+      }
+
+      if (ovResp && ovResp.ok) {
+        const ov = await ovResp.json();
+        const ovUnits = Array.isArray(ov.units) ? ov.units : [];
+        const ovSlugs = Array.isArray(ov.unitSlug) ? ov.unitSlug : [];
+        const rawCells = Array.isArray(ov.cells) ? ov.cells : [];
+        const parsed = new Array(rawCells.length);
+        for (let i = 0; i < rawCells.length; i++) {
+          const c = rawCells[i];
+          const lat = c[1];
+          const lng = c[2];
+          const sinLat = Math.sin(lat * DEG_TO_RAD);
+          const wy = 256 * (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI));
+          const wx = 256 * ((lng + 180) / 360);
+          parsed[i] = {
+            unitId: ovUnits[c[0]],
+            slug: ovSlugs[c[0]],
+            lat,
+            lng,
+            wx,
+            wy,
+            count: c[3],
+            locs: c[4],
+            minLat: c[5],
+            minLng: c[6],
+            maxLat: c[7],
+            maxLng: c[8],
+            minYear: c[9],
+            maxYear: c[10],
+            eraCounts: [c[11], c[12], c[13], c[14], c[15], c[16], c[17]],
+          };
+        }
+        overviewCells = parsed;
+      }
+
+      manifestLoaded = true;
+      archivesStillLoading = 0;
       applyFilters();
+      ensureArchivesForCurrentView();
     } catch (err) {
       archivesStillLoading = 0;
       updateHeaderSummary();
