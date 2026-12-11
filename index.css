@@ -2624,6 +2624,24 @@ body {
   border-color: hsla(292, 56%, 36%, 0.28);
 }
 
+.badge-album.cantabriaaerials {
+  background: hsla(16, 76%, 38%, 0.13);
+  color: hsl(16, 76%, 26%);
+  border-color: hsla(16, 76%, 38%, 0.28);
+}
+
+.badge-album.alsaceaerials {
+  background: hsla(224, 68%, 38%, 0.13);
+  color: hsl(224, 68%, 26%);
+  border-color: hsla(224, 68%, 38%, 0.28);
+}
+
+.badge-album.dcgisaerials {
+  background: hsla(192, 74%, 34%, 0.13);
+  color: hsl(192, 74%, 24%);
+  border-color: hsla(192, 74%, 34%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3561,6 +3579,18 @@ body {
 
 .photo-card-album-badge.massgis {
   background: hsla(292, 56%, 36%, 0.92);
+}
+
+.photo-card-album-badge.cantabriaaerials {
+  background: hsla(16, 76%, 38%, 0.92);
+}
+
+.photo-card-album-badge.alsaceaerials {
+  background: hsla(224, 68%, 38%, 0.92);
+}
+
+.photo-card-album-badge.dcgisaerials {
+  background: hsla(192, 74%, 34%, 0.92);
 }
 
 .inspector-scroll-content {

@@ -246,6 +246,9 @@
     'brandenburg1953',
     'polandgeoportal',
     'massgis',
+    'cantabriaaerials',
+    'alsaceaerials',
+    'dcgisaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -482,6 +485,9 @@
     brandenburg1953: { label: 'GeoBasis-BB — Brandenburg 1953 Postwar Historic Aerial Survey', badge: 'BB53', view: [52.39, 13.55, 8] },
     polandgeoportal: { label: 'Poland Geoportal (GUGiK) — Nationwide Archival Orthophotos (1995–2004)', badge: 'PLOR', view: [52.00, 19.30, 6] },
     massgis: { label: 'MassGIS — Massachusetts Statewide Historic Aerials (1990s B&W & 2001 Color)', badge: 'MAGI', view: [42.26, -71.35, 8] },
+    cantabriaaerials: { label: 'Gobierno de Cantabria (Mapas Cantabria) — Historic Aerial Orthophotos of Cantabria, Spain (1945–2001)', badge: 'CANT', view: [43.25, -4.02, 9] },
+    alsaceaerials: { label: 'DataGrandEst / CIGAL — Historic Aerial Orthophotos of Alsace, France (1950–1998)', badge: 'ALSA', view: [48.28, 7.48, 9] },
+    dcgisaerials: { label: 'DC GIS (OCTO) — Historic Aerial Orthophotos of Washington, D.C. (1927–2002)', badge: 'DCA', view: [38.905, -77.02, 12] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -766,7 +772,10 @@
           this.album === 'flandersortho' ||
           this.album === 'brandenburg1953' ||
           this.album === 'polandgeoportal' ||
-          this.album === 'massgis') &&
+          this.album === 'massgis' ||
+          this.album === 'cantabriaaerials' ||
+          this.album === 'alsaceaerials' ||
+          this.album === 'dcgisaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1289,6 +1298,12 @@
         return 'Poland Geoportal (GUGiK) ↗';
       case 'massgis':
         return 'MassGIS Open Data ↗';
+      case 'cantabriaaerials':
+        return 'Mapas Cantabria (INSPIRE) ↗';
+      case 'alsaceaerials':
+        return 'DataGrandEst / CIGAL ↗';
+      case 'dcgisaerials':
+        return 'Open Data DC (DC GIS) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1519,7 +1534,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  const ARCHIVE_CACHE_VERSION = '20261206b';
+  const ARCHIVE_CACHE_VERSION = '20261210a';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2201,7 +2216,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 232 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 235 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
