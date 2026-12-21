@@ -2642,6 +2642,24 @@ body {
   border-color: hsla(192, 74%, 34%, 0.28);
 }
 
+.badge-album.murciaaerials {
+  background: hsla(28, 82%, 38%, 0.13);
+  color: hsl(28, 82%, 26%);
+  border-color: hsla(28, 82%, 38%, 0.28);
+}
+
+.badge-album.brnoaerials {
+  background: hsla(158, 56%, 28%, 0.13);
+  color: hsl(158, 56%, 20%);
+  border-color: hsla(158, 56%, 28%, 0.28);
+}
+
+.badge-album.lancashireaerials {
+  background: hsla(338, 67%, 37%, 0.13);
+  color: hsl(338, 67%, 26%);
+  border-color: hsla(338, 67%, 37%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3591,6 +3609,18 @@ body {
 
 .photo-card-album-badge.dcgisaerials {
   background: hsla(192, 74%, 34%, 0.92);
+}
+
+.photo-card-album-badge.murciaaerials {
+  background: hsla(28, 82%, 38%, 0.92);
+}
+
+.photo-card-album-badge.brnoaerials {
+  background: hsla(158, 56%, 28%, 0.92);
+}
+
+.photo-card-album-badge.lancashireaerials {
+  background: hsla(338, 67%, 37%, 0.92);
 }
 
 .inspector-scroll-content {

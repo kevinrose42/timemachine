@@ -249,6 +249,9 @@
     'cantabriaaerials',
     'alsaceaerials',
     'dcgisaerials',
+    'murciaaerials',
+    'brnoaerials',
+    'lancashireaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -488,6 +491,9 @@
     cantabriaaerials: { label: 'Gobierno de Cantabria (Mapas Cantabria) — Historic Aerial Orthophotos of Cantabria, Spain (1945–2001)', badge: 'CANT', view: [43.25, -4.02, 9] },
     alsaceaerials: { label: 'DataGrandEst / CIGAL — Historic Aerial Orthophotos of Alsace, France (1950–1998)', badge: 'ALSA', view: [48.28, 7.48, 9] },
     dcgisaerials: { label: 'DC GIS (OCTO) — Historic Aerial Orthophotos of Washington, D.C. (1927–2002)', badge: 'DCA', view: [38.905, -77.02, 12] },
+    murciaaerials: { label: 'Región de Murcia (SitMurcia / Cartomur) — Historic Aerial Orthophotos of Murcia, Spain (1928–2002)', badge: 'MURC', view: [37.90, -1.25, 9] },
+    brnoaerials: { label: 'GIS města Brna — Historic Aerial Orthophotos of Brno, Czechia (1953–2003)', badge: 'BRNO', view: [49.195, 16.607, 12] },
+    lancashireaerials: { label: 'Lancashire County Council — Historic Aerial Photography of Lancashire, UK (1940s–2000)', badge: 'LANC', view: [53.80, -2.62, 9] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -775,7 +781,10 @@
           this.album === 'massgis' ||
           this.album === 'cantabriaaerials' ||
           this.album === 'alsaceaerials' ||
-          this.album === 'dcgisaerials') &&
+          this.album === 'dcgisaerials' ||
+          this.album === 'murciaaerials' ||
+          this.album === 'brnoaerials' ||
+          this.album === 'lancashireaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1304,6 +1313,12 @@
         return 'DataGrandEst / CIGAL ↗';
       case 'dcgisaerials':
         return 'Open Data DC (DC GIS) ↗';
+      case 'murciaaerials':
+        return 'SitMurcia / Cartomur (CC BY 4.0) ↗';
+      case 'brnoaerials':
+        return 'GIS města Brna (Historická ortofota) ↗';
+      case 'lancashireaerials':
+        return 'Lancashire Heritage Mapping ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1534,7 +1549,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  const ARCHIVE_CACHE_VERSION = '20261210a';
+  const ARCHIVE_CACHE_VERSION = '20261221a';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2216,7 +2231,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 235 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 238 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
