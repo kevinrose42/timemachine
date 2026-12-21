@@ -2251,12 +2251,19 @@
 
   // Initialize Leaflet Map with Official Google Maps Tiles
   function initMap() {
-    // Frame all 5 continents together so all 15 historical archives appear immediately
+    // Frame all 5 continents together (or SF/Bay Area on mobile until GPS fixes)
+    const startCenter = isMobileViewport() ? [37.7749, -122.4194] : [22.0, 5.0];
+    const startZoom = isMobileViewport() ? 11.5 : 2;
     map = L.map('map', {
-      center: [22.0, 5.0],
-      zoom: 2,
+      center: startCenter,
+      zoom: startZoom,
       minZoom: 2,
       zoomControl: false,
+      zoomSnap: isMobileViewport() ? 0.25 : 1,
+      zoomDelta: isMobileViewport() ? 0.5 : 1,
+      tapTolerance: 22,
+      inertiaDeceleration: 2400,
+      bounceAtZoomLimits: false,
       preferCanvas: false,
     });
 
@@ -2274,6 +2281,13 @@
     map.on('moveend zoomend', () => {
       scheduleMapRender();
       scheduleLazyLoadForView(130);
+      scheduleMobileNearbyRender(120);
+    });
+
+    map.on('click', () => {
+      if (isMobileViewport()) {
+        closeMobilePinPeek();
+      }
     });
   }
 
@@ -2282,8 +2296,9 @@
     if (googleTileLayer) {
       map.removeLayer(googleTileLayer);
     }
+    const scaleParam = window.devicePixelRatio && window.devicePixelRatio > 1.25 ? '&scale=2' : '';
     googleTileLayer = L.tileLayer(
-      `https://mt{s}.google.com/vt/lyrs=${lyrsCode}&x={x}&y={y}&z={z}`,
+      `https://mt{s}.google.com/vt/lyrs=${lyrsCode}&x={x}&y={y}&z={z}${scaleParam}`,
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
@@ -2293,6 +2308,9 @@
 
     dom.layerBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.layer === lyrsCode);
+    });
+    document.querySelectorAll('.mobile-layer-card').forEach((card) => {
+      card.classList.toggle('active', card.dataset.layer === lyrsCode);
     });
   }
 
@@ -2305,6 +2323,11 @@
   }
 
   function updateHeaderSummary() {
+    const mobileSpinner = document.getElementById('mobile-loading-spinner');
+    if (mobileSpinner) {
+      mobileSpinner.hidden = !(loadingUnits.size > 0 || (!manifestLoaded && archivesStillLoading > 0));
+    }
+    scheduleMobileNearbyRender(160);
     if (!dom.headerSummaryText) return;
     const total = getAtlasTotalPhotos().toLocaleString();
     const archiveCount = albumBySlug.size;
@@ -2525,6 +2548,7 @@
 
     renderMapPins();
     renderPhotoFeed();
+    scheduleMobileNearbyRender(80);
   }
 
   function addSinglePhotoMarker(photo) {
@@ -2546,9 +2570,15 @@
       });
     }
 
-    marker.on('click', () => {
+    marker.on('click', (ev) => {
+      if (ev && ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
       const colocated = getColocatedPhotos(photo);
-      openPhotoModal(photo, colocated.length > 1 ? colocated : state.filteredPhotos);
+      const list = colocated.length > 1 ? colocated : state.filteredPhotos;
+      if (isMobileViewport()) {
+        openMobilePinPeek(photo, list);
+      } else {
+        openPhotoModal(photo, list);
+      }
     });
 
     marker.on('mouseover', () => {
@@ -2591,8 +2621,13 @@
       );
     }
 
-    marker.on('click', () => {
-      openPhotoModal(leadPhoto, groupPhotos);
+    marker.on('click', (ev) => {
+      if (ev && ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
+      if (isMobileViewport()) {
+        openMobilePinPeek(leadPhoto, groupPhotos);
+      } else {
+        openPhotoModal(leadPhoto, groupPhotos);
+      }
     });
 
     marker.addTo(markersLayerGroup);
@@ -4314,6 +4349,795 @@
     }
   }
 
+  // =========================================================================
+  // Mobile-First Google Maps-Style PWA Experience (GPS, Sheet, Peek, Swipe)
+  // =========================================================================
+  let userLocation = null; // { lat, lng, accuracy }
+  let userLocationMarker = null;
+  let userAccuracyCircle = null;
+  let geoWatchId = null;
+  let mobileNearbyTimer = null;
+  let mobilePeekPhoto = null;
+  let mobilePeekList = [];
+  let mobileSheetState = 'peek'; // 'peek' | 'half' | 'full'
+  let deferredInstallPrompt = null;
+
+  const mobileDom = {
+    searchInput: document.getElementById('mobile-search-input'),
+    searchClear: document.getElementById('mobile-search-clear'),
+    archiveBtn: document.getElementById('mobile-archive-btn'),
+    archiveBtnLabel: document.getElementById('mobile-archive-btn-label'),
+    filterChips: document.getElementById('mobile-filter-chips'),
+    nearMeChip: document.getElementById('mobile-near-me-chip'),
+    alignedChip: document.getElementById('mobile-aligned-chip'),
+    fabs: document.getElementById('mobile-map-fabs'),
+    layersFab: document.getElementById('mobile-layers-fab'),
+    locateFab: document.getElementById('mobile-locate-fab'),
+    pinPeek: document.getElementById('mobile-pin-peek'),
+    peekMain: document.getElementById('mobile-peek-main'),
+    peekThumb: document.getElementById('mobile-peek-thumb'),
+    peekYear: document.getElementById('mobile-peek-year'),
+    peekCount: document.getElementById('mobile-peek-count'),
+    peekDist: document.getElementById('mobile-peek-dist'),
+    peekTitle: document.getElementById('mobile-peek-title'),
+    peekSub: document.getElementById('mobile-peek-sub'),
+    peekClose: document.getElementById('mobile-peek-close'),
+    peekStrip: document.getElementById('mobile-peek-strip'),
+    peekOpenBtn: document.getElementById('mobile-peek-open-btn'),
+    sheet: document.getElementById('mobile-nearby-sheet'),
+    sheetDragZone: document.getElementById('mobile-sheet-drag-zone'),
+    sheetTitle: document.getElementById('mobile-sheet-title'),
+    sheetSubtitle: document.getElementById('mobile-sheet-subtitle'),
+    installBtn: document.getElementById('mobile-install-btn'),
+    gpsCtaBtn: document.getElementById('mobile-gps-cta-btn'),
+    cityChips: document.getElementById('mobile-city-chips'),
+    nearbyList: document.getElementById('mobile-nearby-list'),
+    layersBackdrop: document.getElementById('mobile-layers-backdrop'),
+    layersSheet: document.getElementById('mobile-layers-sheet'),
+    layersClose: document.getElementById('mobile-layers-close'),
+    pinModeAll: document.getElementById('mobile-pin-mode-all'),
+    pinModeGrouped: document.getElementById('mobile-pin-mode-grouped'),
+    archiveBackdrop: document.getElementById('mobile-archive-backdrop'),
+    archiveSheet: document.getElementById('mobile-archive-sheet'),
+    archiveClose: document.getElementById('mobile-archive-close'),
+    archiveSearch: document.getElementById('mobile-archive-search'),
+    archiveList: document.getElementById('mobile-archive-list'),
+  };
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const dLat = (lat2 - lat1) * DEG_TO_RAD;
+    const dLng = (lng2 - lng1) * DEG_TO_RAD;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * DEG_TO_RAD) *
+        Math.cos(lat2 * DEG_TO_RAD) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
+    return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatDistanceShort(meters) {
+    if (meters == null || !Number.isFinite(meters)) return '';
+    if (meters < 100) return `${Math.max(1, Math.round(meters))} m`;
+    if (meters < 1000) return `${Math.round(meters / 10) * 10} m`;
+    if (meters < 10000) return `${(meters / 1000).toFixed(1)} km`;
+    return `${Math.round(meters / 1000)} km`;
+  }
+
+  function updateUserLocationOnMap(lat, lng, accuracy) {
+    if (!map) return;
+    userLocation = { lat, lng, accuracy: accuracy || 30 };
+
+    if (!userAccuracyCircle) {
+      userAccuracyCircle = L.circle([lat, lng], {
+        radius: Math.min(Math.max(accuracy || 30, 15), 250),
+        color: '#1a73e8',
+        weight: 1,
+        opacity: 0.35,
+        fillColor: '#1a73e8',
+        fillOpacity: 0.12,
+        interactive: false,
+      }).addTo(map);
+    } else {
+      userAccuracyCircle.setLatLng([lat, lng]);
+      userAccuracyCircle.setRadius(Math.min(Math.max(accuracy || 30, 15), 250));
+    }
+
+    if (!userLocationMarker) {
+      userLocationMarker = L.marker([lat, lng], {
+        icon: L.divIcon({
+          className: 'user-location-marker',
+          html: '<div class="user-loc-dot-wrap"><span class="user-loc-pulse"></span><span class="user-loc-core"></span></div>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+        interactive: false,
+        zIndexOffset: 2000,
+      }).addTo(map);
+    } else {
+      userLocationMarker.setLatLng([lat, lng]);
+    }
+
+    if (mobileDom.locateFab) {
+      mobileDom.locateFab.classList.remove('locating');
+      mobileDom.locateFab.classList.add('tracking');
+    }
+    if (mobileDom.nearMeChip) {
+      mobileDom.nearMeChip.classList.add('active');
+    }
+    if (mobileDom.gpsCtaBtn) {
+      mobileDom.gpsCtaBtn.hidden = true;
+    }
+  }
+
+  function requestUserLocation(flyToUser = true) {
+    if (!navigator.geolocation) {
+      if (mobileDom.sheetSubtitle) {
+        mobileDom.sheetSubtitle.textContent = 'Geolocation is not supported in this browser.';
+      }
+      return;
+    }
+
+    if (userLocation && flyToUser && map) {
+      map.flyTo([userLocation.lat, userLocation.lng], Math.max(map.getZoom(), 14), { duration: 0.65 });
+      scheduleLazyLoadForView(180);
+      return;
+    }
+
+    if (mobileDom.locateFab) {
+      mobileDom.locateFab.classList.add('locating');
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        updateUserLocationOnMap(latitude, longitude, accuracy);
+        if (flyToUser && map) {
+          map.flyTo([latitude, longitude], 14, { duration: 0.75 });
+        }
+        scheduleLazyLoadForView(200);
+        scheduleMobileNearbyRender(150);
+
+        if (geoWatchId == null) {
+          geoWatchId = navigator.geolocation.watchPosition(
+            (watchPos) => {
+              updateUserLocationOnMap(
+                watchPos.coords.latitude,
+                watchPos.coords.longitude,
+                watchPos.coords.accuracy
+              );
+              scheduleMobileNearbyRender(600);
+            },
+            () => {},
+            { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 }
+          );
+        }
+      },
+      (err) => {
+        if (mobileDom.locateFab) {
+          mobileDom.locateFab.classList.remove('locating');
+        }
+        if (mobileDom.sheetSubtitle && err && err.code === 1) {
+          mobileDom.sheetSubtitle.textContent = 'Location permission denied · Pan map to explore';
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
+    );
+  }
+
+  function setMobileSheetState(nextState) {
+    if (!mobileDom.sheet) return;
+    mobileSheetState = nextState;
+    mobileDom.sheet.classList.remove('state-peek', 'state-half', 'state-full', 'dragging');
+    mobileDom.sheet.style.transform = '';
+    mobileDom.sheet.classList.add(`state-${nextState}`);
+  }
+
+  function openMobilePinPeek(photo, contextList) {
+    if (!mobileDom.pinPeek || !photo) return;
+    mobilePeekPhoto = photo;
+    mobilePeekList = Array.isArray(contextList) && contextList.length > 0 ? contextList : [photo];
+    state.selectedPhotoId = photo.id;
+    renderMapPins();
+
+    if (mobileDom.peekThumb) {
+      mobileDom.peekThumb.src = photo.thumbUrl || photo.previewUrl || '';
+      mobileDom.peekThumb.alt = photo.title || '';
+    }
+    if (mobileDom.peekYear) {
+      mobileDom.peekYear.textContent = photo.yearLabel || 'Undated';
+      mobileDom.peekYear.style.background = getEraColor(photo.year);
+    }
+    if (mobileDom.peekCount) {
+      if (mobilePeekList.length > 1) {
+        mobileDom.peekCount.textContent = `${mobilePeekList.length} photos here`;
+        mobileDom.peekCount.hidden = false;
+      } else {
+        mobileDom.peekCount.hidden = true;
+      }
+    }
+    if (mobileDom.peekDist) {
+      if (userLocation) {
+        const d = haversineMeters(userLocation.lat, userLocation.lng, photo.lat, photo.lng);
+        mobileDom.peekDist.textContent = `${formatDistanceShort(d)} away`;
+        mobileDom.peekDist.hidden = false;
+      } else {
+        mobileDom.peekDist.hidden = true;
+      }
+    }
+    if (mobileDom.peekTitle) {
+      mobileDom.peekTitle.textContent = photo.title || 'Historical Photograph';
+    }
+    if (mobileDom.peekSub) {
+      mobileDom.peekSub.textContent = [photo.albumShortTitle, photo.locationName]
+        .filter(Boolean)
+        .join(' · ');
+    }
+
+    if (mobileDom.peekStrip) {
+      if (mobilePeekList.length > 1) {
+        mobileDom.peekStrip.innerHTML = '';
+        mobilePeekList.slice(0, 20).forEach((p) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `mobile-peek-strip-item ${p.id === photo.id ? 'active' : ''}`;
+          item.innerHTML = `<img src="${p.thumbUrl || p.previewUrl || ''}" alt="" loading="lazy" /><span>${escapeHtml(p.year ? String(p.year) : '?')}</span>`;
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMobilePinPeek(p, mobilePeekList);
+          });
+          mobileDom.peekStrip.appendChild(item);
+        });
+        mobileDom.peekStrip.hidden = false;
+      } else {
+        mobileDom.peekStrip.hidden = true;
+      }
+    }
+
+    mobileDom.pinPeek.hidden = false;
+    if (mobileDom.sheet) mobileDom.sheet.classList.add('hidden-for-peek');
+    if (mobileDom.fabs) mobileDom.fabs.classList.add('peek-open');
+  }
+
+  function closeMobilePinPeek() {
+    if (!mobileDom.pinPeek || mobileDom.pinPeek.hidden) return;
+    mobileDom.pinPeek.hidden = true;
+    mobilePeekPhoto = null;
+    mobilePeekList = [];
+    if (mobileDom.sheet) mobileDom.sheet.classList.remove('hidden-for-peek');
+    if (mobileDom.fabs) mobileDom.fabs.classList.remove('peek-open');
+    if (state.selectedPhotoId) {
+      state.selectedPhotoId = null;
+      renderMapPins();
+    }
+  }
+
+  function scheduleMobileNearbyRender(delayMs = 100) {
+    if (!isMobileViewport() || !mobileDom.nearbyList) return;
+    if (mobileNearbyTimer) clearTimeout(mobileNearbyTimer);
+    mobileNearbyTimer = setTimeout(() => {
+      mobileNearbyTimer = null;
+      renderMobileNearbySheet();
+    }, delayMs);
+  }
+
+  function renderMobileNearbySheet() {
+    if (!isMobileViewport() || !map || !mobileDom.nearbyList) return;
+
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+    const zoom = map.getZoom();
+    const userInView =
+      userLocation &&
+      bounds.contains([userLocation.lat, userLocation.lng]);
+
+    const refLat = userInView ? userLocation.lat : center.lat;
+    const refLng = userInView ? userLocation.lng : center.lng;
+
+    const locs = state.filteredLocations || [];
+    const inViewItems = [];
+    for (let i = 0; i < locs.length; i++) {
+      const loc = locs[i];
+      if (!bounds.contains([loc.lat, loc.lng])) continue;
+      const lead = loc.alignedPhoto || loc.photos[0];
+      if (!lead) continue;
+      const sortDist = haversineMeters(refLat, refLng, loc.lat, loc.lng);
+      const userDist = userLocation
+        ? haversineMeters(userLocation.lat, userLocation.lng, loc.lat, loc.lng)
+        : null;
+      inViewItems.push({
+        photo: lead,
+        photos: loc.photos,
+        sortDist,
+        userDist,
+        count: loc.photos.length,
+      });
+    }
+
+    inViewItems.sort((a, b) => a.sortDist - b.sortDist);
+    const shown = inViewItems.slice(0, 60);
+
+    // Update mobile sheet header text
+    if (mobileDom.sheetTitle) {
+      if (shown.length > 0 && userInView) {
+        mobileDom.sheetTitle.textContent = 'Photos Near You';
+      } else if (shown.length > 0) {
+        mobileDom.sheetTitle.textContent = 'Photos in This Area';
+      } else if (zoom < LAZY_LOAD_MIN_ZOOM) {
+        mobileDom.sheetTitle.textContent = 'Zoom In to Explore';
+      } else if (loadingUnits.size > 0) {
+        mobileDom.sheetTitle.textContent = 'Loading Nearby Archives…';
+      } else {
+        mobileDom.sheetTitle.textContent = 'Explore Historical Photos';
+      }
+    }
+
+    if (mobileDom.sheetSubtitle) {
+      const atlasTotal = formatClusterCount(getAtlasTotalPhotos());
+      if (shown.length > 0) {
+        const photoSum = inViewItems.reduce((acc, it) => acc + it.count, 0);
+        mobileDom.sheetSubtitle.textContent = `${photoSum.toLocaleString()} photos across ${inViewItems.length.toLocaleString()} spots · ${atlasTotal} global`;
+      } else if (loadingUnits.size > 0) {
+        mobileDom.sheetSubtitle.textContent = `Fetching ${loadingUnits.size} regional archive shard${loadingUnits.size > 1 ? 's' : ''}…`;
+      } else {
+        mobileDom.sheetSubtitle.textContent = `${atlasTotal} photos across ${albumBySlug.size} open archives`;
+      }
+    }
+
+    // Update archive pill badge
+    if (mobileDom.archiveBtn && mobileDom.archiveBtnLabel) {
+      if (state.selectedAlbum === 'all') {
+        mobileDom.archiveBtn.classList.remove('active');
+        mobileDom.archiveBtnLabel.textContent = 'Archives';
+      } else {
+        const meta = ARCHIVE_OPTIONS_META[state.selectedAlbum];
+        mobileDom.archiveBtn.classList.add('active');
+        mobileDom.archiveBtnLabel.textContent = (meta && meta.badge) || state.selectedAlbum.slice(0, 6).toUpperCase();
+      }
+    }
+
+    if (shown.length === 0) {
+      mobileDom.nearbyList.innerHTML = `
+        <div class="mobile-nearby-empty">
+          ${
+            zoom < LAZY_LOAD_MIN_ZOOM
+              ? 'Tap any amber cluster bubble on the map, tap <strong>Near Me</strong>, or pick a city above to load historical photo pins.'
+              : loadingUnits.size > 0
+                ? 'Loading historical photographs for this area…'
+                : 'No loaded photos in this view yet. Pan to a city, zoom out, or tap <strong>Near Me</strong>.'
+          }
+        </div>
+      `;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < shown.length; i++) {
+      const entry = shown[i];
+      const p = entry.photo;
+      const card = document.createElement('article');
+      card.className = 'mobile-nearby-card';
+      card.setAttribute('role', 'listitem');
+      const distStr = entry.userDist != null ? `${formatDistanceShort(entry.userDist)} away` : '';
+      card.innerHTML = `
+        <div class="mobile-nearby-thumb-wrap">
+          <img class="mobile-nearby-thumb" src="${p.thumbUrl || p.previewUrl || ''}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          ${entry.count > 1 ? `<span class="mobile-nearby-count-badge">+${entry.count}</span>` : ''}
+        </div>
+        <div class="mobile-nearby-body">
+          <div class="mobile-nearby-meta">
+            <span class="mobile-nearby-year" style="background: ${getEraColor(p.year)}">${escapeHtml(p.yearLabel)}</span>
+            ${distStr ? `<span class="mobile-nearby-dist">${escapeHtml(distStr)}</span>` : ''}
+          </div>
+          <h3 class="mobile-nearby-title">${escapeHtml(p.title)}</h3>
+          <div class="mobile-nearby-sub">${escapeHtml([p.albumShortTitle, p.locationName].filter(Boolean).join(' · '))}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        setMobileSheetState('peek');
+        map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration: 0.55 });
+        openPhotoModal(p, entry.photos);
+      });
+      frag.appendChild(card);
+    }
+    mobileDom.nearbyList.innerHTML = '';
+    mobileDom.nearbyList.appendChild(frag);
+  }
+
+  function renderMobileArchivePickerList(filterQuery = '') {
+    if (!mobileDom.archiveList) return;
+    const q = filterQuery.trim().toLowerCase();
+    const entries = [];
+    albumBySlug.forEach((alb, slug) => {
+      const opt = ARCHIVE_OPTIONS_META[slug];
+      const count = albumPhotoCounts.get(slug) || alb.geolocatedCount || 0;
+      const badge = (opt && opt.badge) || slug.slice(0, 5).toUpperCase();
+      const title = alb.title || (opt && opt.label) || slug;
+      if (q && !`${slug} ${title} ${badge}`.toLowerCase().includes(q)) return;
+      entries.push({ slug, title, badge, count });
+    });
+    entries.sort((a, b) => b.count - a.count);
+
+    const frag = document.createDocumentFragment();
+    if (!q) {
+      const allRow = document.createElement('button');
+      allRow.type = 'button';
+      allRow.className = `mobile-archive-row ${state.selectedAlbum === 'all' ? 'active' : ''}`;
+      allRow.innerHTML = `
+        <span class="mobile-archive-badge">ALL</span>
+        <div class="mobile-archive-row-text">
+          <div class="mobile-archive-row-title">All Archives (Global Atlas)</div>
+          <div class="mobile-archive-row-sub">${getAtlasTotalPhotos().toLocaleString()} geolocated historical photos</div>
+        </div>
+      `;
+      allRow.addEventListener('click', () => {
+        selectArchiveFromMobile('all');
+      });
+      frag.appendChild(allRow);
+    }
+
+    entries.slice(0, 260).forEach((item) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `mobile-archive-row ${state.selectedAlbum === item.slug ? 'active' : ''}`;
+      row.innerHTML = `
+        <span class="mobile-archive-badge">${escapeHtml(item.badge.slice(0, 5))}</span>
+        <div class="mobile-archive-row-text">
+          <div class="mobile-archive-row-title">${escapeHtml(item.title)}</div>
+          <div class="mobile-archive-row-sub">${item.count.toLocaleString()} photos</div>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        selectArchiveFromMobile(item.slug);
+      });
+      frag.appendChild(row);
+    });
+
+    mobileDom.archiveList.innerHTML = '';
+    mobileDom.archiveList.appendChild(frag);
+  }
+
+  function selectArchiveFromMobile(slug) {
+    closeMobileModals();
+    closeMobilePinPeek();
+    state.selectedAlbum = slug;
+    if (dom.albumFilterSelect) dom.albumFilterSelect.value = slug;
+    applyFilters();
+    if (slug !== 'all') {
+      flyToArchive(slug, 0.8);
+    } else if (userLocation && map) {
+      map.flyTo([userLocation.lat, userLocation.lng], 13, { duration: 0.7 });
+    }
+    ensureArchivesForCurrentView();
+    scheduleMobileNearbyRender(100);
+  }
+
+  function openMobileLayersSheet() {
+    if (mobileDom.layersBackdrop) mobileDom.layersBackdrop.hidden = false;
+    if (mobileDom.layersSheet) mobileDom.layersSheet.hidden = false;
+  }
+
+  function openMobileArchiveSheet() {
+    if (mobileDom.archiveSearch) mobileDom.archiveSearch.value = '';
+    renderMobileArchivePickerList('');
+    if (mobileDom.archiveBackdrop) mobileDom.archiveBackdrop.hidden = false;
+    if (mobileDom.archiveSheet) mobileDom.archiveSheet.hidden = false;
+  }
+
+  function closeMobileModals() {
+    if (mobileDom.layersBackdrop) mobileDom.layersBackdrop.hidden = true;
+    if (mobileDom.layersSheet) mobileDom.layersSheet.hidden = true;
+    if (mobileDom.archiveBackdrop) mobileDom.archiveBackdrop.hidden = true;
+    if (mobileDom.archiveSheet) mobileDom.archiveSheet.hidden = true;
+  }
+
+  function bindMobileSheetGestures() {
+    if (!mobileDom.sheet || !mobileDom.sheetDragZone) return;
+    let startY = 0;
+    let startTranslate = 0;
+    let currentTranslate = 0;
+    let sheetHeight = 0;
+    let dragging = false;
+    let moved = false;
+
+    const getSnapY = (st) => {
+      const h = mobileDom.sheet.offsetHeight || window.innerHeight * 0.86;
+      if (st === 'full') return 0;
+      if (st === 'half') return h * 0.42;
+      return Math.max(0, h - 116);
+    };
+
+    mobileDom.sheetDragZone.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.target.closest('button')) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        dragging = true;
+        moved = false;
+        startY = e.touches[0].clientY;
+        sheetHeight = mobileDom.sheet.offsetHeight || window.innerHeight * 0.86;
+        startTranslate = getSnapY(mobileSheetState);
+        currentTranslate = startTranslate;
+        mobileDom.sheet.classList.add('dragging');
+      },
+      { passive: true }
+    );
+
+    mobileDom.sheetDragZone.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        if (Math.abs(dy) > 6) moved = true;
+        const maxY = Math.max(0, sheetHeight - 96);
+        currentTranslate = Math.min(maxY, Math.max(0, startTranslate + dy));
+        mobileDom.sheet.style.transform = `translateY(${currentTranslate}px)`;
+      },
+      { passive: true }
+    );
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      mobileDom.sheet.classList.remove('dragging');
+      if (!moved) {
+        setMobileSheetState(mobileSheetState === 'peek' ? 'half' : 'peek');
+        return;
+      }
+      const ratio = currentTranslate / Math.max(sheetHeight, 1);
+      if (ratio < 0.22) {
+        setMobileSheetState('full');
+      } else if (ratio < 0.65) {
+        setMobileSheetState('half');
+      } else {
+        setMobileSheetState('peek');
+      }
+    };
+
+    mobileDom.sheetDragZone.addEventListener('touchend', endDrag, { passive: true });
+    mobileDom.sheetDragZone.addEventListener('touchcancel', endDrag, { passive: true });
+
+    // Desktop/click fallback on header drag zone
+    mobileDom.sheetDragZone.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (moved) return;
+      setMobileSheetState(mobileSheetState === 'peek' ? 'half' : 'peek');
+    });
+  }
+
+  function bindModalTouchSwipe() {
+    if (!dom.inspectorStage) return;
+    let sx = 0;
+    let sy = 0;
+    let tracking = false;
+
+    dom.inspectorStage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target.closest('#pip-wipe-divider, #pip-controls-dock, #stage-mode-switcher, button')) {
+          tracking = false;
+          return;
+        }
+        if (dom.inspectorImg && dom.inspectorImg.classList.contains('zoomed')) {
+          tracking = false;
+          return;
+        }
+        tracking = true;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    dom.inspectorStage.addEventListener(
+      'touchend',
+      (e) => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepModalPhoto(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  function initMobilePwa() {
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Listen for Android Chrome "Install App" prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (mobileDom.installBtn) {
+        mobileDom.installBtn.hidden = false;
+      }
+    });
+
+    if (mobileDom.installBtn) {
+      mobileDom.installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        mobileDom.installBtn.hidden = true;
+      });
+    }
+
+    // Mobile search bar synced to core state
+    if (mobileDom.searchInput) {
+      mobileDom.searchInput.addEventListener('input', () => {
+        const val = mobileDom.searchInput.value;
+        if (mobileDom.searchClear) mobileDom.searchClear.hidden = !val;
+        if (dom.searchInput) dom.searchInput.value = val;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          state.searchQuery = val;
+          applyFilters();
+          ensureArchivesForCurrentView();
+        }, 160);
+      });
+    }
+
+    if (mobileDom.searchClear) {
+      mobileDom.searchClear.addEventListener('click', () => {
+        if (mobileDom.searchInput) mobileDom.searchInput.value = '';
+        mobileDom.searchClear.hidden = true;
+        if (dom.searchInput) dom.searchInput.value = '';
+        state.searchQuery = '';
+        applyFilters();
+      });
+    }
+
+    // Mobile Era Chips & Quick Filters
+    if (mobileDom.filterChips) {
+      mobileDom.filterChips.addEventListener('click', (e) => {
+        const eraBtn = e.target.closest('.mobile-era-chip');
+        if (eraBtn && eraBtn.dataset.era) {
+          const era = eraBtn.dataset.era;
+          state.selectedEra = era;
+          mobileDom.filterChips.querySelectorAll('.mobile-era-chip').forEach((b) => {
+            b.classList.toggle('active', b.dataset.era === era);
+          });
+          if (dom.eraPills) {
+            dom.eraPills.querySelectorAll('.era-pill').forEach((p) => {
+              p.classList.toggle('active', p.dataset.era === era);
+            });
+          }
+          applyFilters();
+          ensureArchivesForCurrentView();
+        }
+      });
+    }
+
+    if (mobileDom.nearMeChip) {
+      mobileDom.nearMeChip.addEventListener('click', () => requestUserLocation(true));
+    }
+    if (mobileDom.locateFab) {
+      mobileDom.locateFab.addEventListener('click', () => requestUserLocation(true));
+    }
+    if (mobileDom.gpsCtaBtn) {
+      mobileDom.gpsCtaBtn.addEventListener('click', () => requestUserLocation(true));
+    }
+
+    if (mobileDom.alignedChip) {
+      mobileDom.alignedChip.addEventListener('click', () => {
+        if (dom.alignedFilterBtn) {
+          dom.alignedFilterBtn.click();
+          mobileDom.alignedChip.classList.toggle('active', state.alignedOnly);
+          mobileDom.alignedChip.setAttribute('aria-pressed', state.alignedOnly ? 'true' : 'false');
+        }
+      });
+    }
+
+    // Mobile Layers & Archive Picker Sheets
+    if (mobileDom.layersFab) {
+      mobileDom.layersFab.addEventListener('click', openMobileLayersSheet);
+    }
+    if (mobileDom.layersClose) {
+      mobileDom.layersClose.addEventListener('click', closeMobileModals);
+    }
+    if (mobileDom.layersBackdrop) {
+      mobileDom.layersBackdrop.addEventListener('click', closeMobileModals);
+    }
+
+    document.querySelectorAll('.mobile-layer-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const lyrs = card.dataset.layer;
+        if (lyrs) setGoogleTileLayer(lyrs);
+      });
+    });
+
+    if (mobileDom.pinModeAll && mobileDom.pinModeGrouped) {
+      mobileDom.pinModeAll.addEventListener('click', () => {
+        state.pinMode = 'all';
+        mobileDom.pinModeAll.classList.add('active');
+        mobileDom.pinModeGrouped.classList.remove('active');
+        if (dom.modeAllPinsBtn) dom.modeAllPinsBtn.classList.add('active');
+        if (dom.modeClusteredBtn) dom.modeClusteredBtn.classList.remove('active');
+        renderMapPins();
+      });
+      mobileDom.pinModeGrouped.addEventListener('click', () => {
+        state.pinMode = 'landmark';
+        mobileDom.pinModeGrouped.classList.add('active');
+        mobileDom.pinModeAll.classList.remove('active');
+        if (dom.modeClusteredBtn) dom.modeClusteredBtn.classList.add('active');
+        if (dom.modeAllPinsBtn) dom.modeAllPinsBtn.classList.remove('active');
+        renderMapPins();
+      });
+    }
+
+    if (mobileDom.archiveBtn) {
+      mobileDom.archiveBtn.addEventListener('click', openMobileArchiveSheet);
+    }
+    if (mobileDom.archiveClose) {
+      mobileDom.archiveClose.addEventListener('click', closeMobileModals);
+    }
+    if (mobileDom.archiveBackdrop) {
+      mobileDom.archiveBackdrop.addEventListener('click', closeMobileModals);
+    }
+    if (mobileDom.archiveSearch) {
+      mobileDom.archiveSearch.addEventListener('input', () => {
+        renderMobileArchivePickerList(mobileDom.archiveSearch.value);
+      });
+    }
+
+    // Mobile City Quick-Jumps
+    if (mobileDom.cityChips) {
+      mobileDom.cityChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mobile-city-chip');
+        if (!btn || !btn.dataset.jump || !map) return;
+        const [lat, lng, z] = btn.dataset.jump.split(',').map(Number);
+        closeMobilePinPeek();
+        setMobileSheetState('peek');
+        map.flyTo([lat, lng], z || 13, { duration: 0.7 });
+      });
+    }
+
+    // Selected Pin Peek Card interactions
+    if (mobileDom.peekClose) {
+      mobileDom.peekClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeMobilePinPeek();
+      });
+    }
+    if (mobileDom.peekMain) {
+      mobileDom.peekMain.addEventListener('click', () => {
+        if (mobilePeekPhoto) {
+          openPhotoModal(mobilePeekPhoto, mobilePeekList);
+        }
+      });
+    }
+    if (mobileDom.peekOpenBtn) {
+      mobileDom.peekOpenBtn.addEventListener('click', () => {
+        if (mobilePeekPhoto) {
+          openPhotoModal(mobilePeekPhoto, mobilePeekList);
+        }
+      });
+    }
+
+    bindMobileSheetGestures();
+    bindModalTouchSwipe();
+
+    // If user previously granted Geolocation permission, automatically center on them at startup
+    if (isMobileViewport() && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((perm) => {
+          if (perm.state === 'granted') {
+            requestUserLocation(true);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   // Bootstrap Application
   function init() {
     if (dom.alignedCountBadge) dom.alignedCountBadge.textContent = alignedPhotos.length.toLocaleString();
@@ -4322,6 +5146,7 @@
 
     initMap();
     bindEvents();
+    initMobilePwa();
 
     // Start with the sidebar drawer collapsed on mobile so the map is immediately visible
     if (isMobileViewport()) {
