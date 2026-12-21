@@ -3,11 +3,37 @@
  * Interactive Map, Multi-Album Filter, Spatial Clustering & Archival Metadata Viewer
  */
 
-(function () {
+(async function () {
   'use strict';
 
-  const dataset = window.ALBUM_DATA || { photos: [], locations: [], albums: [] };
-  const sfDataset = window.OPENSFHISTORY_DATA || null;
+  const DATA_BASE = (window.TIMEMACHINE_DATA_BASE || 'https://kevinrose42.github.io/historic-photo-data/').replace(
+    /\/?$/,
+    '/'
+  );
+  const dataUrl = (path) =>
+    /^https?:\/\//i.test(path) ? path : `${DATA_BASE}${String(path).replace(/^\/+/, '')}`;
+
+  const [fetchedDataset, fetchedSfDataset, fetchedAlignments] = await Promise.all([
+    window.ALBUM_DATA
+      ? Promise.resolve(window.ALBUM_DATA)
+      : fetch(dataUrl('data/photos.json'))
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+    window.OPENSFHISTORY_DATA
+      ? Promise.resolve(window.OPENSFHISTORY_DATA)
+      : fetch(dataUrl('data/opensfhistory.json'))
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+    window.STREETVIEW_ALIGNMENTS
+      ? Promise.resolve(window.STREETVIEW_ALIGNMENTS)
+      : fetch(dataUrl('data/alignments.json'))
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+  ]);
+
+  const dataset = fetchedDataset || { photos: [], locations: [], albums: [] };
+  const sfDataset = fetchedSfDataset || null;
+  const alignmentsData = fetchedAlignments || null;
   const allPhotos = (dataset.photos || []).slice();
   const albumBySlug = new Map((dataset.albums || []).map((a) => [a.slug, a]));
   const externalArchiveMeta = new Map();
@@ -1399,7 +1425,7 @@
     });
   }
 
-  const rawAlignments = (window.STREETVIEW_ALIGNMENTS && window.STREETVIEW_ALIGNMENTS.byPhotoId) || {};
+  const rawAlignments = (alignmentsData && alignmentsData.byPhotoId) || {};
   const alignmentByPhotoId = new Map(Object.entries(rawAlignments));
   const photoIdSet = new Set(allPhotos.map((p) => p.id));
   const alignmentByCatalogId = new Map(
@@ -1564,7 +1590,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  const ARCHIVE_CACHE_VERSION = '20261221b';
+  let archiveCacheVersion = '20261221c';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -3324,10 +3350,11 @@
       } else if (!prevPhoto || !prevPhoto._alignment || state.pipMode === 'original') {
         state.pipMode = 'pip';
       }
-      if (dom.pipSvImg.getAttribute('src') !== al.svImage) {
-        dom.pipSvImg.src = al.svImage;
+      const svSrc = dataUrl(al.svImage);
+      if (dom.pipSvImg.getAttribute('src') !== svSrc) {
+        dom.pipSvImg.src = svSrc;
       }
-      dom.pipInsetImg.src = al.insetImage;
+      dom.pipInsetImg.src = dataUrl(al.insetImage);
       dom.pipCanvas.style.setProperty('--inset-left', `${al.rectPct.left}%`);
       dom.pipCanvas.style.setProperty('--inset-top', `${al.rectPct.top}%`);
       dom.pipCanvas.style.setProperty('--inset-width', `${al.rectPct.width}%`);
@@ -3968,7 +3995,7 @@
       loadingUnits.add(uid);
       updateHeaderSummary();
 
-      fetch(`${meta.file}?v=${ARCHIVE_CACHE_VERSION}`)
+      fetch(`${dataUrl(meta.file)}?v=${encodeURIComponent(archiveCacheVersion)}`)
         .then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
@@ -4140,8 +4167,8 @@
 
     try {
       const [mResp, ovResp] = await Promise.all([
-        fetch(`data/archives/manifest.json?v=${ARCHIVE_CACHE_VERSION}`),
-        fetch(`data/archives/overview.json?v=${ARCHIVE_CACHE_VERSION}`).catch(() => null),
+        fetch(dataUrl('data/archives/manifest.json')),
+        fetch(dataUrl('data/archives/overview.json')).catch(() => null),
       ]);
       if (!mResp.ok) {
         archivesStillLoading = 0;
@@ -4149,6 +4176,9 @@
         return;
       }
       const manifest = await mResp.json();
+      if (manifest && manifest.generatedAt) {
+        archiveCacheVersion = manifest.generatedAt;
+      }
       const entries = Array.isArray(manifest && manifest.archives) ? manifest.archives : [];
 
       manifestTotalPhotos = 0;

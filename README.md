@@ -253,16 +253,8 @@ An interactive Google Maps historical photograph & postcard explorer uniting **2
 - **Lazy On-Demand Loading, Spatial Tile Sharding & Bounded Memory Architecture:** Scales smoothly past 2,216,000+ photos across 1,346,000+ unique locations by loading only a lightweight spatial index (`manifest.json` + `overview.json`, ~320 KB gzipped) at startup to render all 6 continents instantaneously. Archives ≥ 8 MB are partitioned via 2D KD-tree bisection into compact spatial shards (`data/archives/shards/`, every file ≤ 8 MB) fetched lazily as you zoom into regions, select archives, or search — with automatic LRU eviction keeping client JS heap bounded (~60–150 MB).
 - **Full Archival Attribution & Direct Catalog Links:** Every photo retains its source archive's title, date, notes, identifier, publisher, rights notice, and clickable links back to the official institutional record and original scan.
 - **Past-in-Present Street View Comparisons:** Interactive opacity & split-wipe slider across 116 aligned historical landmarks.
-- **Automated Sync Workflows:**
-  - `.github/workflows/sync-album.yml` refreshes Google Photos albums daily.
-  - `.github/workflows/sync-opensfhistory.yml` incrementally refreshes OpenSFHistory weekly.
-  - `.github/workflows/sync-archives.yml` refreshes `data/archives/` (all 236 external open-data archives + spatial shards & `overview.json`) monthly.
+- **Shared Data Store:** Photo datasets, Street View alignment images, and automated sync workflows live in [kevinrose42/historic-photo-data](https://github.com/kevinrose42/historic-photo-data) (served via GitHub Pages at `https://kevinrose42.github.io/historic-photo-data/`) and are shared with [kevinrose42/88mphtardis](https://github.com/kevinrose42/88mphtardis).
 
-## Refreshing Data Locally
+## Refreshing Data
 
-```sh
-python3 scripts/extract_album.py                     # Refresh Google Photos albums
-python3 scripts/fetch_opensfhistory.py --format js   # Incrementally refresh OpenSFHistory
-python3 scripts/fetch_archives.py                    # Refresh all 236 external archives + rebuild spatial index
-python3 scripts/fetch_archives.py --index-only       # Rebuild spatial shards, manifest.json & overview.json only
-```
+All data-refresh scripts and scheduled GitHub Actions workflows live in [kevinrose42/historic-photo-data](https://github.com/kevinrose42/historic-photo-data). To point a local copy of this frontend at a local checkout of the data repo, set `window.TIMEMACHINE_DATA_BASE` before loading `app.js`.
