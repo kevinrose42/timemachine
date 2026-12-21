@@ -281,6 +281,9 @@
     'taiwanaerials',
     'burnabyaerials',
     'puglia1997',
+    'uruguay1966',
+    'bwaerials',
+    'cuzkczechia',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -526,6 +529,9 @@
     taiwanaerials: { label: 'Academia Sinica Taiwan — Historic Cities Aerial Archive (1945–1998)', badge: 'TWA', view: [23.85, 120.75, 8] },
     burnabyaerials: { label: 'City of Burnaby GIS — Historic Aerial Orthophotos (1930–1999, Metro Vancouver)', badge: 'BBY', view: [49.2488, -122.97, 12] },
     puglia1997: { label: 'Regione Puglia (SIT Puglia) — 1997 Historic Aerial Orthophotos of Puglia, Italy', badge: 'PUG', view: [40.95, 16.85, 8] },
+    uruguay1966: { label: 'IDE Uruguay (IGM) — 1966 Nationwide Historical Aerial Survey of Uruguay', badge: 'UY66', view: [-33.25, -56.0, 7] },
+    bwaerials: { label: 'LGL Baden-Württemberg — Historic Aerial Orthophotos (1950–1999, Germany)', badge: 'BWA', view: [48.62, 8.95, 8] },
+    cuzkczechia: { label: 'ČÚZK Czechia — Archival Nationwide Orthophotos (1998–2004)', badge: 'CUZK', view: [49.82, 15.47, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -819,7 +825,10 @@
           this.album === 'lancashireaerials' ||
           this.album === 'taiwanaerials' ||
           this.album === 'burnabyaerials' ||
-          this.album === 'puglia1997') &&
+          this.album === 'puglia1997' ||
+          this.album === 'uruguay1966' ||
+          this.album === 'bwaerials' ||
+          this.album === 'cuzkczechia') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1360,6 +1369,12 @@
         return 'City of Burnaby GIS (BurnabyMap) ↗';
       case 'puglia1997':
         return 'SIT Regione Puglia ↗';
+      case 'uruguay1966':
+        return 'IDE Uruguay (Visualizador IGM) ↗';
+      case 'bwaerials':
+        return 'LGL Baden-Württemberg Open Data ↗';
+      case 'cuzkczechia':
+        return 'ČÚZK Geoportal Czechia (CC BY 4.0) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1590,7 +1605,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  let archiveCacheVersion = '20261221c';
+  let archiveCacheVersion = '20261221d';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2272,7 +2287,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 241 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 244 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
