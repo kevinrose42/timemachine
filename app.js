@@ -252,6 +252,9 @@
     'murciaaerials',
     'brnoaerials',
     'lancashireaerials',
+    'taiwanaerials',
+    'burnabyaerials',
+    'puglia1997',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -494,6 +497,9 @@
     murciaaerials: { label: 'Región de Murcia (SitMurcia / Cartomur) — Historic Aerial Orthophotos of Murcia, Spain (1928–2002)', badge: 'MURC', view: [37.90, -1.25, 9] },
     brnoaerials: { label: 'GIS města Brna — Historic Aerial Orthophotos of Brno, Czechia (1953–2003)', badge: 'BRNO', view: [49.195, 16.607, 12] },
     lancashireaerials: { label: 'Lancashire County Council — Historic Aerial Photography of Lancashire, UK (1940s–2000)', badge: 'LANC', view: [53.80, -2.62, 9] },
+    taiwanaerials: { label: 'Academia Sinica Taiwan — Historic Cities Aerial Archive (1945–1998)', badge: 'TWA', view: [23.85, 120.75, 8] },
+    burnabyaerials: { label: 'City of Burnaby GIS — Historic Aerial Orthophotos (1930–1999, Metro Vancouver)', badge: 'BBY', view: [49.2488, -122.97, 12] },
+    puglia1997: { label: 'Regione Puglia (SIT Puglia) — 1997 Historic Aerial Orthophotos of Puglia, Italy', badge: 'PUG', view: [40.95, 16.85, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -784,7 +790,10 @@
           this.album === 'dcgisaerials' ||
           this.album === 'murciaaerials' ||
           this.album === 'brnoaerials' ||
-          this.album === 'lancashireaerials') &&
+          this.album === 'lancashireaerials' ||
+          this.album === 'taiwanaerials' ||
+          this.album === 'burnabyaerials' ||
+          this.album === 'puglia1997') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1319,6 +1328,12 @@
         return 'GIS města Brna (Historická ortofota) ↗';
       case 'lancashireaerials':
         return 'Lancashire Heritage Mapping ↗';
+      case 'taiwanaerials':
+        return 'Academia Sinica Taiwan GIS ↗';
+      case 'burnabyaerials':
+        return 'City of Burnaby GIS (BurnabyMap) ↗';
+      case 'puglia1997':
+        return 'SIT Regione Puglia ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1549,7 +1564,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  const ARCHIVE_CACHE_VERSION = '20261221a';
+  const ARCHIVE_CACHE_VERSION = '20261221b';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2231,7 +2246,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 238 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 241 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
