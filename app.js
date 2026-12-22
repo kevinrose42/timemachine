@@ -291,6 +291,8 @@
     'durbanaerials',
     'adelaidearchives',
     'craigaura',
+    'frenchantilles',
+    'bermudaaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -546,6 +548,8 @@
     durbanaerials: { label: 'eThekwini Municipality — Historic Aerial Photography of Durban (1994–1999, South Africa)', badge: 'DBN', view: [-29.858, 30.97, 11] },
     adelaidearchives: { label: 'City of Adelaide Archives — Historic Photos of Adelaide (1837–1980s, South Australia)', badge: 'ADL', view: [-34.9285, 138.6007, 14] },
     craigaura: { label: 'CRAIG — Auvergne-Rhône-Alpes Historic Aerial Orthophotos (1948–1999, France)', badge: 'AURA', view: [45.65, 4.45, 8] },
+    frenchantilles: { label: 'IGN France Géoplateforme — French Caribbean Islands Historic Orthophotos (1950–1965)', badge: 'ANT', view: [16.15, -61.55, 8] },
+    bermudaaerials: { label: 'Government of Bermuda GIS — Historic Aerial Photography of Bermuda (1941–1997)', badge: 'BDA', view: [32.315, -64.77, 12] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -849,7 +853,9 @@
           this.album === 'maricopaaerials' ||
           this.album === 'durbanaerials' ||
           this.album === 'adelaidearchives' ||
-          this.album === 'craigaura') &&
+          this.album === 'craigaura' ||
+          this.album === 'frenchantilles' ||
+          this.album === 'bermudaaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1410,6 +1416,10 @@
         return 'City of Adelaide Open Data (CC BY) ↗';
       case 'craigaura':
         return 'CRAIG Open Data (Licence Ouverte) ↗';
+      case 'frenchantilles':
+        return 'IGN France Remonter le Temps (Licence Ouverte) ↗';
+      case 'bermudaaerials':
+        return 'Government of Bermuda GIS Portal ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -2337,7 +2347,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 251 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 253 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 

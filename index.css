@@ -2738,6 +2738,18 @@ body {
   border-color: hsla(230, 62%, 44%, 0.28);
 }
 
+.badge-album.frenchantilles {
+  background: hsla(186, 74%, 34%, 0.13);
+  color: hsl(186, 74%, 22%);
+  border-color: hsla(186, 74%, 34%, 0.28);
+}
+
+.badge-album.bermudaaerials {
+  background: hsla(348, 68%, 42%, 0.13);
+  color: hsl(348, 68%, 28%);
+  border-color: hsla(348, 68%, 42%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3751,6 +3763,14 @@ body {
 
 .photo-card-album-badge.craigaura {
   background: hsla(230, 62%, 44%, 0.92);
+}
+
+.photo-card-album-badge.frenchantilles {
+  background: hsla(186, 74%, 34%, 0.92);
+}
+
+.photo-card-album-badge.bermudaaerials {
+  background: hsla(348, 68%, 42%, 0.92);
 }
 
 .inspector-scroll-content {
