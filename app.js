@@ -285,6 +285,9 @@
     'bwaerials',
     'cuzkczechia',
     'sandiegoaerials',
+    'aucklandaerials',
+    'estoniaaerials',
+    'maricopaaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -534,6 +537,9 @@
     bwaerials: { label: 'LGL Baden-Württemberg — Historic Aerial Orthophotos (1950–1999, Germany)', badge: 'BWA', view: [48.62, 8.95, 8] },
     cuzkczechia: { label: 'ČÚZK Czechia — Archival Nationwide Orthophotos (1998–2004)', badge: 'CUZK', view: [49.82, 15.47, 7] },
     sandiegoaerials: { label: 'County of San Diego GIS — La Mesa, Lemon Grove & East County Historic Aerials (1995–1997)', badge: 'SDCA', view: [32.756, -117.024, 13] },
+    aucklandaerials: { label: 'Auckland Council (GeoMaps) — Historic Aerial Photography of Auckland (1940s–1990s, New Zealand)', badge: 'AKL', view: [-36.85, 174.76, 11] },
+    estoniaaerials: { label: 'Estonian Land Board (Maa-amet) — Historic Nationwide Orthophotos of Estonia (1994–2003)', badge: 'EEOR', view: [58.75, 25.0, 7] },
+    maricopaaerials: { label: 'Maricopa County GIS — Phoenix & Valley of the Sun Historic Aerials (1930–1997, Arizona)', badge: 'PHX', view: [33.46, -112.01, 10] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -831,7 +837,10 @@
           this.album === 'uruguay1966' ||
           this.album === 'bwaerials' ||
           this.album === 'cuzkczechia' ||
-          this.album === 'sandiegoaerials') &&
+          this.album === 'sandiegoaerials' ||
+          this.album === 'aucklandaerials' ||
+          this.album === 'estoniaaerials' ||
+          this.album === 'maricopaaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1380,6 +1389,12 @@
         return 'ČÚZK Geoportal Czechia (CC BY 4.0) ↗';
       case 'sandiegoaerials':
         return 'County of San Diego GIS (LUEG) ↗';
+      case 'aucklandaerials':
+        return 'Auckland Council GeoMaps (CC BY 4.0) ↗';
+      case 'estoniaaerials':
+        return 'Estonian Land Board (Maa-amet) ↗';
+      case 'maricopaaerials':
+        return 'Maricopa County GIS Historical Aerials ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1610,7 +1625,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  let archiveCacheVersion = '20261222a';
+  let archiveCacheVersion = '20261222b';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2307,7 +2322,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 245 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 248 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
