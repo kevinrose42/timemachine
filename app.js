@@ -288,6 +288,9 @@
     'aucklandaerials',
     'estoniaaerials',
     'maricopaaerials',
+    'durbanaerials',
+    'adelaidearchives',
+    'craigaura',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -540,6 +543,9 @@
     aucklandaerials: { label: 'Auckland Council (GeoMaps) — Historic Aerial Photography of Auckland (1940s–1990s, New Zealand)', badge: 'AKL', view: [-36.85, 174.76, 11] },
     estoniaaerials: { label: 'Estonian Land Board (Maa-amet) — Historic Nationwide Orthophotos of Estonia (1994–2003)', badge: 'EEOR', view: [58.75, 25.0, 7] },
     maricopaaerials: { label: 'Maricopa County GIS — Phoenix & Valley of the Sun Historic Aerials (1930–1997, Arizona)', badge: 'PHX', view: [33.46, -112.01, 10] },
+    durbanaerials: { label: 'eThekwini Municipality — Historic Aerial Photography of Durban (1994–1999, South Africa)', badge: 'DBN', view: [-29.858, 30.97, 11] },
+    adelaidearchives: { label: 'City of Adelaide Archives — Historic Photos of Adelaide (1837–1980s, South Australia)', badge: 'ADL', view: [-34.9285, 138.6007, 14] },
+    craigaura: { label: 'CRAIG — Auvergne-Rhône-Alpes Historic Aerial Orthophotos (1948–1999, France)', badge: 'AURA', view: [45.65, 4.45, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -840,7 +846,10 @@
           this.album === 'sandiegoaerials' ||
           this.album === 'aucklandaerials' ||
           this.album === 'estoniaaerials' ||
-          this.album === 'maricopaaerials') &&
+          this.album === 'maricopaaerials' ||
+          this.album === 'durbanaerials' ||
+          this.album === 'adelaidearchives' ||
+          this.album === 'craigaura') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1395,6 +1404,12 @@
         return 'Estonian Land Board (Maa-amet) ↗';
       case 'maricopaaerials':
         return 'Maricopa County GIS Historical Aerials ↗';
+      case 'durbanaerials':
+        return 'eThekwini Corporate GIS ImageServer ↗';
+      case 'adelaidearchives':
+        return 'City of Adelaide Open Data (CC BY) ↗';
+      case 'craigaura':
+        return 'CRAIG Open Data (Licence Ouverte) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1625,7 +1640,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  let archiveCacheVersion = '20261222b';
+  let archiveCacheVersion = '20261222c';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2322,7 +2337,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 248 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 251 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
