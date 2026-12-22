@@ -284,6 +284,7 @@
     'uruguay1966',
     'bwaerials',
     'cuzkczechia',
+    'sandiegoaerials',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -532,6 +533,7 @@
     uruguay1966: { label: 'IDE Uruguay (IGM) — 1966 Nationwide Historical Aerial Survey of Uruguay', badge: 'UY66', view: [-33.25, -56.0, 7] },
     bwaerials: { label: 'LGL Baden-Württemberg — Historic Aerial Orthophotos (1950–1999, Germany)', badge: 'BWA', view: [48.62, 8.95, 8] },
     cuzkczechia: { label: 'ČÚZK Czechia — Archival Nationwide Orthophotos (1998–2004)', badge: 'CUZK', view: [49.82, 15.47, 7] },
+    sandiegoaerials: { label: 'County of San Diego GIS — La Mesa, Lemon Grove & East County Historic Aerials (1995–1997)', badge: 'SDCA', view: [32.756, -117.024, 13] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -828,7 +830,8 @@
           this.album === 'puglia1997' ||
           this.album === 'uruguay1966' ||
           this.album === 'bwaerials' ||
-          this.album === 'cuzkczechia') &&
+          this.album === 'cuzkczechia' ||
+          this.album === 'sandiegoaerials') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1375,6 +1378,8 @@
         return 'LGL Baden-Württemberg Open Data ↗';
       case 'cuzkczechia':
         return 'ČÚZK Geoportal Czechia (CC BY 4.0) ↗';
+      case 'sandiegoaerials':
+        return 'County of San Diego GIS (LUEG) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -1605,7 +1610,7 @@
     '1980s': 5,
     unknown: 6,
   };
-  let archiveCacheVersion = '20261221d';
+  let archiveCacheVersion = '20261222a';
   const MAX_LOADED_EXTERNAL_PHOTOS = 260000;
   const LAZY_LOAD_MIN_ZOOM = 8;
 
@@ -2302,7 +2307,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 244 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 245 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 

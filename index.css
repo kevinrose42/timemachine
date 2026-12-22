@@ -2696,6 +2696,12 @@ body {
   border-color: hsla(352, 68%, 38%, 0.28);
 }
 
+.badge-album.sandiegoaerials {
+  background: hsla(88, 56%, 34%, 0.13);
+  color: hsl(88, 56%, 22%);
+  border-color: hsla(88, 56%, 34%, 0.28);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3681,6 +3687,10 @@ body {
 
 .photo-card-album-badge.cuzkczechia {
   background: hsla(352, 68%, 38%, 0.92);
+}
+
+.photo-card-album-badge.sandiegoaerials {
+  background: hsla(88, 56%, 34%, 0.92);
 }
 
 .inspector-scroll-content {
