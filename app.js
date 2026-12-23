@@ -295,6 +295,8 @@
     'bermudaaerials',
     'sjplarbuckle',
     'sjplpostcards',
+    'bancrofteqf1906',
+    'bancroftpostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -554,6 +556,8 @@
     bermudaaerials: { label: 'Government of Bermuda GIS — Historic Aerial Photography of Bermuda (1941–1997)', badge: 'BDA', view: [32.315, -64.77, 12] },
     sjplarbuckle: { label: 'San José Public Library — Historic Photograph Collection (Public Domain, 1849–1970)', badge: 'SJPH', view: [37.3352, -121.8910, 13] },
     sjplpostcards: { label: 'San José Public Library — Historic Postcard Collection (Public Domain, 1880s–1920s)', badge: 'SJPC', view: [37.3352, -121.8910, 13] },
+    bancrofteqf1906: { label: 'UC Berkeley Bancroft Library — 1906 Earthquake & Fire Photographs', badge: 'EQF', view: [37.7830, -122.4150, 13] },
+    bancroftpostcards: { label: 'UC Berkeley Bancroft Library — Edward H. Mitchell Postcards (1898–1919)', badge: 'BANC', view: [37.7749, -122.4194, 7] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -861,7 +865,9 @@
           this.album === 'frenchantilles' ||
           this.album === 'bermudaaerials' ||
           this.album === 'sjplarbuckle' ||
-          this.album === 'sjplpostcards') &&
+          this.album === 'sjplpostcards' ||
+          this.album === 'bancrofteqf1906' ||
+          this.album === 'bancroftpostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1429,6 +1435,9 @@
       case 'sjplarbuckle':
       case 'sjplpostcards':
         return 'SJPL Record ↗';
+      case 'bancrofteqf1906':
+      case 'bancroftpostcards':
+        return 'Bancroft Record ↗';
       default:
         return 'Archive Catalog Record ↗';
     }

@@ -2762,6 +2762,18 @@ body {
   border-color: hsla(42, 74%, 33%, 0.30);
 }
 
+.badge-album.bancrofteqf1906 {
+  background: hsla(14, 76%, 40%, 0.14);
+  color: hsl(14, 76%, 28%);
+  border-color: hsla(14, 76%, 40%, 0.30);
+}
+
+.badge-album.bancroftpostcards {
+  background: hsla(198, 72%, 34%, 0.14);
+  color: hsl(198, 72%, 23%);
+  border-color: hsla(198, 72%, 34%, 0.30);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3791,6 +3803,14 @@ body {
 
 .photo-card-album-badge.sjplpostcards {
   background: hsla(42, 74%, 33%, 0.92);
+}
+
+.photo-card-album-badge.bancrofteqf1906 {
+  background: hsla(14, 76%, 40%, 0.92);
+}
+
+.photo-card-album-badge.bancroftpostcards {
+  background: hsla(198, 72%, 34%, 0.92);
 }
 
 .inspector-scroll-content {
