@@ -23,7 +23,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="vendor/leaflet.css" />
-  <link rel="stylesheet" href="index.css?v=20261222d" />
+  <link rel="stylesheet" href="index.css?v=20261222e" />
 </head>
 <body>
   <!-- Top Header -->
@@ -694,6 +694,16 @@
             <button id="mobile-peek-open-btn" class="mobile-peek-open-btn" type="button">
               View Full Photo &amp; Details
             </button>
+            <button id="mobile-peek-share-btn" class="mobile-peek-share-btn" type="button" aria-label="Share link to this photo" title="Share link">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Share</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1126,6 +1136,23 @@
                 <span>Full-Res Image ↗</span>
               </a>
             </div>
+            <div class="action-row">
+              <button
+                id="inspector-share-btn"
+                class="btn-share"
+                type="button"
+                title="Copy or share a direct link to this exact photo and location"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span id="inspector-share-label">Share Direct Photo Link</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1139,6 +1166,6 @@
   </div>
 
   <script src="vendor/leaflet.js"></script>
-  <script src="app.js?v=20261222d"></script>
+  <script src="app.js?v=20261222e"></script>
 </body>
 </html>

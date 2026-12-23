@@ -2296,9 +2296,21 @@
 
   // Initialize Leaflet Map with Official Google Maps Tiles
   function initMap() {
-    // Frame all 5 continents together (or SF/Bay Area on mobile until GPS fixes)
-    const startCenter = isMobileViewport() ? [37.7749, -122.4194] : [22.0, 5.0];
-    const startZoom = isMobileViewport() ? 11.5 : 2;
+    // Honor shared deep-link coordinates/zoom immediately on load
+    const hasLinkCoords =
+      pendingDeepLink &&
+      Number.isFinite(pendingDeepLink.lat) &&
+      Number.isFinite(pendingDeepLink.lng);
+    const startCenter = hasLinkCoords
+      ? [pendingDeepLink.lat, pendingDeepLink.lng]
+      : isMobileViewport()
+        ? [37.7749, -122.4194]
+        : [22.0, 5.0];
+    const startZoom = hasLinkCoords
+      ? pendingDeepLink.zoom || (pendingDeepLink.photoId ? 16 : 13)
+      : isMobileViewport()
+        ? 11.5
+        : 2;
     map = L.map('map', {
       center: startCenter,
       zoom: startZoom,
@@ -2327,6 +2339,13 @@
       scheduleMapRender();
       scheduleLazyLoadForView(130);
       scheduleMobileNearbyRender(120);
+      if (hasUserInteractedWithMap) {
+        syncUrlWithCurrentView();
+      }
+    });
+
+    map.on('movestart zoomstart', () => {
+      hasUserInteractedWithMap = true;
     });
 
     map.on('click', () => {
@@ -3399,6 +3418,7 @@
     state.selectedPhotoId = photo.id;
     state.activeContextList =
       contextList && contextList.length > 0 ? contextList : state.filteredPhotos;
+    syncUrlForPhoto(photo, preferredPipMode || (photo._alignment ? state.pipMode : null));
 
     const currentIndex = state.activeContextList.findIndex((p) => p.id === photo.id);
     const totalInContext = state.activeContextList.length;
@@ -3607,6 +3627,11 @@
   function closePhotoModal() {
     dom.modalBackdrop.classList.remove('open');
     dom.inspectorImg.classList.remove('zoomed');
+    if (!mobilePeekPhoto) {
+      syncUrlWithCurrentView(true);
+    } else {
+      syncUrlForPhoto(mobilePeekPhoto, null);
+    }
   }
 
   function stepModalPhoto(delta) {
@@ -3787,6 +3812,9 @@
         if (!btn || !btn.dataset.mode) return;
         state.pipMode = btn.dataset.mode;
         syncPipVisuals();
+        if (state.selectedPhoto) {
+          syncUrlForPhoto(state.selectedPhoto, state.pipMode);
+        }
       });
     }
 
@@ -4098,6 +4126,7 @@
         .then((arc) => {
           hydrateArchiveUnit(uid, arc);
           scheduleLazyRefresh();
+          tryResolvePendingDeepLink();
         })
         .catch((err) => {
           failedUnits.add(uid);
@@ -4386,11 +4415,266 @@
       manifestLoaded = true;
       archivesStillLoading = 0;
       applyFilters();
+      enqueueDeepLinkUnitsIfNeeded();
       ensureArchivesForCurrentView();
+      tryResolvePendingDeepLink();
     } catch (err) {
       archivesStillLoading = 0;
       updateHeaderSummary();
       console.warn('External archives manifest unavailable:', err);
+    }
+  }
+
+  // =========================================================================
+  // Deep-Link URL Syncing & Native Share (Exact Photo & Location Links)
+  // =========================================================================
+  let hasUserInteractedWithMap = false;
+
+  function parseInitialDeepLink() {
+    try {
+      const searchStr =
+        window.location.search && window.location.search.length > 1
+          ? window.location.search
+          : window.location.hash && window.location.hash.includes('=')
+            ? `?${window.location.hash.replace(/^#/, '')}`
+            : '';
+      if (!searchStr) return null;
+      const params = new URLSearchParams(searchStr);
+      const photoId = (params.get('photo') || params.get('p') || '').trim() || null;
+      const rawLat = params.get('lat');
+      const rawLng = params.get('lng');
+      const rawZ = params.get('z') || params.get('zoom');
+      const lat = rawLat != null && rawLat !== '' ? Number(rawLat) : NaN;
+      const lng = rawLng != null && rawLng !== '' ? Number(rawLng) : NaN;
+      const zoom = rawZ != null && rawZ !== '' ? Number(rawZ) : NaN;
+      const album = (params.get('album') || params.get('archive') || '').trim() || null;
+      const mode = (params.get('mode') || '').trim() || null;
+      if (!photoId && !Number.isFinite(lat) && !album) return null;
+      return {
+        photoId,
+        lat: Number.isFinite(lat) ? lat : NaN,
+        lng: Number.isFinite(lng) ? lng : NaN,
+        zoom: Number.isFinite(zoom) ? Math.max(2, Math.min(20, zoom)) : NaN,
+        album,
+        mode: mode === 'pip' || mode === 'wipe' || mode === 'original' ? mode : null,
+        resolved: !photoId,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const pendingDeepLink = parseInitialDeepLink();
+
+  function buildShareUrlForPhoto(photo, pipModeOverride) {
+    const url = new URL(window.location.href);
+    const params = new URLSearchParams();
+    if (photo && photo.id) {
+      params.set('photo', photo.id);
+      if (photo.album && !photo.id.startsWith(`${photo.album}:`)) {
+        params.set('album', photo.album);
+      }
+      if (Number.isFinite(photo.lat) && Number.isFinite(photo.lng)) {
+        params.set('lat', photo.lat.toFixed(5));
+        params.set('lng', photo.lng.toFixed(5));
+      }
+      const z = map ? Math.max(15, Math.round(map.getZoom() * 4) / 4) : 16;
+      params.set('z', String(z));
+      if (photo._alignment && pipModeOverride && pipModeOverride !== 'original') {
+        params.set('mode', pipModeOverride);
+      }
+    }
+    url.search = params.toString();
+    url.hash = '';
+    return url.toString();
+  }
+
+  function syncUrlForPhoto(photo, pipModeOverride) {
+    if (!photo || !window.history || !window.history.replaceState) return;
+    if (pendingDeepLink && !pendingDeepLink.resolved) return;
+    try {
+      const nextUrl = buildShareUrlForPhoto(photo, pipModeOverride);
+      window.history.replaceState(null, '', nextUrl);
+    } catch (_) {}
+  }
+
+  function syncUrlWithCurrentView(forceClearPhoto = false) {
+    if (!map || !window.history || !window.history.replaceState) return;
+    if (pendingDeepLink && !pendingDeepLink.resolved) return;
+    const modalOpen = dom.modalBackdrop && dom.modalBackdrop.classList.contains('open');
+    if (!forceClearPhoto && (modalOpen || mobilePeekPhoto)) {
+      const active = modalOpen ? state.selectedPhoto : mobilePeekPhoto;
+      if (active) {
+        syncUrlForPhoto(active, modalOpen && active._alignment ? state.pipMode : null);
+        return;
+      }
+    }
+    try {
+      const c = map.getCenter();
+      const z = Math.round(map.getZoom() * 4) / 4;
+      const url = new URL(window.location.href);
+      const params = new URLSearchParams();
+      params.set('lat', c.lat.toFixed(5));
+      params.set('lng', c.lng.toFixed(5));
+      params.set('z', String(z));
+      if (state.selectedAlbum && state.selectedAlbum !== 'all') {
+        params.set('archive', state.selectedAlbum);
+      }
+      url.search = params.toString();
+      url.hash = '';
+      window.history.replaceState(null, '', url.toString());
+    } catch (_) {}
+  }
+
+  function findPhotoByIdInMemory(photoId) {
+    if (!photoId) return null;
+    for (let i = 0; i < basePhotos.length; i++) {
+      if (basePhotos[i].id === photoId) return basePhotos[i];
+    }
+    let found = null;
+    loadedUnits.forEach((u) => {
+      if (found || !u || !u.photos) return;
+      for (let i = 0; i < u.photos.length; i++) {
+        if (u.photos[i].id === photoId) {
+          found = u.photos[i];
+          return;
+        }
+      }
+    });
+    return found;
+  }
+
+  function enqueueDeepLinkUnitsIfNeeded() {
+    if (!pendingDeepLink || pendingDeepLink.resolved || !pendingDeepLink.photoId) return;
+    if (!manifestLoaded) return;
+
+    const pid = pendingDeepLink.photoId;
+    const colonIdx = pid.indexOf(':');
+    const inferredSlug =
+      pendingDeepLink.album || (colonIdx > 0 ? pid.slice(0, colonIdx) : null);
+
+    if (inferredSlug && unitsBySlug.has(inferredSlug)) {
+      const slugUnits = unitsBySlug.get(inferredSlug) || [];
+      if (slugUnits.length === 1) {
+        enqueueUnits([slugUnits[0].id], true);
+        return;
+      }
+      if (Number.isFinite(pendingDeepLink.lat) && Number.isFinite(pendingDeepLink.lng)) {
+        const pad = 0.04;
+        const lat = pendingDeepLink.lat;
+        const lng = pendingDeepLink.lng;
+        const matching = slugUnits.filter(
+          (u) =>
+            !u.bbox ||
+            (lat >= u.bbox[0] - pad &&
+              lat <= u.bbox[2] + pad &&
+              lng >= u.bbox[1] - pad &&
+              lng <= u.bbox[3] + pad)
+        );
+        if (matching.length > 0) {
+          enqueueUnits(
+            matching.map((u) => u.id),
+            true
+          );
+          return;
+        }
+        const byDist = slugUnits.slice().sort((a, b) => {
+          const da = a.bbox
+            ? Math.hypot((a.bbox[0] + a.bbox[2]) / 2 - lat, (a.bbox[1] + a.bbox[3]) / 2 - lng)
+            : 9999;
+          const db = b.bbox
+            ? Math.hypot((b.bbox[0] + b.bbox[2]) / 2 - lat, (b.bbox[1] + b.bbox[3]) / 2 - lng)
+            : 9999;
+          return da - db;
+        });
+        enqueueUnits(
+          byDist.slice(0, 3).map((u) => u.id),
+          true
+        );
+        return;
+      }
+      // No coordinates in URL: load archive shards (up to 8) to locate photo
+      enqueueUnits(
+        slugUnits.slice(0, 8).map((u) => u.id),
+        true
+      );
+    }
+  }
+
+  function tryResolvePendingDeepLink() {
+    if (!pendingDeepLink || pendingDeepLink.resolved || !pendingDeepLink.photoId) return false;
+    const match = findPhotoByIdInMemory(pendingDeepLink.photoId);
+    if (!match) return false;
+
+    pendingDeepLink.resolved = true;
+    applyFilters();
+
+    const targetLat = state.pinMode === 'all' ? match.displayLat || match.lat : match.lat;
+    const targetLng = state.pinMode === 'all' ? match.displayLng || match.lng : match.lng;
+    const targetZoom = Number.isFinite(pendingDeepLink.zoom)
+      ? Math.max(pendingDeepLink.zoom, 15)
+      : 16;
+
+    if (map) {
+      map.setView([targetLat, targetLng], targetZoom, { animate: false });
+    }
+
+    const colocated = getColocatedPhotos(match);
+    const context = colocated.length > 1 ? colocated : state.filteredPhotos;
+    openPhotoModal(match, context, pendingDeepLink.mode || undefined);
+    return true;
+  }
+
+  async function sharePhotoLink(photo, triggerBtn, labelEl) {
+    if (!photo) return;
+    const shareUrl = buildShareUrlForPhoto(
+      photo,
+      photo._alignment && dom.modalBackdrop && dom.modalBackdrop.classList.contains('open')
+        ? state.pipMode
+        : null
+    );
+    const title = `${photo.title || 'Historical Photograph'} (${photo.yearLabel || 'Archival'})`;
+    const text = `${title} — ${photo.albumShortTitle || 'Historical Photo Time Machine'}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      }
+    } catch (_) {}
+
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+
+    if (copied && triggerBtn) {
+      const target = labelEl || triggerBtn.querySelector('span');
+      const prevText = target ? target.textContent : '';
+      triggerBtn.classList.add('copied');
+      if (target) target.textContent = 'Link Copied ✓';
+      setTimeout(() => {
+        triggerBtn.classList.remove('copied');
+        if (target && prevText) target.textContent = prevText;
+      }, 2000);
     }
   }
 
@@ -4429,6 +4713,9 @@
     peekClose: document.getElementById('mobile-peek-close'),
     peekStrip: document.getElementById('mobile-peek-strip'),
     peekOpenBtn: document.getElementById('mobile-peek-open-btn'),
+    peekShareBtn: document.getElementById('mobile-peek-share-btn'),
+    inspectorShareBtn: document.getElementById('inspector-share-btn'),
+    inspectorShareLabel: document.getElementById('inspector-share-label'),
     sheet: document.getElementById('mobile-nearby-sheet'),
     sheetDragZone: document.getElementById('mobile-sheet-drag-zone'),
     sheetTitle: document.getElementById('mobile-sheet-title'),
@@ -4584,6 +4871,7 @@
     mobilePeekList = Array.isArray(contextList) && contextList.length > 0 ? contextList : [photo];
     state.selectedPhotoId = photo.id;
     renderMapPins();
+    syncUrlForPhoto(photo, null);
 
     if (mobileDom.peekThumb) {
       mobileDom.peekThumb.src = photo.thumbUrl || photo.previewUrl || '';
@@ -4655,6 +4943,7 @@
       state.selectedPhotoId = null;
       renderMapPins();
     }
+    syncUrlWithCurrentView(true);
   }
 
   function scheduleMobileNearbyRender(delayMs = 100) {
@@ -5166,12 +5455,37 @@
         }
       });
     }
+    if (mobileDom.peekShareBtn) {
+      mobileDom.peekShareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mobilePeekPhoto) {
+          sharePhotoLink(mobilePeekPhoto, mobileDom.peekShareBtn);
+        }
+      });
+    }
+    if (mobileDom.inspectorShareBtn) {
+      mobileDom.inspectorShareBtn.addEventListener('click', () => {
+        if (state.selectedPhoto) {
+          sharePhotoLink(
+            state.selectedPhoto,
+            mobileDom.inspectorShareBtn,
+            mobileDom.inspectorShareLabel
+          );
+        }
+      });
+    }
 
     bindMobileSheetGestures();
     bindModalTouchSwipe();
 
     // If user previously granted Geolocation permission, automatically center on them at startup
-    if (isMobileViewport() && navigator.permissions && navigator.permissions.query) {
+    // (unless opening a shared deep-link to a specific location or photo!)
+    if (
+      isMobileViewport() &&
+      !pendingDeepLink &&
+      navigator.permissions &&
+      navigator.permissions.query
+    ) {
       navigator.permissions
         .query({ name: 'geolocation' })
         .then((perm) => {
@@ -5198,7 +5512,13 @@
       setSidebarCollapsed(true);
     }
 
+    if (pendingDeepLink && !pendingDeepLink.photoId && pendingDeepLink.album) {
+      state.selectedAlbum = pendingDeepLink.album;
+      if (dom.albumFilterSelect) dom.albumFilterSelect.value = pendingDeepLink.album;
+    }
+
     applyFilters();
+    tryResolvePendingDeepLink();
     loadExternalArchives();
   }
 

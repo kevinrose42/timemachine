@@ -5344,8 +5344,14 @@ body {
     border-radius: 4px;
   }
 
+  .mobile-peek-actions {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
   .mobile-peek-open-btn {
-    width: 100%;
+    flex: 1;
     appearance: none;
     border: none;
     background: #1a73e8;
@@ -5356,6 +5362,27 @@ body {
     padding: 10px 14px;
     border-radius: 12px;
     cursor: pointer;
+  }
+
+  .mobile-peek-share-btn {
+    appearance: none;
+    border: 1px solid rgba(26, 115, 232, 0.25);
+    background: #e8f0fe;
+    color: #174ea6;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 13px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mobile-peek-share-btn:active {
+    transform: scale(0.96);
   }
 
   /* 4. Google Maps-Style Draggable Bottom Sheet */
@@ -5864,6 +5891,37 @@ body {
     height: 44dvh;
     max-height: 420px;
   }
+}
+
+/* Direct Photo Link Share Button (Desktop & Mobile Inspector Modal) */
+.btn-share {
+  flex: 1;
+  appearance: none;
+  border: 1px solid hsla(214, 82%, 48%, 0.28);
+  background: hsla(214, 89%, 52%, 0.1);
+  color: hsl(214, 78%, 40%);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: var(--radius-md, 10px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.btn-share:hover {
+  background: hsla(214, 89%, 52%, 0.16);
+  border-color: hsla(214, 82%, 48%, 0.45);
+}
+
+.btn-share.copied {
+  background: hsla(145, 65%, 38%, 0.14);
+  border-color: hsla(145, 65%, 38%, 0.4);
+  color: hsl(145, 65%, 28%);
 }
 
 
