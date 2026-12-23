@@ -2750,6 +2750,18 @@ body {
   border-color: hsla(348, 68%, 42%, 0.28);
 }
 
+.badge-album.sjplarbuckle {
+  background: hsla(224, 62%, 38%, 0.13);
+  color: hsl(224, 62%, 27%);
+  border-color: hsla(224, 62%, 38%, 0.28);
+}
+
+.badge-album.sjplpostcards {
+  background: hsla(42, 74%, 33%, 0.14);
+  color: hsl(42, 74%, 23%);
+  border-color: hsla(42, 74%, 33%, 0.30);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3771,6 +3783,14 @@ body {
 
 .photo-card-album-badge.bermudaaerials {
   background: hsla(348, 68%, 42%, 0.92);
+}
+
+.photo-card-album-badge.sjplarbuckle {
+  background: hsla(224, 62%, 38%, 0.92);
+}
+
+.photo-card-album-badge.sjplpostcards {
+  background: hsla(42, 74%, 33%, 0.92);
 }
 
 .inspector-scroll-content {

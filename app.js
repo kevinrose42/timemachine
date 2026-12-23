@@ -293,6 +293,8 @@
     'craigaura',
     'frenchantilles',
     'bermudaaerials',
+    'sjplarbuckle',
+    'sjplpostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -550,6 +552,8 @@
     craigaura: { label: 'CRAIG — Auvergne-Rhône-Alpes Historic Aerial Orthophotos (1948–1999, France)', badge: 'AURA', view: [45.65, 4.45, 8] },
     frenchantilles: { label: 'IGN France Géoplateforme — French Caribbean Islands Historic Orthophotos (1950–1965)', badge: 'ANT', view: [16.15, -61.55, 8] },
     bermudaaerials: { label: 'Government of Bermuda GIS — Historic Aerial Photography of Bermuda (1941–1997)', badge: 'BDA', view: [32.315, -64.77, 12] },
+    sjplarbuckle: { label: 'San José Public Library — Historic Photograph Collection (Public Domain, 1849–1970)', badge: 'SJPH', view: [37.3352, -121.8910, 13] },
+    sjplpostcards: { label: 'San José Public Library — Historic Postcard Collection (Public Domain, 1880s–1920s)', badge: 'SJPC', view: [37.3352, -121.8910, 13] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -855,7 +859,9 @@
           this.album === 'adelaidearchives' ||
           this.album === 'craigaura' ||
           this.album === 'frenchantilles' ||
-          this.album === 'bermudaaerials') &&
+          this.album === 'bermudaaerials' ||
+          this.album === 'sjplarbuckle' ||
+          this.album === 'sjplpostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1420,6 +1426,9 @@
         return 'IGN France Remonter le Temps (Licence Ouverte) ↗';
       case 'bermudaaerials':
         return 'Government of Bermuda GIS Portal ↗';
+      case 'sjplarbuckle':
+      case 'sjplpostcards':
+        return 'SJPL Record ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
