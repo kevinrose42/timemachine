@@ -298,6 +298,8 @@
     'bancrofteqf1906',
     'bancroftpostcards',
     'uscchs',
+    'leowehrli',
+    'timeatlaspostcards',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -560,6 +562,8 @@
     bancrofteqf1906: { label: 'UC Berkeley Bancroft Library — 1906 Earthquake & Fire Photographs', badge: 'EQF', view: [37.7830, -122.4150, 13] },
     bancroftpostcards: { label: 'UC Berkeley Bancroft Library — Edward H. Mitchell Postcards (1898–1919)', badge: 'BANC', view: [37.7749, -122.4194, 7] },
     uscchs: { label: 'California Historical Society Collection — USC Libraries (1860–1930, Public Domain)', badge: 'CHS', view: [34.0522, -118.2437, 6] },
+    leowehrli: { label: 'ETH-Bibliothek Zürich — Leo Wehrli Expeditions (Africa, South America, Middle East & Europe, 1890s–1940s)', badge: 'LWZ', view: [24.0, 5.0, 3] },
+    timeatlaspostcards: { label: 'EPFL TimeAtlas — AI-Geolocated Historical Postcards (Europe, Egypt & Turkey, 1890s–1970s)', badge: 'TA', view: [47.5, 14.0, 4] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -870,7 +874,9 @@
           this.album === 'sjplpostcards' ||
           this.album === 'bancrofteqf1906' ||
           this.album === 'bancroftpostcards' ||
-          this.album === 'uscchs') &&
+          this.album === 'uscchs' ||
+          this.album === 'leowehrli' ||
+          this.album === 'timeatlaspostcards') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1443,6 +1449,10 @@
         return 'Bancroft Record ↗';
       case 'uscchs':
         return 'USC CHS (Commons) ↗';
+      case 'leowehrli':
+        return 'ETH-Bibliothek (Commons) ↗';
+      case 'timeatlaspostcards':
+        return 'Europeana / TimeAtlas ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -2389,7 +2399,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 253 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 260 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 
