@@ -297,6 +297,7 @@
     'sjplpostcards',
     'bancrofteqf1906',
     'bancroftpostcards',
+    'uscchs',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -558,6 +559,7 @@
     sjplpostcards: { label: 'San José Public Library — Historic Postcard Collection (Public Domain, 1880s–1920s)', badge: 'SJPC', view: [37.3352, -121.8910, 13] },
     bancrofteqf1906: { label: 'UC Berkeley Bancroft Library — 1906 Earthquake & Fire Photographs', badge: 'EQF', view: [37.7830, -122.4150, 13] },
     bancroftpostcards: { label: 'UC Berkeley Bancroft Library — Edward H. Mitchell Postcards (1898–1919)', badge: 'BANC', view: [37.7749, -122.4194, 7] },
+    uscchs: { label: 'California Historical Society Collection — USC Libraries (1860–1930, Public Domain)', badge: 'CHS', view: [34.0522, -118.2437, 6] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -867,7 +869,8 @@
           this.album === 'sjplarbuckle' ||
           this.album === 'sjplpostcards' ||
           this.album === 'bancrofteqf1906' ||
-          this.album === 'bancroftpostcards') &&
+          this.album === 'bancroftpostcards' ||
+          this.album === 'uscchs') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1438,6 +1441,8 @@
       case 'bancrofteqf1906':
       case 'bancroftpostcards':
         return 'Bancroft Record ↗';
+      case 'uscchs':
+        return 'USC CHS (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }

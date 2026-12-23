@@ -2774,6 +2774,12 @@ body {
   border-color: hsla(198, 72%, 34%, 0.30);
 }
 
+.badge-album.uscchs {
+  background: hsla(354, 72%, 34%, 0.14);
+  color: hsl(354, 72%, 25%);
+  border-color: hsla(354, 72%, 34%, 0.30);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3811,6 +3817,10 @@ body {
 
 .photo-card-album-badge.bancroftpostcards {
   background: hsla(198, 72%, 34%, 0.92);
+}
+
+.photo-card-album-badge.uscchs {
+  background: hsla(354, 72%, 34%, 0.92);
 }
 
 .inspector-scroll-content {
