@@ -300,6 +300,9 @@
     'uscchs',
     'leowehrli',
     'timeatlaspostcards',
+    'lyongadagne',
+    'schwarzenbach',
+    'mittelholzer',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -564,6 +567,9 @@
     uscchs: { label: 'California Historical Society Collection — USC Libraries (1860–1930, Public Domain)', badge: 'CHS', view: [34.0522, -118.2437, 6] },
     leowehrli: { label: 'ETH-Bibliothek Zürich — Leo Wehrli Expeditions (Africa, South America, Middle East & Europe, 1890s–1940s)', badge: 'LWZ', view: [24.0, 5.0, 3] },
     timeatlaspostcards: { label: 'EPFL TimeAtlas — AI-Geolocated Historical Postcards (Europe, Egypt & Turkey, 1890s–1970s)', badge: 'TA', view: [47.5, 14.0, 4] },
+    lyongadagne: { label: 'Musée Gadagne (Ville de Lyon) — Vintage Postcards of Lyon (1900s–1930s)', badge: 'LYO', view: [45.7640, 4.8357, 13] },
+    schwarzenbach: { label: 'Swiss National Library (CH-NB) — Annemarie Schwarzenbach Global Archive (1933–1942)', badge: 'CHNB', view: [30.0, 26.0, 3] },
+    mittelholzer: { label: 'ETH-Bibliothek Zürich — Walter Mittelholzer Expeditions & Flights (1923–1934)', badge: 'WMZ', view: [24.0, 14.0, 3] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -876,7 +882,10 @@
           this.album === 'bancroftpostcards' ||
           this.album === 'uscchs' ||
           this.album === 'leowehrli' ||
-          this.album === 'timeatlaspostcards') &&
+          this.album === 'timeatlaspostcards' ||
+          this.album === 'lyongadagne' ||
+          this.album === 'schwarzenbach' ||
+          this.album === 'mittelholzer') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1453,6 +1462,12 @@
         return 'ETH-Bibliothek (Commons) ↗';
       case 'timeatlaspostcards':
         return 'Europeana / TimeAtlas ↗';
+      case 'lyongadagne':
+        return 'Musée Gadagne / GrandLyon ↗';
+      case 'schwarzenbach':
+        return 'Swiss National Library (Commons) ↗';
+      case 'mittelholzer':
+        return 'ETH-Bibliothek (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -2399,7 +2414,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 260 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 263 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 

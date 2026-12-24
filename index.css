@@ -2792,6 +2792,24 @@ body {
   border-color: hsla(268, 62%, 38%, 0.30);
 }
 
+.badge-album.lyongadagne {
+  background: hsla(344, 65%, 36%, 0.14);
+  color: hsl(344, 65%, 26%);
+  border-color: hsla(344, 65%, 36%, 0.30);
+}
+
+.badge-album.schwarzenbach {
+  background: hsla(188, 62%, 28%, 0.14);
+  color: hsl(188, 62%, 20%);
+  border-color: hsla(188, 62%, 28%, 0.30);
+}
+
+.badge-album.mittelholzer {
+  background: hsla(220, 56%, 34%, 0.14);
+  color: hsl(220, 56%, 24%);
+  border-color: hsla(220, 56%, 34%, 0.30);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3841,6 +3859,18 @@ body {
 
 .photo-card-album-badge.timeatlaspostcards {
   background: hsla(268, 62%, 38%, 0.92);
+}
+
+.photo-card-album-badge.lyongadagne {
+  background: hsla(344, 65%, 36%, 0.92);
+}
+
+.photo-card-album-badge.schwarzenbach {
+  background: hsla(188, 62%, 28%, 0.92);
+}
+
+.photo-card-album-badge.mittelholzer {
+  background: hsla(220, 56%, 34%, 0.92);
 }
 
 .inspector-scroll-content {
