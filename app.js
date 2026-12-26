@@ -303,6 +303,9 @@
     'lyongadagne',
     'schwarzenbach',
     'mittelholzer',
+    'kitlv',
+    'matson',
+    'nacpoland',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -570,6 +573,9 @@
     lyongadagne: { label: 'Musée Gadagne (Ville de Lyon) — Vintage Postcards of Lyon (1900s–1930s)', badge: 'LYO', view: [45.7640, 4.8357, 13] },
     schwarzenbach: { label: 'Swiss National Library (CH-NB) — Annemarie Schwarzenbach Global Archive (1933–1942)', badge: 'CHNB', view: [30.0, 26.0, 3] },
     mittelholzer: { label: 'ETH-Bibliothek Zürich — Walter Mittelholzer Expeditions & Flights (1923–1934)', badge: 'WMZ', view: [24.0, 14.0, 3] },
+    kitlv: { label: 'KITLV / Leiden University Libraries — Southeast Asia, India & Caribbean (1860s–1940s)', badge: 'KITLV', view: [2.0, 108.0, 4] },
+    matson: { label: 'Library of Congress — G. Eric & Edith Matson Collection (Middle East & East Africa, 1898–1946)', badge: 'MATS', view: [31.5, 36.5, 5] },
+    nacpoland: { label: 'Narodowe Archiwum Cyfrowe — National Digital Archives of Poland (1910–1989)', badge: 'NAC', view: [52.0, 20.5, 5] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -885,7 +891,10 @@
           this.album === 'timeatlaspostcards' ||
           this.album === 'lyongadagne' ||
           this.album === 'schwarzenbach' ||
-          this.album === 'mittelholzer') &&
+          this.album === 'mittelholzer' ||
+          this.album === 'kitlv' ||
+          this.album === 'matson' ||
+          this.album === 'nacpoland') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1468,6 +1477,12 @@
         return 'Swiss National Library (Commons) ↗';
       case 'mittelholzer':
         return 'ETH-Bibliothek (Commons) ↗';
+      case 'kitlv':
+        return 'KITLV / Leiden (Commons) ↗';
+      case 'matson':
+        return 'LOC Matson (Commons) ↗';
+      case 'nacpoland':
+        return 'NAC Poland (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
