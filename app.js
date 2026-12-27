@@ -306,6 +306,9 @@
     'kitlv',
     'matson',
     'nacpoland',
+    'tropenmuseum',
+    'margolies',
+    'utrechtsarchief',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -576,6 +579,9 @@
     kitlv: { label: 'KITLV / Leiden University Libraries — Southeast Asia, India & Caribbean (1860s–1940s)', badge: 'KITLV', view: [2.0, 108.0, 4] },
     matson: { label: 'Library of Congress — G. Eric & Edith Matson Collection (Middle East & East Africa, 1898–1946)', badge: 'MATS', view: [31.5, 36.5, 5] },
     nacpoland: { label: 'Narodowe Archiwum Cyfrowe — National Digital Archives of Poland (1910–1989)', badge: 'NAC', view: [52.0, 20.5, 5] },
+    tropenmuseum: { label: 'Wereldmuseum Amsterdam (Tropenmuseum) — Indonesia, SE Asia, Africa & Caribbean (1860s–1980s)', badge: 'TM', view: [-2.5, 110.0, 4] },
+    margolies: { label: 'Library of Congress — John Margolies Roadside America Archive (1972–1998)', badge: 'JMR', view: [39.5, -98.35, 4] },
+    utrechtsarchief: { label: 'Het Utrechts Archief — Utrecht & Dutch Railways Historic Archive (1860s–1993)', badge: 'HUA', view: [52.0907, 5.1214, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -894,7 +900,10 @@
           this.album === 'mittelholzer' ||
           this.album === 'kitlv' ||
           this.album === 'matson' ||
-          this.album === 'nacpoland') &&
+          this.album === 'nacpoland' ||
+          this.album === 'tropenmuseum' ||
+          this.album === 'margolies' ||
+          this.album === 'utrechtsarchief') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1483,6 +1492,12 @@
         return 'LOC Matson (Commons) ↗';
       case 'nacpoland':
         return 'NAC Poland (Commons) ↗';
+      case 'tropenmuseum':
+        return 'Tropenmuseum (Commons) ↗';
+      case 'margolies':
+        return 'LOC Margolies (Commons) ↗';
+      case 'utrechtsarchief':
+        return 'Het Utrechts Archief (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
