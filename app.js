@@ -309,6 +309,9 @@
     'tropenmuseum',
     'margolies',
     'utrechtsarchief',
+    'mppfrance',
+    'bundesarchiv',
+    'ethfriedli',
   ]);
 
   const ARCHIVE_OPTIONS_META = {
@@ -582,6 +585,9 @@
     tropenmuseum: { label: 'Wereldmuseum Amsterdam (Tropenmuseum) — Indonesia, SE Asia, Africa & Caribbean (1860s–1980s)', badge: 'TM', view: [-2.5, 110.0, 4] },
     margolies: { label: 'Library of Congress — John Margolies Roadside America Archive (1972–1998)', badge: 'JMR', view: [39.5, -98.35, 4] },
     utrechtsarchief: { label: 'Het Utrechts Archief — Utrecht & Dutch Railways Historic Archive (1860s–1993)', badge: 'HUA', view: [52.0907, 5.1214, 8] },
+    mppfrance: { label: 'Médiathèque du patrimoine et de la photographie — France, Morocco, Cameroon & Greece (1851–1994)', badge: 'MPP', view: [39.5, 6.5, 4] },
+    bundesarchiv: { label: 'Bundesarchiv — German Federal Archive Cities, Architecture & Views (1867–1991)', badge: 'BArch', view: [51.8, 11.9, 6] },
+    ethfriedli: { label: 'ETH-Bibliothek Zürich — Werner Friedli Swissair Aerials (1939–1975)', badge: 'LBS', view: [46.82, 8.23, 8] },
   };
 
   function fillArchiveTemplate(tpl, imgKey, pid) {
@@ -903,7 +909,10 @@
           this.album === 'nacpoland' ||
           this.album === 'tropenmuseum' ||
           this.album === 'margolies' ||
-          this.album === 'utrechtsarchief') &&
+          this.album === 'utrechtsarchief' ||
+          this.album === 'mppfrance' ||
+          this.album === 'bundesarchiv' ||
+          this.album === 'ethfriedli') &&
         this.notes
       ) {
         const place = this.notes.split(' · ')[0].trim();
@@ -1498,6 +1507,12 @@
         return 'LOC Margolies (Commons) ↗';
       case 'utrechtsarchief':
         return 'Het Utrechts Archief (Commons) ↗';
+      case 'mppfrance':
+        return 'MPP French Heritage (Commons) ↗';
+      case 'bundesarchiv':
+        return 'Bundesarchiv (Commons) ↗';
+      case 'ethfriedli':
+        return 'ETH-Bibliothek Friedli (Commons) ↗';
       default:
         return 'Archive Catalog Record ↗';
     }
@@ -2444,7 +2459,7 @@
       {
         subdomains: ['0', '1', '2', '3'],
         maxZoom: 21,
-        attribution: '&copy; Google Maps · 263 Open Historical Archives (Global Atlas)',
+        attribution: '&copy; Google Maps · 272 Open Historical Archives (Global Atlas)',
       }
     ).addTo(map);
 

@@ -2846,6 +2846,24 @@ body {
   border-color: hsla(41, 81%, 29%, 0.30);
 }
 
+.badge-album.mppfrance {
+  background: hsla(207, 63%, 33%, 0.14);
+  color: hsl(207, 63%, 23%);
+  border-color: hsla(207, 63%, 33%, 0.30);
+}
+
+.badge-album.bundesarchiv {
+  background: hsla(218, 17%, 35%, 0.14);
+  color: hsl(218, 17%, 24%);
+  border-color: hsla(218, 17%, 35%, 0.30);
+}
+
+.badge-album.ethfriedli {
+  background: hsla(166, 57%, 28%, 0.14);
+  color: hsl(166, 57%, 20%);
+  border-color: hsla(166, 57%, 28%, 0.30);
+}
+
 .photo-card-album-badge {
   position: absolute;
   top: 4px;
@@ -3931,6 +3949,18 @@ body {
 
 .photo-card-album-badge.utrechtsarchief {
   background: hsla(41, 81%, 29%, 0.92);
+}
+
+.photo-card-album-badge.mppfrance {
+  background: hsla(207, 63%, 33%, 0.92);
+}
+
+.photo-card-album-badge.bundesarchiv {
+  background: hsla(218, 17%, 35%, 0.92);
+}
+
+.photo-card-album-badge.ethfriedli {
+  background: hsla(166, 57%, 28%, 0.92);
 }
 
 .inspector-scroll-content {
